@@ -1,0 +1,7 @@
+⏺ Reading the config file now.
+
+  ⎿  You've hit your limit · resets 3pm
+╭────────────────────────────────────────────╮
+│ > Try "fix the failing build"              │
+╰────────────────────────────────────────────╯
+  ? for shortcuts

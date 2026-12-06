@@ -1,0 +1,60 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: test (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      - name: gofmt
+        if: matrix.os == 'ubuntu-latest'
+        run: |
+          unformatted="$(gofmt -l .)"
+          if [ -n "$unformatted" ]; then
+            echo "These files are not gofmt-clean:"
+            echo "$unformatted"
+            exit 1
+          fi
+
+      - name: go vet
+        run: go vet ./...
+
+      - name: go test (race)
+        if: matrix.os == 'ubuntu-latest'
+        run: go test -race -count=1 ./...
+
+      - name: go test
+        if: matrix.os == 'macos-latest'
+        run: go test -count=1 ./...
+
+      - name: go build
+        run: go build ./cmd/bear
+
+      - name: cross-build windows (bear is Unix-only; Windows gets the refusing stub)
+        if: matrix.os == 'ubuntu-latest'
+        run: GOOS=windows go build ./...
+
+      - name: cross-vet freebsd
+        if: matrix.os == 'ubuntu-latest'
+        run: GOOS=freebsd go vet ./...
