@@ -6,7 +6,7 @@ import (
 	"path/filepath"
 	"sort"
 
-	"github.com/1xxalexx1/bear/internal/agentconfig"
+	"github.com/1xxalexx1/bearcub/internal/agentconfig"
 )
 
 // KnownAgents are the agents a store can hold a profile for. Keep it in step
@@ -89,7 +89,7 @@ func Import(ctx context.Context, home, project string, agents []string, root str
 // fresh server whose name or definition matches one of them is dropped, and
 // the existing entry keeps its scope and source; the profiles point at it.
 // The full import carries every untrusted entry over unchanged. Each kept
-// entry is listed in merged.Kept for the preview. Only `bear config trust`
+// entry is listed in merged.Kept for the preview. Only `bearcub config trust`
 // makes such a server user-scoped.
 func MergeForced(existing, fresh Store, agents []string) (merged Store, removed []string) {
 	full := IsFullImport(agents)

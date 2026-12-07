@@ -14,11 +14,11 @@ import (
 
 	tea "github.com/charmbracelet/bubbletea"
 
-	"github.com/1xxalexx1/bear/internal/agents"
-	"github.com/1xxalexx1/bear/internal/claudejson"
-	"github.com/1xxalexx1/bear/internal/presets"
-	"github.com/1xxalexx1/bear/internal/pty"
-	"github.com/1xxalexx1/bear/internal/secrets"
+	"github.com/1xxalexx1/bearcub/internal/agents"
+	"github.com/1xxalexx1/bearcub/internal/claudejson"
+	"github.com/1xxalexx1/bearcub/internal/presets"
+	"github.com/1xxalexx1/bearcub/internal/pty"
+	"github.com/1xxalexx1/bearcub/internal/secrets"
 )
 
 // restartScript writes a fake agent that records its PID in pidFile and then
@@ -265,7 +265,7 @@ func TestRestartPickerSaysNothingToRestart(t *testing.T) {
 // TestRestartPresetPaneFetchesKeyAgain: a preset pane restarts through the
 // preset launch, and the key is read from the store again, not kept.
 func TestRestartPresetPaneFetchesKeyAgain(t *testing.T) {
-	const env = "BEAR_TEST_KEY"
+	const env = "BEARCUB_TEST_KEY"
 	pidFile := filepath.Join(t.TempDir(), "pid")
 	path := restartScript(t, pidFile)
 	store := secrets.NewMemory()
@@ -577,7 +577,7 @@ func TestRestartEndedClaudeChatWithoutSessionStartsNew(t *testing.T) {
 // TestRestartPresetBeforePresetsLoadSaysSo: before presets.toml has been read,
 // a preset pane's restart waits; it does not say the preset is gone.
 func TestRestartPresetBeforePresetsLoadSaysSo(t *testing.T) {
-	const env = "BEAR_TEST_KEY"
+	const env = "BEARCUB_TEST_KEY"
 	pidFile := filepath.Join(t.TempDir(), "pid")
 	path := restartScript(t, pidFile)
 	store := secrets.NewMemory()
@@ -607,7 +607,7 @@ func TestRestartPresetBeforePresetsLoadSaysSo(t *testing.T) {
 // TestRestartPresetWithBadPresetsFileSaysSo: a presets.toml that failed to
 // parse is named as the reason, not as a missing preset.
 func TestRestartPresetWithBadPresetsFileSaysSo(t *testing.T) {
-	const env = "BEAR_TEST_KEY"
+	const env = "BEARCUB_TEST_KEY"
 	pidFile := filepath.Join(t.TempDir(), "pid")
 	path := restartScript(t, pidFile)
 	store := secrets.NewMemory()

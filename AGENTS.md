@@ -6,7 +6,7 @@ project; the docs are written so you don't have to.
 
 ## What this is
 
-bear is a Go TUI (Bubble Tea) that runs the user's installed coding agents (Claude
+bearcub is a Go TUI (Bubble Tea) that runs the user's installed coding agents (Claude
 Code, Codex, Mistral Vibe, ...) as child processes and gives them one nicer
 interface, multi-pane layouts, and a unified manager for system prompts,
 skills, and MCP servers. Full design: `SPEC.md`.
@@ -17,13 +17,13 @@ skills, and MCP servers. Full design: `SPEC.md`.
    internals of, or bundle them.
 2. Never read, copy, store, refresh, or forward credentials, OAuth tokens, or
    session/auth files of any agent. Config writers must skip auth fields.
-3. Never call a model provider's HTTP API or SDK from bear. User API keys
+3. Never call a model provider's HTTP API or SDK from bearcub. User API keys
    (provider presets, `SPEC.md` §4.4) live only in the OS keyring or an env
    var reference and are passed only to the child agent process's
    environment: never written to config files, logs, or source.
 4. No Claude Agent SDK, and no third-party ACP adapters built on it. Use only
    each vendor's own official CLI entrypoints/modes.
-5. Login happens inside the vendor CLI, never in bear.
+5. Login happens inside the vendor CLI, never in bearcub.
 
 If a feature request needs any of the above, stop and flag it. Background:
 `docs/tos.md`.
@@ -73,16 +73,16 @@ SPEC.md        design spec (target state)
 AGENTS.md      this file
 CLAUDE.md      points here
 docs/          current state, per-feature docs
-go.mod         Go module github.com/1xxalexx1/bear
-cmd/bear/     entrypoint (main.go)
+go.mod         Go module github.com/1xxalexx1/bearcub
+cmd/bearcub/     entrypoint (main.go)
 internal/agents/  agent registry + detection (LookPath, --version)
 internal/pty/     PTY child process (creack/pty) + terminal emulator behind an interface
 internal/copymode/ copy mode state for a PTY pane (pure: cursor, view, selection, search, yank text; no I/O)
 internal/layout/  pane tree and geometry: split, close, rects, neighbors, zoom (pure, no UI)
 internal/agentconfig/ read-only importer of agents' instructions, skills, MCP (denylist for auth files)
-internal/canon/    canonical store (~/.config/bear): prompts, skills, mcp.toml, profiles; import.go (Import), profile.go (SetInProfile)
-internal/configcli/ `bear config` command line (Run; drives agentconfig, canon and configwrite)
-internal/keycli/   `bear key` command line (Run; list, set, delete, test for presets)
+internal/canon/    canonical store (~/.config/bearcub): prompts, skills, mcp.toml, profiles; import.go (Import), profile.go (SetInProfile)
+internal/configcli/ `bearcub config` command line (Run; drives agentconfig, canon and configwrite)
+internal/keycli/   `bearcub key` command line (Run; list, set, delete, test for presets)
 internal/notify/   [notify] config (pure: Config, Parse, per-pane Limiter, notify-send Args)
 internal/configwrite/ per-agent writers: plan, diff, backup, apply, restore, drift; shared.go (helpers for configcli and the pane)
 internal/acp/      ACP JSON-RPC client over a child's stdio (initialize, session/new, prompt, set_mode, session/list, session/load)
@@ -91,9 +91,9 @@ internal/chat/     chat transcript state for ACP and stream-json panes (pure: Ap
 internal/mdlite/  Markdown-lite renderer for agent messages: text + width + styles → wrapped styled lines (pure; inline.go, mdlite.go)
 internal/sanitize/ shared text rules: Short/Chrome (one-line, escape sequences removed whole, control and bidi stripped, capped) for agent strings in chrome, ShortPath (paths: ~ for home, middle cut keeping the leaf), Redact (token shapes) for stderr and exports
 internal/textdiff/ LCS line diff, unified hunks, secret-line masking (pure; Hunks is used by configwrite and chat tool-call diffs, Redact by configwrite and transcript export)
-internal/doctor/  `bear doctor`: read-only checklist (agents, terminal, keyring probe, config files, notify-send, saved-layout dir); pure logic behind an injected Env, no writes, no secret reads
+internal/doctor/  `bearcub doctor`: read-only checklist (agents, terminal, keyring probe, config files, notify-send, saved-layout dir); pure logic behind an injected Env, no writes, no secret reads
 internal/presets/  API-key preset parsing, validation, env resolution (launched from the picker by internal/ui/presetlaunch.go)
-internal/workspace/ saved tab/split layout per working directory under $XDG_CONFIG_HOME/bear/workspaces (toml-edit; no output, prompts or secrets)
+internal/workspace/ saved tab/split layout per working directory under $XDG_CONFIG_HOME/bearcub/workspaces (toml-edit; no output, prompts or secrets)
 internal/resume/     usage-limit detection and resume timing for auto-resume (pure; reads [resume] from config.toml, see docs/features/auto-resume.md)
 internal/safefile/ ReadFile for config-ish files: follows symlinks; refuses a FIFO/device/socket/directory and a file over 1 MiB (shared by resume, ui config readers, presets, canon, workspace, doctor)
 internal/secrets/  secret Store interface + OS keyring impl

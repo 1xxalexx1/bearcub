@@ -36,7 +36,7 @@ func copyScreen(cp []string, wrap []bool, n int) ([]string, []bool) {
 	for range n {
 		rows = append(rows, "output line")
 	}
-	rows = append(rows, "╭──────────────╮", "│ >            │", "╰──────────────╯", "? for shortcuts", "Sonnet · bear")
+	rows = append(rows, "╭──────────────╮", "│ >            │", "╰──────────────╯", "? for shortcuts", "Sonnet · bearcub")
 	return rows, flags
 }
 

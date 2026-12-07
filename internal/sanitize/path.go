@@ -13,7 +13,7 @@ import (
 // cleaned like Chrome (escapes, control and format characters, line breaks),
 // then the home directory prefix becomes "~". If the result is still wider
 // than max, the middle is dropped: the first element and as many trailing
-// elements as fit stay, joined by "/…/" ("~/…/bear/config.toml"). A single
+// elements as fit stay, joined by "/…/" ("~/…/bearcub/config.toml"). A single
 // element that does not fit is cut at its end with "…". Cuts never split a rune
 // or a wide character, and the result is never wider than max.
 //

@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/1xxalexx1/bear/internal/agents"
+	"github.com/1xxalexx1/bearcub/internal/agents"
 )
 
 // withVersions makes each binary (by base name) print the given version line.
@@ -60,11 +60,11 @@ func TestWordingCheckEqualNewerOlder(t *testing.T) {
 	}
 
 	c = wantStatus(t, r, "vibe auto-resume", Warn)
-	want := "vibe 3.2.0 is newer than the version bear's limit wording was checked against (3.1.3); auto-resume may miss a limit"
+	want := "vibe 3.2.0 is newer than the version bearcub's limit wording was checked against (3.1.3); auto-resume may miss a limit"
 	if c.Detail != want {
 		t.Errorf("newer detail %q, want %q", c.Detail, want)
 	}
-	if c.Hint != "check a real limit screen with `bear limit-check --agent vibe`" {
+	if c.Hint != "check a real limit screen with `bearcub limit-check --agent vibe`" {
 		t.Errorf("newer hint %q does not point at the agent doc", c.Hint)
 	}
 

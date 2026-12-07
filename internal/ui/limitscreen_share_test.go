@@ -9,11 +9,11 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/1xxalexx1/bear/internal/limitscreen"
-	"github.com/1xxalexx1/bear/internal/resume"
+	"github.com/1xxalexx1/bearcub/internal/limitscreen"
+	"github.com/1xxalexx1/bearcub/internal/resume"
 )
 
-// The PTY pane and `bear limit-check` read a screen with one set of rules,
+// The PTY pane and `bearcub limit-check` read a screen with one set of rules,
 // internal/limitscreen. Two checks keep that true: the pane's status-area read
 // matches the shared read of the same capture, and both call sites go through
 // the shared package (no local copy of the choice or status-area rules).

@@ -2,7 +2,7 @@
 // when an agent may be resumed. It is pure: no I/O except reading the config
 // file in Load, and no clock (callers pass "now").
 //
-// Bear never works around a limit. It only types the configured message into
+// Bearcub never works around a limit. It only types the configured message into
 // the user's own, unmodified agent CLI, at most once per reset.
 package resume
 
@@ -18,7 +18,7 @@ import (
 	tomledit "github.com/npikall/toml-edit"
 	"github.com/npikall/toml-edit/eval"
 
-	"github.com/1xxalexx1/bear/internal/safefile"
+	"github.com/1xxalexx1/bearcub/internal/safefile"
 )
 
 // Defaults for the [resume] section.
@@ -86,7 +86,7 @@ func Defaults() Config {
 	}
 }
 
-// DefaultPath is $XDG_CONFIG_HOME/bear/config.toml, or under ~/.config when
+// DefaultPath is $XDG_CONFIG_HOME/bearcub/config.toml, or under ~/.config when
 // XDG_CONFIG_HOME is unset or relative.
 func DefaultPath() (string, error) {
 	base := os.Getenv("XDG_CONFIG_HOME")
@@ -97,7 +97,7 @@ func DefaultPath() (string, error) {
 		}
 		base = filepath.Join(home, ".config")
 	}
-	return filepath.Join(base, "bear", "config.toml"), nil
+	return filepath.Join(base, "bearcub", "config.toml"), nil
 }
 
 // Load reads the [resume] section from file. A missing file gives Defaults.

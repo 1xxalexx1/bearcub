@@ -12,7 +12,7 @@ import (
 
 	tomledit "github.com/npikall/toml-edit"
 
-	"github.com/1xxalexx1/bear/internal/agentconfig"
+	"github.com/1xxalexx1/bearcub/internal/agentconfig"
 )
 
 // SaveOptions controls Save.
@@ -224,7 +224,7 @@ func rollbackSet(root string, renamed []string, priors map[string]prior) error {
 // stageFile writes data to a new temp file beside path, with perm, and returns
 // its name. The temp is not renamed here; commitSet does that as part of the set.
 func stageFile(path string, data []byte, perm fs.FileMode) (string, error) {
-	tmp, err := os.CreateTemp(filepath.Dir(path), "."+filepath.Base(path)+".bear-tmp-*")
+	tmp, err := os.CreateTemp(filepath.Dir(path), "."+filepath.Base(path)+".bearcub-tmp-*")
 	if err != nil {
 		return "", err
 	}
@@ -403,7 +403,7 @@ func anyStrings(in []string) []any {
 // WriteFileAtomic writes data to a temp file in the same directory, sets perm,
 // and renames it over path. A failed write leaves path as it was.
 func WriteFileAtomic(path string, data []byte, perm fs.FileMode) error {
-	tmp, err := os.CreateTemp(filepath.Dir(path), "."+filepath.Base(path)+".bear-tmp-*")
+	tmp, err := os.CreateTemp(filepath.Dir(path), "."+filepath.Base(path)+".bearcub-tmp-*")
 	if err != nil {
 		return err
 	}

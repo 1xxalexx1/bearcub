@@ -42,7 +42,7 @@ func TestInitializeRoundTrip(t *testing.T) {
 	if err := json.Unmarshal(req.Params, &p); err != nil {
 		t.Fatal(err)
 	}
-	if p.ProtocolVersion != 1 || p.ClientInfo.Name != "bear" || p.ClientCapabilities.Terminal ||
+	if p.ProtocolVersion != 1 || p.ClientInfo.Name != "bearcub" || p.ClientCapabilities.Terminal ||
 		p.ClientCapabilities.FS.ReadTextFile || p.ClientCapabilities.FS.WriteTextFile {
 		t.Fatalf("bad initialize params: %+v", p)
 	}
@@ -205,8 +205,8 @@ func TestCloseKillsStuckProcess(t *testing.T) {
 
 // TestSmokeVibeACP runs the real vibe-acp. It does not call the model: no Prompt.
 func TestSmokeVibeACP(t *testing.T) {
-	if os.Getenv("BEAR_ACP_SMOKE") != "1" {
-		t.Skip("set BEAR_ACP_SMOKE=1 to run against the installed vibe-acp")
+	if os.Getenv("BEARCUB_ACP_SMOKE") != "1" {
+		t.Skip("set BEARCUB_ACP_SMOKE=1 to run against the installed vibe-acp")
 	}
 	path, err := exec.LookPath("vibe-acp")
 	if err != nil {

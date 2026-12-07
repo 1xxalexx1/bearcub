@@ -57,13 +57,13 @@ func TestWindowTitleOnTabSwitch(t *testing.T) {
 	m := detectModel(catAgents)
 	m = launch(t, m)
 	first := m.windowTitle
-	if first != "bear · cat · cat" {
+	if first != "bearcub · cat · cat" {
 		t.Fatalf("title after launch = %q", first)
 	}
 	m, cmd := press(t, m, ctrlA())
 	m, cmd = press(t, m, keyRune('c'))
-	if got := titlesIn(cmd); len(got) != 1 || got[0] != "bear · tab 2" {
-		t.Fatalf("new tab title cmds = %q, want [bear · tab 2]", got)
+	if got := titlesIn(cmd); len(got) != 1 || got[0] != "bearcub · tab 2" {
+		t.Fatalf("new tab title cmds = %q, want [bearcub · tab 2]", got)
 	}
 	m = prefixed(t, m, '1')
 	if m.windowTitle != first {
@@ -82,12 +82,12 @@ func TestWindowTitleOnFocusChangeShowsChildTitle(t *testing.T) {
 	m = launch(t, m) // pane 2 runs cat too
 	m = setChildTitle(t, m, 1, "one")
 	m = setChildTitle(t, m, 2, "two")
-	if m.windowTitle != "bear · cat · cat: two" {
+	if m.windowTitle != "bearcub · cat · cat: two" {
 		t.Fatalf("focused pane 2 title = %q", m.windowTitle)
 	}
 	m, cmd := press(t, m, ctrlA())
 	m, cmd = press(t, m, keyRune('h'))
-	if got := titlesIn(cmd); len(got) != 1 || got[0] != "bear · cat · cat: one" {
+	if got := titlesIn(cmd); len(got) != 1 || got[0] != "bearcub · cat · cat: one" {
 		t.Fatalf("focus change title cmds = %q", got)
 	}
 }
@@ -96,7 +96,7 @@ func TestWindowTitleChildTitleIsCapped(t *testing.T) {
 	m := detectModel(catAgents)
 	m = launch(t, m)
 	m = setChildTitle(t, m, 1, strings.Repeat("x", 200))
-	part := strings.TrimPrefix(m.windowTitle, "bear · cat · cat: ")
+	part := strings.TrimPrefix(m.windowTitle, "bearcub · cat · cat: ")
 	if part == m.windowTitle || utf8.RuneCountInString(part) > childTitleMax {
 		t.Fatalf("child title part %q (%d runes) is not capped at %d", part, utf8.RuneCountInString(part), childTitleMax)
 	}
@@ -107,11 +107,11 @@ func TestWindowTitleAttentionMarker(t *testing.T) {
 	m = launch(t, m)
 	m = prefixed(t, m, 'c') // tab 2 is active; pane 1 is in the background
 	m, cmd := exitPane(t, m, 1, 0)
-	if got := titlesIn(cmd); len(got) != 1 || got[0] != "● bear · tab 2" {
+	if got := titlesIn(cmd); len(got) != 1 || got[0] != "● bearcub · tab 2" {
 		t.Fatalf("done in a background tab: title cmds = %q", got)
 	}
 	m = prefixed(t, m, '1') // looking at the pane clears its unseen done
-	if m.windowTitle != "bear · cat · cat" {
+	if m.windowTitle != "bearcub · cat · cat" {
 		t.Fatalf("after seeing the done pane, title = %q", m.windowTitle)
 	}
 }
@@ -140,7 +140,7 @@ func TestWindowTitleSanitizesAgentParts(t *testing.T) {
 	m.cur().panes[0].name = "ca\x07t\x1b[31m"
 	next, _ := m.Update(probeMsg{})
 	m = next.(Model)
-	want := "bear · tab · cat"
+	want := "bearcub · tab · cat"
 	if m.windowTitle != want {
 		t.Fatalf("title = %q, want %q", m.windowTitle, want)
 	}

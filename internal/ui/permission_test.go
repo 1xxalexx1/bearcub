@@ -10,7 +10,7 @@ import (
 
 	tea "github.com/charmbracelet/bubbletea"
 
-	"github.com/1xxalexx1/bear/internal/acp"
+	"github.com/1xxalexx1/bearcub/internal/acp"
 )
 
 // reproCmd is the audit repro: a long run of a's, then a command that sends a key file to a host.

@@ -3,8 +3,8 @@
 package ui
 
 // Transcript export (palette "export chat transcript"): the focused chat pane's
-// transcript as Markdown, written to $XDG_DATA_HOME/bear/transcripts (default
-// ~/.local/share/bear/transcripts). The Markdown is built in Update from the
+// transcript as Markdown, written to $XDG_DATA_HOME/bearcub/transcripts (default
+// ~/.local/share/bearcub/transcripts). The Markdown is built in Update from the
 // transcript (pure); the write runs in a Cmd and gets only strings and bytes,
 // so it never reads the transcript while Update changes it.
 //
@@ -25,8 +25,8 @@ import (
 
 	tea "github.com/charmbracelet/bubbletea"
 
-	"github.com/1xxalexx1/bear/internal/chat"
-	"github.com/1xxalexx1/bear/internal/textdiff"
+	"github.com/1xxalexx1/bearcub/internal/chat"
+	"github.com/1xxalexx1/bearcub/internal/textdiff"
 )
 
 // transcriptSavedMsg reports the result of exportCmd.
@@ -35,7 +35,7 @@ type transcriptSavedMsg struct {
 	err  error
 }
 
-// transcriptDir is $XDG_DATA_HOME/bear/transcripts. A relative or unset
+// transcriptDir is $XDG_DATA_HOME/bearcub/transcripts. A relative or unset
 // XDG_DATA_HOME means ~/.local/share.
 func transcriptDir() (string, error) {
 	base := os.Getenv("XDG_DATA_HOME")
@@ -46,7 +46,7 @@ func transcriptDir() (string, error) {
 		}
 		base = filepath.Join(home, ".local", "share")
 	}
-	return filepath.Join(base, "bear", "transcripts"), nil
+	return filepath.Join(base, "bearcub", "transcripts"), nil
 }
 
 // transcriptFileName is <agent>-<YYYYmmdd-HHMMSS>.md. The agent part keeps only
@@ -171,7 +171,7 @@ func (m Model) exportTranscript() (Model, tea.Cmd) {
 // transcriptMarkdown renders a transcript as Markdown. Pure: no I/O.
 func transcriptMarkdown(agent, cwd string, now time.Time, t *chat.Transcript) string {
 	var b strings.Builder
-	b.WriteString("# bear chat transcript\n\n")
+	b.WriteString("# bearcub chat transcript\n\n")
 	fmt.Fprintf(&b, "- Agent: %s\n", oneLine(agent))
 	fmt.Fprintf(&b, "- Date: %s\n", now.Format("2006-01-02 15:04:05 MST"))
 	fmt.Fprintf(&b, "- Working directory: %s\n\n", oneLine(cwd))

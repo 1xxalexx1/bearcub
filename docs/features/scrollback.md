@@ -35,7 +35,7 @@ The status line shows `[copy +N]`, the number of lines the view is above the liv
 
 The palette's copy commands (`copy last agent reply`, `copy last code block`, see `features/command-palette.md`) use the same path: `clipboardCmd` in `internal/ui/copy.go` writes the sequence, so copy mode and the palette share one OSC 52 helper. Palette copies take their text from `clipboardText`, which strips whole escape sequences (`ansi.Strip`) before `sanitize.Text`, and cap at 64 KiB cut at a line boundary; a single line longer than the cap is cut at a character boundary. The notice says `copied N lines (your terminal must allow OSC 52)`, with `; cut to 64 KiB` added when the cap applied.
 
-OSC 52 is a request, not a guarantee: the terminal may ignore it, refuse it (for example over its size limit), or have it switched off. bear cannot tell whether the clipboard changed. Whether it works depends on the terminal and on multiplexers in between (tmux needs its own clipboard option enabled); check your terminal's OSC 52 setting if `y` seems to do nothing.
+OSC 52 is a request, not a guarantee: the terminal may ignore it, refuse it (for example over its size limit), or have it switched off. bearcub cannot tell whether the clipboard changed. Whether it works depends on the terminal and on multiplexers in between (tmux needs its own clipboard option enabled); check your terminal's OSC 52 setting if `y` seems to do nothing.
 
 ## Output while scrolled
 
@@ -68,4 +68,4 @@ Memory: the history is the emulator's own ring of encoded lines (tuios.dev/vt, `
 - Copy mode does not select inside a line: selection is by whole lines.
 - Resizing the pane while in copy mode keeps the view's line numbers and clamps the view to the lines that exist.
 - No clipboard command reaches the real terminal in a unit test; the sequence is checked byte for byte, not by a terminal.
-- The alternate screen has no history (see above). There is no way to scroll a full-screen agent's own output from bear.
+- The alternate screen has no history (see above). There is no way to scroll a full-screen agent's own output from bearcub.

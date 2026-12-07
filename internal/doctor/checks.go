@@ -12,13 +12,13 @@ import (
 
 	"github.com/zalando/go-keyring"
 
-	"github.com/1xxalexx1/bear/internal/agents"
-	"github.com/1xxalexx1/bear/internal/canon"
-	"github.com/1xxalexx1/bear/internal/notify"
-	"github.com/1xxalexx1/bear/internal/presets"
-	"github.com/1xxalexx1/bear/internal/resume"
-	"github.com/1xxalexx1/bear/internal/sanitize"
-	"github.com/1xxalexx1/bear/internal/ui"
+	"github.com/1xxalexx1/bearcub/internal/agents"
+	"github.com/1xxalexx1/bearcub/internal/canon"
+	"github.com/1xxalexx1/bearcub/internal/notify"
+	"github.com/1xxalexx1/bearcub/internal/presets"
+	"github.com/1xxalexx1/bearcub/internal/resume"
+	"github.com/1xxalexx1/bearcub/internal/sanitize"
+	"github.com/1xxalexx1/bearcub/internal/ui"
 )
 
 // Group names, in the order Run emits them.
@@ -31,7 +31,7 @@ const (
 	groupWorkspace = "workspace"
 )
 
-// minCols and minRows are the smallest terminal bear lays out in.
+// minCols and minRows are the smallest terminal bearcub lays out in.
 const (
 	minCols = 80
 	minRows = 24
@@ -152,8 +152,8 @@ func wordingCheck(g, name string, a agents.Agent) (Check, bool) {
 		return check(g, n, OK, "wording checked against "+checked, ""), true
 	case cmp > 0:
 		return check(g, n, Warn,
-			name+" "+installed+" is newer than the version bear's limit wording was checked against ("+checked+"); auto-resume may miss a limit",
-			"check a real limit screen with `bear limit-check --agent "+name+"`"), true
+			name+" "+installed+" is newer than the version bearcub's limit wording was checked against ("+checked+"); auto-resume may miss a limit",
+			"check a real limit screen with `bearcub limit-check --agent "+name+"`"), true
 	default:
 		return check(g, n, Info,
 			"wording checked against "+checked+", installed "+installed+" is older",
@@ -207,7 +207,7 @@ func terminalChecks(env Env) []Check {
 	}
 
 	if env.Getenv("NO_COLOR") != "" {
-		out = append(out, check(g, "NO_COLOR", Info, "set: bear draws the mono theme", "unset NO_COLOR to get colours"))
+		out = append(out, check(g, "NO_COLOR", Info, "set: bearcub draws the mono theme", "unset NO_COLOR to get colours"))
 	} else {
 		out = append(out, check(g, "NO_COLOR", OK, "not set", ""))
 	}
@@ -215,7 +215,7 @@ func terminalChecks(env Env) []Check {
 	switch {
 	case !env.StdoutTTY:
 		out = append(out, check(g, "terminal size", Info, "stdout is not a terminal: not checked",
-			"run bear doctor in a terminal to check the size"))
+			"run bearcub doctor in a terminal to check the size"))
 	default:
 		cols, rows, err := env.TermSize()
 		switch {
@@ -350,7 +350,7 @@ func canonCheck(env Env) Check {
 		return check(g, "canonical store", Warn, "location unknown (no home directory)", "set HOME or XDG_CONFIG_HOME")
 	}
 	if _, err := env.Stat(root); errors.Is(err, fs.ErrNotExist) {
-		return check(g, "canonical store", Info, "not present yet", "run bear config import to create it")
+		return check(g, "canonical store", Info, "not present yet", "run bearcub config import to create it")
 	} else if err != nil {
 		return check(g, "canonical store", Warn, "cannot stat: "+err.Error(), "check the directory permissions")
 	}
@@ -403,7 +403,7 @@ func workspaceCheck(env Env) Check {
 	switch {
 	case errors.Is(err, fs.ErrNotExist):
 		return check(g, "saved layouts", Info, dir+": not created yet",
-			"bear creates it when it saves a layout on quit")
+			"bearcub creates it when it saves a layout on quit")
 	case err != nil:
 		return check(g, "saved layouts", Warn, "cannot stat "+dir+": "+err.Error(), "check the directory permissions")
 	case !fi.IsDir():

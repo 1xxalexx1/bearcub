@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/1xxalexx1/bear/internal/canon"
+	"github.com/1xxalexx1/bearcub/internal/canon"
 )
 
 const reviewSkillMD = "---\nname: review\n---\nReview carefully.\n"
@@ -118,7 +118,7 @@ func TestAdoptStillConflictsOnRealExtraFile(t *testing.T) {
 }
 
 // A managed skill that holds junk, and that left the profile, is a conflict:
-// the junk is not bear's to delete.
+// the junk is not bearcub's to delete.
 func TestRemovalOfManagedSkillKeepsJunk(t *testing.T) {
 	f := newFixture(t)
 	mustApply(t, mustPlan(t, "claude", f.store(), f), f.backup)

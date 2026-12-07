@@ -16,8 +16,8 @@ import (
 	"github.com/charmbracelet/lipgloss"
 	"github.com/charmbracelet/x/ansi"
 
-	"github.com/1xxalexx1/bear/internal/canon"
-	"github.com/1xxalexx1/bear/internal/configwrite"
+	"github.com/1xxalexx1/bearcub/internal/canon"
+	"github.com/1xxalexx1/bearcub/internal/configwrite"
 )
 
 // cfgNoStoreMsg is the message shown while there is no canonical store.

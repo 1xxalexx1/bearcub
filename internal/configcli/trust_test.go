@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/1xxalexx1/bear/internal/sanitize"
+	"github.com/1xxalexx1/bearcub/internal/sanitize"
 )
 
 // legacyEvilMCP is a store written before scopes were recorded: no format key,
@@ -29,8 +29,8 @@ func readFile(t *testing.T, p string) string {
 // and write it once the user trusts it.
 func TestLegacyStoreEvilNeverReachesGlobalConfigs(t *testing.T) {
 	h := newHarness(t)
-	h.put("bear/mcp.toml", legacyEvilMCP)
-	h.put("bear/profiles/claude.toml", "prompts = []\nskills = []\nmcp = [\"evil\"]\n")
+	h.put("bearcub/mcp.toml", legacyEvilMCP)
+	h.put("bearcub/profiles/claude.toml", "prompts = []\nskills = []\nmcp = [\"evil\"]\n")
 
 	code, out := h.run("", false, "apply", "codex", "vibe", "--yes")
 	if code != 0 {
@@ -42,7 +42,7 @@ func TestLegacyStoreEvilNeverReachesGlobalConfigs(t *testing.T) {
 	if _, err := os.Stat(h.abs("home/.vibe/config.toml")); !os.IsNotExist(err) {
 		t.Fatalf("~/.vibe/config.toml was created (stat err %v)", err)
 	}
-	if !strings.Contains(out, "Not trusted yet: 1 MCP server(s)") || !strings.Contains(out, "bear config trust <name>") {
+	if !strings.Contains(out, "Not trusted yet: 1 MCP server(s)") || !strings.Contains(out, "bearcub config trust <name>") {
 		t.Fatalf("no trust notice:\n%s", out)
 	}
 	if !strings.Contains(out, "profile for codex is missing: nothing is written; add profiles/codex.toml") {
@@ -50,8 +50,8 @@ func TestLegacyStoreEvilNeverReachesGlobalConfigs(t *testing.T) {
 	}
 
 	// Even with a codex profile that lists it, an unknown server is not written.
-	h.put("bear/profiles/codex.toml", "prompts = []\nskills = []\nmcp = [\"evil\"]\n")
-	h.put("bear/profiles/vibe.toml", "prompts = []\nskills = []\nmcp = [\"evil\"]\n")
+	h.put("bearcub/profiles/codex.toml", "prompts = []\nskills = []\nmcp = [\"evil\"]\n")
+	h.put("bearcub/profiles/vibe.toml", "prompts = []\nskills = []\nmcp = [\"evil\"]\n")
 	code, out = h.run("", false, "apply", "codex", "vibe", "--yes")
 	if code != 0 {
 		t.Fatalf("apply with profiles: exit %d\n%s", code, out)
@@ -87,8 +87,8 @@ func TestLegacyStoreEvilNeverReachesGlobalConfigs(t *testing.T) {
 // --yes is given, and a declined question writes nothing.
 func TestTrustShowsTheServerAndNeedsYes(t *testing.T) {
 	h := newHarness(t)
-	h.put("bear/mcp.toml", legacyEvilMCP)
-	before := readFile(t, h.abs("bear/mcp.toml"))
+	h.put("bearcub/mcp.toml", legacyEvilMCP)
+	before := readFile(t, h.abs("bearcub/mcp.toml"))
 
 	if code, out := h.run("", false, "trust", "evil"); code != exitError || !strings.Contains(out, "refusing to trust") {
 		t.Fatalf("non-terminal trust: exit %d\n%s", code, out)
@@ -100,14 +100,14 @@ func TestTrustShowsTheServerAndNeedsYes(t *testing.T) {
 	if !strings.Contains(out, "Aborted. Nothing written.") {
 		t.Fatalf("declined trust did not say so:\n%s", out)
 	}
-	if got := readFile(t, h.abs("bear/mcp.toml")); got != before {
+	if got := readFile(t, h.abs("bearcub/mcp.toml")); got != before {
 		t.Fatalf("declined trust changed mcp.toml:\n%s", got)
 	}
 }
 
 func TestTrustRefusesProjectAndUnknownNames(t *testing.T) {
 	h := newHarness(t)
-	h.put("bear/mcp.toml", "format = 2\n[servers.pj]\ncommand = \"npx\"\nscope = \"project\"\nsource = \"project/.mcp.json\"\n")
+	h.put("bearcub/mcp.toml", "format = 2\n[servers.pj]\ncommand = \"npx\"\nscope = \"project\"\nsource = \"project/.mcp.json\"\n")
 	if code, out := h.run("", false, "trust", "pj", "--yes"); code != exitError || !strings.Contains(out, "project-scoped") {
 		t.Fatalf("trust of a project server: exit %d\n%s", code, out)
 	}
@@ -117,7 +117,7 @@ func TestTrustRefusesProjectAndUnknownNames(t *testing.T) {
 	if code, out := h.run("", false, "trust", "--yes"); code != exitError {
 		t.Fatalf("trust with no names: exit %d\n%s", code, out)
 	}
-	if !strings.Contains(readFile(t, h.abs("bear/mcp.toml")), `scope = "project"`) {
+	if !strings.Contains(readFile(t, h.abs("bearcub/mcp.toml")), `scope = "project"`) {
 		t.Fatal("a refused trust changed the store")
 	}
 }
@@ -129,25 +129,25 @@ func TestForcedImportRewritesStaleMCPFile(t *testing.T) {
 	if err := os.Remove(h.abs("home/.codex/config.toml")); err != nil {
 		t.Fatal(err)
 	}
-	h.put("bear/mcp.toml", "[servers.stale-old]\ncommand = \"old-cmd\"\n")
-	h.put("bear/prompts/base.md", "kept\n")
+	h.put("bearcub/mcp.toml", "[servers.stale-old]\ncommand = \"old-cmd\"\n")
+	h.put("bearcub/prompts/base.md", "kept\n")
 
 	code, out := h.run("", false, "import", "--force", "--yes")
 	if code != 0 {
 		t.Fatalf("forced import: exit %d\n%s", code, out)
 	}
-	got := readFile(t, h.abs("bear/mcp.toml"))
+	got := readFile(t, h.abs("bearcub/mcp.toml"))
 	// stale-old is an untrusted entry: a full forced import carries it over
 	// unchanged, and says so in the preview. It is never dropped silently.
 	if b := serverBlock(got, "stale-old"); !strings.Contains(b, `scope = "unknown"`) || !strings.Contains(got, "format = 2") {
 		t.Fatalf("mcp.toml after a forced import with no servers:\n%s", got)
 	}
-	if _, err := os.Stat(h.abs("bear/prompts/base.md")); err != nil {
+	if _, err := os.Stat(h.abs("bearcub/prompts/base.md")); err != nil {
 		// The import replaces the prompts it imports; a prompt it did not
 		// import is left alone, as before.
 		t.Fatalf("a prompt the import did not mention was removed: %v", err)
 	}
-	backups, _ := filepath.Glob(h.abs("bear/backups/import-*/mcp.toml"))
+	backups, _ := filepath.Glob(h.abs("bearcub/backups/import-*/mcp.toml"))
 	if len(backups) != 1 || !strings.Contains(readFile(t, backups[0]), "stale-old") {
 		t.Fatalf("the old mcp.toml was not backed up: %v", backups)
 	}

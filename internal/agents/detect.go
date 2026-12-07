@@ -11,7 +11,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/1xxalexx1/bear/internal/sanitize"
+	"github.com/1xxalexx1/bearcub/internal/sanitize"
 )
 
 // DefaultTimeout bounds each agent's version command.

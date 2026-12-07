@@ -12,8 +12,8 @@ import (
 
 	tea "github.com/charmbracelet/bubbletea"
 
-	"github.com/1xxalexx1/bear/internal/acp"
-	"github.com/1xxalexx1/bear/internal/sanitize"
+	"github.com/1xxalexx1/bearcub/internal/acp"
+	"github.com/1xxalexx1/bearcub/internal/sanitize"
 )
 
 // Completion for the chat input. A "/" at the start of an ACP pane's input

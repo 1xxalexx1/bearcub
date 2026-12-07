@@ -257,7 +257,7 @@ func TestAbsoluteBinaryReasons(t *testing.T) {
 			{Name: "plain", Binary: plain},
 			{Name: "dir", Binary: sub},
 			{Name: "gone", Binary: filepath.Join(dir, "nope")},
-			{Name: "onpath", Binary: "no-such-bear-agent-binary"},
+			{Name: "onpath", Binary: "no-such-bearcub-agent-binary"},
 		},
 		Timeout:  time.Second,
 		LookPath: exec.LookPath,

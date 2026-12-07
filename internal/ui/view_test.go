@@ -11,7 +11,7 @@ import (
 	"github.com/charmbracelet/lipgloss"
 	"github.com/charmbracelet/x/ansi"
 
-	"github.com/1xxalexx1/bear/internal/agents"
+	"github.com/1xxalexx1/bearcub/internal/agents"
 )
 
 // checkFrame fails unless the view is exactly h lines, each exactly w cells.

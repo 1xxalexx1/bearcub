@@ -8,8 +8,8 @@ import (
 	"runtime"
 	"sync/atomic"
 
-	"github.com/1xxalexx1/bear/internal/acp"
-	"github.com/1xxalexx1/bear/internal/claudejson"
+	"github.com/1xxalexx1/bearcub/internal/acp"
+	"github.com/1xxalexx1/bearcub/internal/claudejson"
 )
 
 // chatBackend is what a chat pane drives: an ACP agent (acpBackend) or a claude

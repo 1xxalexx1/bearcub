@@ -6,8 +6,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/1xxalexx1/bear/internal/acp"
-	"github.com/1xxalexx1/bear/internal/chat"
+	"github.com/1xxalexx1/bearcub/internal/acp"
+	"github.com/1xxalexx1/bearcub/internal/chat"
 )
 
 // hasC1 reports whether s holds a C1 control character (U+0080..U+009F).

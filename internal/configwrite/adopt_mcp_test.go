@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/1xxalexx1/bear/internal/canon"
+	"github.com/1xxalexx1/bearcub/internal/canon"
 )
 
 const codexIdenticalFiles = "[mcp_servers.files]\ncommand = \"npx\"\nargs = [\"-y\", \"fs-server\"]\nenv_vars = [\"FS_ROOT\"]\n"

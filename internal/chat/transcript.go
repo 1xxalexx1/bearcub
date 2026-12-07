@@ -11,7 +11,7 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"github.com/1xxalexx1/bear/internal/acp"
+	"github.com/1xxalexx1/bearcub/internal/acp"
 )
 
 // maxTextBytes caps the text of one agent message or thought. Past it the
@@ -154,7 +154,7 @@ const (
 	Error              // failures
 )
 
-// Notice is a line from bear or the agent that is not part of the conversation.
+// Notice is a line from bearcub or the agent that is not part of the conversation.
 // Stderr marks agent stderr output, which is never exported.
 type Notice struct {
 	Level  Level
@@ -244,7 +244,7 @@ func (t *Transcript) Apply(ev acp.Event) {
 		t.AppendThought(u.Text)
 
 	case acp.UpdateUserMessageChunk:
-		// Ignored: bear adds the user's own messages (AddUser), and vibe
+		// Ignored: bearcub adds the user's own messages (AddUser), and vibe
 		// echoes each prompt back as a user chunk, which would show it twice.
 
 	case acp.UpdateToolCall, acp.UpdateToolCallUpdate:

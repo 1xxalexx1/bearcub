@@ -6,7 +6,7 @@ import (
 	"encoding/json"
 	"path/filepath"
 
-	"github.com/1xxalexx1/bear/internal/sanitize"
+	"github.com/1xxalexx1/bearcub/internal/sanitize"
 )
 
 // retryFieldMax caps the category and the detail of a retry notice, in runes.
@@ -40,7 +40,7 @@ func retryField(s string) string {
 	return sanitize.Short(s, retryFieldMax)
 }
 
-// Ingestion: every agent-supplied string that bear shows in chrome (titles,
+// Ingestion: every agent-supplied string that bearcub shows in chrome (titles,
 // names, mode and command names, plan rows, tool titles, permission option
 // names) passes through sanitize.Chrome here, once, where it leaves the wire.
 // IDs are never changed: they are sent back to the agent as they came.

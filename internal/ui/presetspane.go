@@ -23,11 +23,11 @@ import (
 
 	tea "github.com/charmbracelet/bubbletea"
 
-	"github.com/1xxalexx1/bear/internal/agents"
-	"github.com/1xxalexx1/bear/internal/keycli"
-	"github.com/1xxalexx1/bear/internal/layout"
-	"github.com/1xxalexx1/bear/internal/presets"
-	"github.com/1xxalexx1/bear/internal/secrets"
+	"github.com/1xxalexx1/bearcub/internal/agents"
+	"github.com/1xxalexx1/bearcub/internal/keycli"
+	"github.com/1xxalexx1/bearcub/internal/layout"
+	"github.com/1xxalexx1/bearcub/internal/presets"
+	"github.com/1xxalexx1/bearcub/internal/secrets"
 )
 
 // presetsMode is what the keys do in the pane.
@@ -45,7 +45,7 @@ const (
 const presetsMask = "••••••••"
 
 // presetsMaxKey caps the typed key, in runes. It matches the keycli limit
-// (8192 bytes), so a key that `bear key set` accepts can be typed here too.
+// (8192 bytes), so a key that `bearcub key set` accepts can be typed here too.
 // The buffer is allocated at this size once, see add.
 const presetsMaxKey = 8192
 

@@ -15,7 +15,7 @@ import (
 const (
 	maxSkillFileBytes = 1 << 20
 	maxSkillTreeBytes = 10 << 20
-	skillMarkerName   = ".bear-managed"
+	skillMarkerName   = ".bearcub-managed"
 )
 
 // errSecretSkill is readSkillTree's refusal when SKILL.md itself holds
@@ -234,7 +234,7 @@ func (i *Importer) symlinkWarning(p, subject, live, dangling string) Warning {
 }
 
 // readSkillTree copies every regular file under dir, recursively. Symlinks,
-// denylisted names, text files with secret-shaped content and the bear marker
+// denylisted names, text files with secret-shaped content and the bearcub marker
 // are skipped with a warning. Hidden directories and __pycache__ and
 // node_modules are skipped silently (SkipSkillDir). An SKILL.md with secret-
 // shaped content makes the whole tree an errSecretSkill. The

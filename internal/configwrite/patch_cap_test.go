@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/1xxalexx1/bear/internal/canon"
+	"github.com/1xxalexx1/bearcub/internal/canon"
 )
 
 // lines returns n numbered lines with the given prefix.

@@ -1,6 +1,6 @@
 // Package layouts keeps named layouts: templates of tabs, splits and agents
 // that can be opened later in any directory. A layout is stored under
-// $XDG_CONFIG_HOME/bear/layouts/<name>.toml in the workspace file schema, but
+// $XDG_CONFIG_HOME/bearcub/layouts/<name>.toml in the workspace file schema, but
 // without a path or an active tab. Tab directories are stored relative to the
 // directory the layout was saved from, only when they are inside it, and are
 // resolved against the directory the layout is opened in. Presets are saved by
@@ -18,9 +18,9 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/1xxalexx1/bear/internal/canon"
-	"github.com/1xxalexx1/bear/internal/sanitize"
-	"github.com/1xxalexx1/bear/internal/workspace"
+	"github.com/1xxalexx1/bearcub/internal/canon"
+	"github.com/1xxalexx1/bearcub/internal/sanitize"
+	"github.com/1xxalexx1/bearcub/internal/workspace"
 )
 
 // ErrNotFound means no layout has the name asked for.
@@ -164,7 +164,7 @@ func Save(name string, tabs []workspace.Tab, overwrite bool) error {
 // hard-linked to p: the link fails if p exists, and the content is complete
 // when p appears.
 func createNew(p string, data []byte) error {
-	tmp, err := os.CreateTemp(filepath.Dir(p), "."+filepath.Base(p)+".bear-tmp-*")
+	tmp, err := os.CreateTemp(filepath.Dir(p), "."+filepath.Base(p)+".bearcub-tmp-*")
 	if err != nil {
 		return err
 	}
@@ -300,7 +300,7 @@ func Resolve(tabs []workspace.Tab, base string) []workspace.Tab {
 	return out
 }
 
-// Describe is the tree of a layout for `bear layout show`: each tab, its
+// Describe is the tree of a layout for `bearcub layout show`: each tab, its
 // directory, its splits and its panes, one line each.
 func Describe(name string, tabs []workspace.Tab) string {
 	var b strings.Builder

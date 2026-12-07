@@ -14,15 +14,15 @@ import (
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/charmbracelet/x/ansi"
 
-	"github.com/1xxalexx1/bear/internal/acp"
-	"github.com/1xxalexx1/bear/internal/agents"
-	"github.com/1xxalexx1/bear/internal/limitscreen"
-	"github.com/1xxalexx1/bear/internal/notify"
-	"github.com/1xxalexx1/bear/internal/presets"
-	"github.com/1xxalexx1/bear/internal/resume"
+	"github.com/1xxalexx1/bearcub/internal/acp"
+	"github.com/1xxalexx1/bearcub/internal/agents"
+	"github.com/1xxalexx1/bearcub/internal/limitscreen"
+	"github.com/1xxalexx1/bearcub/internal/notify"
+	"github.com/1xxalexx1/bearcub/internal/presets"
+	"github.com/1xxalexx1/bearcub/internal/resume"
 )
 
-// Auto-resume: when an agent reports a usage limit, bear waits for the reset
+// Auto-resume: when an agent reports a usage limit, bearcub waits for the reset
 // and types the configured message into the user's own agent once. It never
 // switches accounts or keys, and it never works around a limit.
 
@@ -58,7 +58,7 @@ const ptyIdleFor = 5 * time.Second
 const spinnerGlyphs = "⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏◐◓◑◒|/-\\·•●"
 
 // normaliseChoiceLine and choiceShown are the shared rules of internal/limitscreen,
-// which `bear limit-check` calls too.
+// which `bearcub limit-check` calls too.
 func normaliseChoiceLine(l string) string { return limitscreen.NormaliseChoiceLine(l) }
 
 // choiceShown reports whether a scan window ends in a choice prompt (limitscreen.ChoiceShown).
@@ -1002,9 +1002,9 @@ func (m Model) handleResume(msg resumeMsg) (tea.Model, tea.Cmd) {
 	if m.quitting {
 		// Quit is under way: nothing new starts, and a queued relaunch message is dropped.
 		if p.relaunchText != "" {
-			m.logResume(p, evSkipped, "bear is quitting: queued relaunch message dropped")
+			m.logResume(p, evSkipped, "bearcub is quitting: queued relaunch message dropped")
 		} else if p.limit != nil && p.limit.id == msg.episode {
-			m.logResume(p, evSkipped, "bear is quitting: not resumed")
+			m.logResume(p, evSkipped, "bearcub is quitting: not resumed")
 		}
 		p.relaunchText = ""
 		return m, nil
@@ -1433,7 +1433,7 @@ type countdownMsg struct{}
 
 // armCountdown starts the shared countdown tick when some pane waits, or remembers
 // a limit copy that is absent from its status area (expireAbsent), and no tick is
-// pending. It returns nil otherwise, so an idle bear keeps no timer. The tick
+// pending. It returns nil otherwise, so an idle bearcub keeps no timer. The tick
 // stops itself on the first delivery after the last of these ends.
 func (m *Model) armCountdown() tea.Cmd {
 	if m.countTicking || !(m.anyWaiting() || m.anyAbsent() || m.anyCooling()) {

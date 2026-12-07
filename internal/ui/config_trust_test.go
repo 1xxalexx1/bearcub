@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/1xxalexx1/bear/internal/canon"
+	"github.com/1xxalexx1/bearcub/internal/canon"
 )
 
 // writeLegacyStore writes a store from before scopes were recorded (no format

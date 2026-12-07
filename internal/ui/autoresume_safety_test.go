@@ -15,9 +15,9 @@ import (
 
 	tea "github.com/charmbracelet/bubbletea"
 
-	"github.com/1xxalexx1/bear/internal/agents"
-	"github.com/1xxalexx1/bear/internal/pty"
-	"github.com/1xxalexx1/bear/internal/resume"
+	"github.com/1xxalexx1/bearcub/internal/agents"
+	"github.com/1xxalexx1/bearcub/internal/pty"
+	"github.com/1xxalexx1/bearcub/internal/resume"
 )
 
 // Safety harness for PTY auto-resume (docs/features/auto-resume.md, "Safety
@@ -1040,11 +1040,11 @@ func checkScenario(t testing.TB, label string, sc safetyScenario) safetyStats {
 	return st
 }
 
-// safetySeedCount is how many seeds the property test runs. BEAR_SAFETY_SEEDS=N
+// safetySeedCount is how many seeds the property test runs. BEARCUB_SAFETY_SEEDS=N
 // overrides it (a long run, e.g. 1000). Otherwise it is safetySeedsShort under
 // -race or -short, and safetySeedsFull in a plain run.
 func safetySeedCount() int64 {
-	if v := os.Getenv("BEAR_SAFETY_SEEDS"); v != "" {
+	if v := os.Getenv("BEARCUB_SAFETY_SEEDS"); v != "" {
 		if n, err := strconv.Atoi(v); err == nil && n > 0 {
 			return int64(n)
 		}

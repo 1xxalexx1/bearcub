@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/1xxalexx1/bear/internal/canon"
+	"github.com/1xxalexx1/bearcub/internal/canon"
 )
 
 // vibeOriginal is a hand-written Vibe config. Comments, key order and the
@@ -16,7 +16,7 @@ model = "devstral"
 [ui]
 theme = "dark" # trailing comment stays
 
-# Not managed by bear.
+# Not managed by bearcub.
 [[mcp_servers]]
 name = "other"
 transport = "stdio"

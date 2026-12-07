@@ -5,7 +5,7 @@ import (
 	"reflect"
 	"strings"
 
-	"github.com/1xxalexx1/bear/internal/agentconfig"
+	"github.com/1xxalexx1/bearcub/internal/agentconfig"
 )
 
 // FromSnapshots builds a store from imported agent config, so the user does
@@ -13,7 +13,7 @@ import (
 //
 //   - Each agent's user-scope instructions become prompt "<agent>-instructions".
 //     Project-scope instructions are skipped (they belong to one repo), and a
-//     bear block from an earlier apply is stripped.
+//     bearcub block from an earlier apply is stripped.
 //   - Skills keep their SKILL.md text only; other files in a skill directory
 //     are not imported.
 //   - MCP servers keep names, transports, commands, args and env NAMES. The
@@ -54,7 +54,7 @@ func (s *Store) importSnapshot(sn agentconfig.Snapshot) {
 			continue
 		}
 		if _, _, found, err := FindBlock(ins.Content); err == nil && !found && strings.TrimSpace(ins.Content) != "" {
-			s.warnf(agent, agentconfig.WarnNotice, ins.Path, "%s has no bear block yet. The first apply moves this text into the block while the canonical prompt is unedited. If you edit the prompt first, the apply appends instead and the text appears twice unless you remove the original from %s", ins.Path, ins.Path)
+			s.warnf(agent, agentconfig.WarnNotice, ins.Path, "%s has no bearcub block yet. The first apply moves this text into the block while the canonical prompt is unedited. If you edit the prompt first, the apply appends instead and the text appears twice unless you remove the original from %s", ins.Path, ins.Path)
 		}
 		body := StripBlock(ins.Content)
 		if strings.TrimSpace(body) == "" {

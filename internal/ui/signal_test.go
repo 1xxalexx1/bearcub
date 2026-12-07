@@ -13,7 +13,7 @@ import (
 
 	tea "github.com/charmbracelet/bubbletea"
 
-	"github.com/1xxalexx1/bear/internal/workspace"
+	"github.com/1xxalexx1/bearcub/internal/workspace"
 )
 
 // subCmds returns the commands inside a batch or sequence message, so a test

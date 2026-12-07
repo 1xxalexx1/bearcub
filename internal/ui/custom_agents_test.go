@@ -14,9 +14,9 @@ import (
 
 	tea "github.com/charmbracelet/bubbletea"
 
-	"github.com/1xxalexx1/bear/internal/agents"
-	"github.com/1xxalexx1/bear/internal/presets"
-	"github.com/1xxalexx1/bear/internal/secrets"
+	"github.com/1xxalexx1/bearcub/internal/agents"
+	"github.com/1xxalexx1/bearcub/internal/presets"
+	"github.com/1xxalexx1/bearcub/internal/secrets"
 )
 
 // argvScript writes its arguments, NUL-terminated, to the file argv in its
@@ -156,7 +156,7 @@ func TestCustomAgentPresetLaunchAddsAgentArgs(t *testing.T) {
 	if err := store.Set("aider-or", canaryKey); err != nil {
 		t.Fatal(err)
 	}
-	ps := []presets.Preset{{Name: "aider-or", Agent: "aider", KeyEnv: "BEAR_TEST_KEY", Key: presets.KeyKeyring, Args: []string{"--yolo"}}}
+	ps := []presets.Preset{{Name: "aider-or", Agent: "aider", KeyEnv: "BEARCUB_TEST_KEY", Key: presets.KeyKeyring, Args: []string{"--yolo"}}}
 	a := customAider(path)
 	a.Args = []string{"--no-auto-commits"}
 	m := presetModel(t, []agents.Agent{a}, ps, store, []string{"PATH=" + os.Getenv("PATH"), "HOME=" + t.TempDir()})

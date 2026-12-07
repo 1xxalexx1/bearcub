@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/1xxalexx1/bear/internal/canon"
+	"github.com/1xxalexx1/bearcub/internal/canon"
 )
 
 // redactedStore returns the fixture store with a server whose args lost their
@@ -64,7 +64,7 @@ func TestRedactedServerKeepsUserEntry(t *testing.T) {
 func TestRedactedOwnedServerIsNotRemoved(t *testing.T) {
 	f := newFixture(t)
 	cfg := filepath.Join(f.home, ".codex", "config.toml")
-	// bear wrote gateway while it was plain, so the ownership record lists it.
+	// bearcub wrote gateway while it was plain, so the ownership record lists it.
 	plain := f.store()
 	plain.MCP["gateway"] = canon.MCPServer{Name: "gateway", Transport: "stdio", Command: "gw"}
 	plain.Profiles = allProfiles(plain)

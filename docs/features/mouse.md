@@ -1,12 +1,12 @@
 # Mouse
 Status: working (unit tests for every rule below; the forwarding path is tested against a `cat -v` child on a PTY; not checked with the mouse in a real terminal or with a real agent)
 
-What it does: bear turns on mouse cell motion, so the terminal reports clicks, the wheel and drags to bear. Most of it is bear's own: click a pane to focus it, click a tab label to switch tab, click an agent line in a picker to move its cursor there (and click it again to start it), and use the wheel to scroll a chat transcript or move a picker's cursor. Inside the focused PTY pane, the events go to the agent instead, but only when the agent has asked for mouse input (DECSET 1000, 1002 or 1003). Otherwise a click there does nothing special.
+What it does: bearcub turns on mouse cell motion, so the terminal reports clicks, the wheel and drags to bearcub. Most of it is bearcub's own: click a pane to focus it, click a tab label to switch tab, click an agent line in a picker to move its cursor there (and click it again to start it), and use the wheel to scroll a chat transcript or move a picker's cursor. Inside the focused PTY pane, the events go to the agent instead, but only when the agent has asked for mouse input (DECSET 1000, 1002 or 1003). Otherwise a click there does nothing special.
 
 Turning capture on takes the terminal's own text selection away. Hold shift while dragging to select text in the terminal as before.
 
 How to use:
-- Config: `mouse = true` (default) or `mouse = false` at the top of `~/.config/bear/config.toml`, next to `theme`. With `false` the program starts without mouse capture. A value that is not a boolean is reported in the status line and mouse stays on.
+- Config: `mouse = true` (default) or `mouse = false` at the top of `~/.config/bearcub/config.toml`, next to `theme`. With `false` the program starts without mouse capture. A value that is not a boolean is reported in the status line and mouse stays on.
 - Palette: `toggle mouse` (`ctrl-a :`, then type `mouse`). This changes the setting for the current run only; it is not written to config.toml. Turning it off hands the mouse back to the terminal at once.
 
 Rules, in order:
@@ -34,13 +34,13 @@ Key files:
 - `internal/ui/theme.go`: `readMouseSetting`, `MouseFromTOML` (the top-level `mouse` key, read with `theme`; `topLevel` is shared).
 - `internal/ui/tabs.go`: `tabAt` (tab under a column, the same windowing as the drawn bar).
 - `internal/pty/emulator.go`: `MouseMode`, `EncodeMouse` (the library encodes for the child's current modes; motion is dropped unless 1002 or 1003 is on).
-- `cmd/bear/main.go`: `tea.WithMouseCellMotion()` is passed to the program when `MouseOn()`.
+- `cmd/bearcub/main.go`: `tea.WithMouseCellMotion()` is passed to the program when `MouseOn()`.
 - Tests: `internal/ui/polish_test.go` (click focus, tab click, wheel in chat and picker, mouse off, SGR forwarding to a raw `cat -v` child, no forwarding without mouse mode, click on an unfocused pane focuses instead of forwarding, toggle, config parsing), `internal/ui/picker_mouse_test.go` (picker line clicks with and without the hint, the scroll offset, divider and header clicks, select then launch, missing line notice, focus change, picker keys skipping the divider), `internal/ui/mouse_release_test.go` (the release and drag of a focusing press are not forwarded; a lost release does not swallow the next press), `internal/pty/mouse_test.go` (encodings).
 
 Known gaps:
-- Bear does not select text, drag, or do anything with motion events on its own. Motion is only used for a child, and the motion of a focusing press is dropped.
+- Bearcub does not select text, drag, or do anything with motion events on its own. Motion is only used for a child, and the motion of a focusing press is dropped.
 - A click on a picker line in a pane that is not focused does not launch it; the second click does.
 - The palette and the rename prompt ignore the mouse.
 - The `toggle mouse` setting is not saved; `mouse = ...` in config.toml is the saved one.
-- SGR-pixel (1016) reports are not given real pixel positions: bear passes cells only, so the library estimates the pixel from its cell size.
+- SGR-pixel (1016) reports are not given real pixel positions: bearcub passes cells only, so the library estimates the pixel from its cell size.
 - Verified through unit tests and in tmux with SGR clicks sent by `send-keys -l` to a picker with a fake agent. Not checked with the mouse in a real terminal, and not with a real agent in a PTY.

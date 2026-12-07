@@ -7,8 +7,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/1xxalexx1/bear/internal/safefile"
-	"github.com/1xxalexx1/bear/internal/workspace"
+	"github.com/1xxalexx1/bearcub/internal/safefile"
+	"github.com/1xxalexx1/bearcub/internal/workspace"
 )
 
 // chainTabs returns one tab with n picker panes, in a vertical chain.
@@ -156,7 +156,7 @@ func TestLoadRejectsOversizedLayoutFile(t *testing.T) {
 }
 
 // TestDescribeStripsTerminalControls: tab names and directories printed by
-// `bear layout show` go through the sanitizer.
+// `bearcub layout show` go through the sanitizer.
 func TestDescribeStripsTerminalControls(t *testing.T) {
 	hostile := "\x1b]52;c;SGk=\x07evil\u009b31m"
 	tabs := []workspace.Tab{{Name: hostile, Dir: "d" + hostile, Root: &workspace.Node{

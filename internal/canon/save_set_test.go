@@ -11,7 +11,7 @@ import (
 // Item 6: Save writes the store as a set. A failure part-way through the
 // renames removes the temp files and puts back every file already renamed.
 func TestSaveRollsBackWhenRenameFails(t *testing.T) {
-	root := filepath.Join(t.TempDir(), "bear")
+	root := filepath.Join(t.TempDir(), "bearcub")
 	prompts := filepath.Join(root, "prompts")
 	if err := os.MkdirAll(prompts, 0o700); err != nil {
 		t.Fatal(err)
@@ -46,7 +46,7 @@ func TestSaveRollsBackWhenRenameFails(t *testing.T) {
 	}
 	entries, _ := os.ReadDir(prompts)
 	for _, e := range entries {
-		if strings.Contains(e.Name(), ".bear-tmp-") {
+		if strings.Contains(e.Name(), ".bearcub-tmp-") {
 			t.Fatalf("temp file left behind: %s", e.Name())
 		}
 	}
@@ -54,7 +54,7 @@ func TestSaveRollsBackWhenRenameFails(t *testing.T) {
 
 // A successful Save leaves no temp files and writes every file.
 func TestSaveAsSetSucceeds(t *testing.T) {
-	root := filepath.Join(t.TempDir(), "bear")
+	root := filepath.Join(t.TempDir(), "bearcub")
 	s := Store{Root: root, Prompts: map[string]string{"a": "one\n", "b": "two\n"}}
 	if err := s.Save(root, SaveOptions{}); err != nil {
 		t.Fatalf("Save: %v", err)

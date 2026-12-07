@@ -12,9 +12,9 @@ import (
 	tomledit "github.com/npikall/toml-edit"
 	"github.com/npikall/toml-edit/eval"
 
-	"github.com/1xxalexx1/bear/internal/presets"
-	"github.com/1xxalexx1/bear/internal/resume"
-	"github.com/1xxalexx1/bear/internal/safefile"
+	"github.com/1xxalexx1/bearcub/internal/presets"
+	"github.com/1xxalexx1/bearcub/internal/resume"
+	"github.com/1xxalexx1/bearcub/internal/safefile"
 )
 
 // Limits for user-defined agents in config.toml [[agent]] tables.

@@ -14,8 +14,8 @@ import (
 	"github.com/charmbracelet/lipgloss"
 	"github.com/charmbracelet/x/ansi"
 
-	"github.com/1xxalexx1/bear/internal/acp"
-	"github.com/1xxalexx1/bear/internal/chat"
+	"github.com/1xxalexx1/bearcub/internal/acp"
+	"github.com/1xxalexx1/bearcub/internal/chat"
 )
 
 func writeTestFile(t *testing.T, root, rel, content string) {

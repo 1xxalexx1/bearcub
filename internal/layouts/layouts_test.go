@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/1xxalexx1/bear/internal/workspace"
+	"github.com/1xxalexx1/bearcub/internal/workspace"
 )
 
 // useConfigHome points XDG_CONFIG_HOME at a fresh temp dir for the test.
@@ -63,7 +63,7 @@ func TestSaveWritesTOMLWithRelativeDirsAndNoKeyMaterial(t *testing.T) {
 	if err := Save("pair", twoTabs(), true); err != nil {
 		t.Fatal(err)
 	}
-	p := filepath.Join(home, "bear", "layouts", "pair.toml")
+	p := filepath.Join(home, "bearcub", "layouts", "pair.toml")
 	data, err := os.ReadFile(p)
 	if err != nil {
 		t.Fatal(err)
@@ -91,14 +91,14 @@ func TestSaveUsesPrivatePermissions(t *testing.T) {
 	if err := Save("pair", twoTabs(), true); err != nil {
 		t.Fatal(err)
 	}
-	fi, err := os.Stat(filepath.Join(home, "bear", "layouts", "pair.toml"))
+	fi, err := os.Stat(filepath.Join(home, "bearcub", "layouts", "pair.toml"))
 	if err != nil {
 		t.Fatal(err)
 	}
 	if fi.Mode().Perm() != 0o600 {
 		t.Fatalf("file mode %v, want 0600", fi.Mode().Perm())
 	}
-	di, err := os.Stat(filepath.Join(home, "bear", "layouts"))
+	di, err := os.Stat(filepath.Join(home, "bearcub", "layouts"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -161,7 +161,7 @@ func TestListSortsAndSkipsForeignFiles(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	dir := filepath.Join(home, "bear", "layouts")
+	dir := filepath.Join(home, "bearcub", "layouts")
 	for _, junk := range []string{".hidden.toml", "notes.txt", "bad name.toml"} {
 		if err := os.WriteFile(filepath.Join(dir, junk), []byte("x"), 0o600); err != nil {
 			t.Fatal(err)

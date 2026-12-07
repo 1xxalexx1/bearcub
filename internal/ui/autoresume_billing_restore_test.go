@@ -8,9 +8,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/1xxalexx1/bear/internal/agents"
-	"github.com/1xxalexx1/bear/internal/resume"
-	"github.com/1xxalexx1/bear/internal/workspace"
+	"github.com/1xxalexx1/bearcub/internal/agents"
+	"github.com/1xxalexx1/bearcub/internal/resume"
+	"github.com/1xxalexx1/bearcub/internal/workspace"
 )
 
 // writeFakeClaude writes a stand-in for the claude binary: a shell script that

@@ -1,6 +1,6 @@
 //go:build unix
 
-// Command bear is a terminal UI for the coding agents installed on this machine.
+// Command bearcub is a terminal UI for the coding agents installed on this machine.
 package main
 
 import (
@@ -16,60 +16,60 @@ import (
 	tea "github.com/charmbracelet/bubbletea"
 	"golang.org/x/term"
 
-	"github.com/1xxalexx1/bear/internal/agents"
-	"github.com/1xxalexx1/bear/internal/canon"
-	"github.com/1xxalexx1/bear/internal/configcli"
-	"github.com/1xxalexx1/bear/internal/doctor"
-	"github.com/1xxalexx1/bear/internal/keycli"
-	"github.com/1xxalexx1/bear/internal/limitcli"
-	"github.com/1xxalexx1/bear/internal/presets"
-	"github.com/1xxalexx1/bear/internal/resume"
-	"github.com/1xxalexx1/bear/internal/secrets"
-	"github.com/1xxalexx1/bear/internal/ui"
-	"github.com/1xxalexx1/bear/internal/workspace"
+	"github.com/1xxalexx1/bearcub/internal/agents"
+	"github.com/1xxalexx1/bearcub/internal/canon"
+	"github.com/1xxalexx1/bearcub/internal/configcli"
+	"github.com/1xxalexx1/bearcub/internal/doctor"
+	"github.com/1xxalexx1/bearcub/internal/keycli"
+	"github.com/1xxalexx1/bearcub/internal/limitcli"
+	"github.com/1xxalexx1/bearcub/internal/presets"
+	"github.com/1xxalexx1/bearcub/internal/resume"
+	"github.com/1xxalexx1/bearcub/internal/secrets"
+	"github.com/1xxalexx1/bearcub/internal/ui"
+	"github.com/1xxalexx1/bearcub/internal/workspace"
 )
 
-const usageText = `usage: bear [flags]
-       bear config <command> [args]
-       bear key <command> [args]
-       bear doctor [--json]
-       bear layout list|show NAME|delete NAME
-       bear limit-check --agent NAME [--mode pty|message|error] [FILE]
-       bear version
+const usageText = `usage: bearcub [flags]
+       bearcub config <command> [args]
+       bearcub key <command> [args]
+       bearcub doctor [--json]
+       bearcub layout list|show NAME|delete NAME
+       bearcub limit-check --agent NAME [--mode pty|message|error] [FILE]
+       bearcub version
 
 Flags:
   --fresh     ignore the saved layout for this directory; the saved file is
               then not overwritten on quit
   --layout NAME  start with the named layout instead of this directory's saved
               one (not with --fresh); the directory's file is still saved on quit
-  --version   print the bear version and the Go version, then exit
-              (same as bear version)
+  --version   print the bearcub version and the Go version, then exit
+              (same as bearcub version)
   -h, --help  show this help
 
-Config (the canonical store in $XDG_CONFIG_HOME/bear, default ~/.config/bear):
-  bear config import [--agents claude,codex,vibe,hermes] [--force] [--verbose]
-  bear config show [agent] [--verbose]
-  bear config plan [agent...]
-  bear config apply [agent...] [--yes]
-  bear config restore --list | <timestamp> [--yes]
-  bear config drift [agent...]
-  bear config help
+Config (the canonical store in $XDG_CONFIG_HOME/bearcub, default ~/.config/bearcub):
+  bearcub config import [--agents claude,codex,vibe,hermes] [--force] [--verbose]
+  bearcub config show [agent] [--verbose]
+  bearcub config plan [agent...]
+  bearcub config apply [agent...] [--yes]
+  bearcub config restore --list | <timestamp> [--yes]
+  bearcub config drift [agent...]
+  bearcub config help
 
 API keys for provider presets (values are never printed in full):
-  bear key list
-  bear key set <preset>            (key read from stdin: bear key set openrouter < keyfile)
-  bear key delete <preset> [--yes]
-  bear key test <preset>
-  bear key help
+  bearcub key list
+  bearcub key set <preset>            (key read from stdin: bearcub key set openrouter < keyfile)
+  bearcub key delete <preset> [--yes]
+  bearcub key test <preset>
+  bearcub key help
 
 Setup check (read-only; exits 1 when a check fails):
-  bear doctor [--json]   agents, terminal, keyring, config files, notify, layouts
+  bearcub doctor [--json]   agents, terminal, keyring, config files, notify, layouts
 
 Limit test (reads captured text, launches nothing, types nothing):
-  bear limit-check --agent NAME [--mode pty|message|error] [--now RFC3339]
+  bearcub limit-check --agent NAME [--mode pty|message|error] [--now RFC3339]
                     [--verbose] [--exit-code] [FILE]   (stdin when FILE is omitted)
 
-Run "bear config help" or "bear key help" for details.
+Run "bearcub config help" or "bearcub key help" for details.
 `
 
 func main() {
@@ -98,7 +98,7 @@ func dispatch(args []string, in io.Reader, out, errw io.Writer) (code int, handl
 		return limitCheckMain(args[1:], in, out, errw), true
 	case "version", "-version", "--version":
 		if err := printVersion(out); err != nil {
-			fmt.Fprintln(errw, "bear:", err)
+			fmt.Fprintln(errw, "bearcub:", err)
 			return 1, true
 		}
 		return 0, true
@@ -109,7 +109,7 @@ func dispatch(args []string, in io.Reader, out, errw io.Writer) (code int, handl
 	return 0, false
 }
 
-// configMain runs `bear config ...`. It fills the environment from the real
+// configMain runs `bearcub config ...`. It fills the environment from the real
 // home, working directory and XDG_CONFIG_HOME, and never starts the TUI.
 func configMain(args []string, in io.Reader, out, errw io.Writer) int {
 	home, err := os.UserHomeDir()
@@ -118,7 +118,7 @@ func configMain(args []string, in io.Reader, out, errw io.Writer) int {
 	}
 	cwd, err := os.Getwd()
 	if err != nil {
-		fmt.Fprintln(errw, "bear:", err)
+		fmt.Fprintln(errw, "bearcub:", err)
 		return 1
 	}
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt)
@@ -135,12 +135,12 @@ func configMain(args []string, in io.Reader, out, errw io.Writer) int {
 	})
 }
 
-// keyMain runs `bear key ...`. It uses the real OS keyring and the presets
+// keyMain runs `bearcub key ...`. It uses the real OS keyring and the presets
 // file under XDG_CONFIG_HOME, and never starts the TUI.
 func keyMain(args []string, in io.Reader, out, errw io.Writer) int {
 	path, err := presets.DefaultPath()
 	if err != nil {
-		fmt.Fprintln(errw, "bear:", err)
+		fmt.Fprintln(errw, "bearcub:", err)
 		return 1
 	}
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt)
@@ -160,12 +160,12 @@ func keyMain(args []string, in io.Reader, out, errw io.Writer) int {
 	return keycli.Run(ctx, args, env)
 }
 
-// doctorMain runs `bear doctor [--json]`. It only reads: no file is written
+// doctorMain runs `bearcub doctor [--json]`. It only reads: no file is written
 // and no secret is read (see internal/doctor). It never starts the TUI.
 func doctorMain(args []string, out, errw io.Writer) int {
-	fs := flag.NewFlagSet("bear doctor", flag.ContinueOnError)
+	fs := flag.NewFlagSet("bearcub doctor", flag.ContinueOnError)
 	fs.SetOutput(errw)
-	fs.Usage = func() { fmt.Fprint(errw, "usage: bear doctor [--json]\n") }
+	fs.Usage = func() { fmt.Fprint(errw, "usage: bearcub doctor [--json]\n") }
 	asJSON := fs.Bool("json", false, "print the checks as JSON")
 	if err := fs.Parse(args); err != nil {
 		if errors.Is(err, flag.ErrHelp) {
@@ -174,12 +174,12 @@ func doctorMain(args []string, out, errw io.Writer) int {
 		return 2
 	}
 	if fs.NArg() > 0 {
-		fmt.Fprintf(errw, "bear doctor: unexpected argument %q\n", fs.Arg(0))
+		fmt.Fprintf(errw, "bearcub doctor: unexpected argument %q\n", fs.Arg(0))
 		return 2
 	}
 	cwd, err := os.Getwd()
 	if err != nil {
-		fmt.Fprintln(errw, "bear:", err)
+		fmt.Fprintln(errw, "bearcub:", err)
 		return 1
 	}
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt)
@@ -194,13 +194,13 @@ func doctorMain(args []string, out, errw io.Writer) int {
 		werr = rep.Render(out)
 	}
 	if werr != nil {
-		fmt.Fprintln(errw, "bear:", werr)
+		fmt.Fprintln(errw, "bearcub:", werr)
 		return 1
 	}
 	return rep.ExitCode()
 }
 
-// limitCheckMain runs `bear limit-check ...`. It reads the [resume] section and
+// limitCheckMain runs `bearcub limit-check ...`. It reads the [resume] section and
 // the [[agent]] entries of the real config.toml, and never starts an agent or the TUI.
 func limitCheckMain(args []string, in io.Reader, out, errw io.Writer) int {
 	cfg, cfgErr := resume.LoadDefault()
@@ -217,8 +217,8 @@ func limitCheckMain(args []string, in io.Reader, out, errw io.Writer) int {
 	})
 }
 
-// canonRoot is $XDG_CONFIG_HOME/bear when XDG_CONFIG_HOME is absolute, else
-// ~/.config/bear. An empty home yields "", which configcli rejects.
+// canonRoot is $XDG_CONFIG_HOME/bearcub when XDG_CONFIG_HOME is absolute, else
+// ~/.config/bearcub. An empty home yields "", which configcli rejects.
 func canonRoot(home string) string { return canon.DefaultRoot(home) }
 
 // terminalFd returns the file descriptor of in and whether it is a terminal.
@@ -240,11 +240,11 @@ func isTerminal(in io.Reader) bool {
 
 // runTUI starts the terminal UI. args are the words after the program name.
 func runTUI(args []string) int {
-	fs := flag.NewFlagSet("bear", flag.ContinueOnError)
+	fs := flag.NewFlagSet("bearcub", flag.ContinueOnError)
 	fs.SetOutput(os.Stderr)
 	fs.Usage = func() { fmt.Fprint(os.Stderr, usageText) }
 	fresh := fs.Bool("fresh", false, "ignore the saved layout for this directory; the saved file is then not overwritten on quit")
-	layoutName := fs.String("layout", "", "start with the named layout (see bear layout list) instead of this directory's saved one")
+	layoutName := fs.String("layout", "", "start with the named layout (see bearcub layout list) instead of this directory's saved one")
 	if err := fs.Parse(args); err != nil {
 		if errors.Is(err, flag.ErrHelp) {
 			return 0
@@ -254,7 +254,7 @@ func runTUI(args []string) int {
 
 	cwd, err := os.Getwd()
 	if err != nil {
-		fmt.Fprintln(os.Stderr, "bear:", err)
+		fmt.Fprintln(os.Stderr, "bearcub:", err)
 		return 1
 	}
 	var lay []workspace.Tab
@@ -271,25 +271,25 @@ func runTUI(args []string) int {
 	if lay != nil {
 		m, warn = buildLayoutModel(agents.NewDetector(), cwd, lay)
 		if warn != nil {
-			fmt.Fprintln(os.Stderr, "bear: the layout is not saved on quit:", printable(warn))
+			fmt.Fprintln(os.Stderr, "bearcub: the layout is not saved on quit:", printable(warn))
 		}
 	} else {
 		m, warn = buildModel(agents.NewDetector(), *fresh, cwd)
 	}
 	if warn != nil && lay == nil {
-		fmt.Fprintln(os.Stderr, "bear: starting with one picker tab:", printable(warn))
+		fmt.Fprintln(os.Stderr, "bearcub: starting with one picker tab:", printable(warn))
 	}
 	p := tea.NewProgram(m, programOptions(m.MouseOn(), m.FocusTrackingOn())...)
 	stopSignals := forwardSignals(p)
 	final, err := p.Run()
 	stopSignals()
 	if err != nil {
-		fmt.Fprintln(os.Stderr, "bear:", err)
+		fmt.Fprintln(os.Stderr, "bearcub:", err)
 		return 1
 	}
 	fm, ok := final.(ui.Model)
 	if ok && fm.SaveErr() != nil {
-		fmt.Fprintln(os.Stderr, "bear: could not save the layout:", printable(fm.SaveErr()))
+		fmt.Fprintln(os.Stderr, "bearcub: could not save the layout:", printable(fm.SaveErr()))
 		return 1
 	}
 	if ok && fm.TermSignal() != 0 {

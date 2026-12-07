@@ -12,7 +12,7 @@ import (
 )
 
 // Service is the keyring service name. The keyring user is the preset name.
-const Service = "bear"
+const Service = "bearcub"
 
 // ErrNotFound means no secret is stored for the preset.
 var ErrNotFound = errors.New("secret not found")

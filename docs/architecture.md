@@ -2,15 +2,15 @@
 
 What exists today (M0, M1, M2 split panes, tabs, status badges and saved layout, the M3 chat pane over ACP, the M7 stream-json chat pane for claude, built but not run against the real CLI, the M8 command palette, and the config manager pane for M5/M6). The target design is in `SPEC.md` §4.
 
-Platforms: the packages that start child processes in their own process group or use a PTY (`internal/pty`, `internal/acp`, `internal/claudejson`, `internal/chat`, `internal/ui`, `internal/doctor`, and the `cmd/bear` entrypoint) carry `//go:build unix`. `internal/ui/attach_other.go` is `unix && !linux`. On Windows those packages are excluded and `cmd/bear/main_windows.go` only prints that Windows is unsupported and exits 1. The remaining packages (config, keyring, presets, notify, layout, and so on) still compile for Windows, so `GOOS=windows go build ./...` and `go vet ./...` pass.
+Platforms: the packages that start child processes in their own process group or use a PTY (`internal/pty`, `internal/acp`, `internal/claudejson`, `internal/chat`, `internal/ui`, `internal/doctor`, and the `cmd/bearcub` entrypoint) carry `//go:build unix`. `internal/ui/attach_other.go` is `unix && !linux`. On Windows those packages are excluded and `cmd/bearcub/main_windows.go` only prints that Windows is unsupported and exits 1. The remaining packages (config, keyring, presets, notify, layout, and so on) still compile for Windows, so `GOOS=windows go build ./...` and `go vet ./...` pass.
 
 ## Layout
 
 ```
-cmd/bear/main.go        entrypoint: --fresh, --layout, buildModel (picks and loads the workspace file), Bubble Tea program (alt screen, own signal handler off), dispatch for config, key, doctor, layout and limit-check
-cmd/bear/layout.go      `bear layout list|show|delete` (layoutMain), startLayout and buildLayoutModel for --layout, usageError (exit 2)
-cmd/bear/signals.go     forwardSignals: SIGINT as tea.InterruptMsg (as before); SIGTERM and SIGHUP as ui.TermMsg
-cmd/bear/version.go    version string for `bear --version` and `bear version` (release version set at link time, else the module build info)
+cmd/bearcub/main.go        entrypoint: --fresh, --layout, buildModel (picks and loads the workspace file), Bubble Tea program (alt screen, own signal handler off), dispatch for config, key, doctor, layout and limit-check
+cmd/bearcub/layout.go      `bearcub layout list|show|delete` (layoutMain), startLayout and buildLayoutModel for --layout, usageError (exit 2)
+cmd/bearcub/signals.go     forwardSignals: SIGINT as tea.InterruptMsg (as before); SIGTERM and SIGHUP as ui.TermMsg
+cmd/bearcub/version.go    version string for `bearcub --version` and `bearcub version` (release version set at link time, else the module build info)
 internal/agents/         agent registry, detection, and user-defined `[[agent]]` entries from config.toml (custom.go: pure parse, limits, ~/ rule; no UI imports; reads the resume config path)
   registry.go            Spec (name, binary, version args, ACP binary), Agent result, Registry
   detect.go              Detector: LookPath + runner injected, concurrent Detect; fills ACPPath
@@ -24,19 +24,19 @@ internal/agentconfig/    read-only import of instructions, skills, MCP per agent
   importer.go            Snapshot types, Importer (injectable FS), ImportAll, 1 MiB caps
   skills.go, mcp.go      SKILL.md frontmatter; .mcp.json / TOML MCP tables (env names only, no values)
   denylist.go            refuses .env*, *auth*, *token*, *secret*, *session*, .claude.json, keys
-internal/canon/          canonical store under $XDG_CONFIG_HOME/bear: Load, Save, DefaultRoot, profile resolution, FromSnapshots and Import (import), SetInProfile (profile toggles)
-internal/configwrite/    writers: Plan → []Change, Diff, Apply (backup + atomic write + manifest), Restore, Drift; vibe_mcp.go writes Vibe MCP into a bear text region (toml-edit cannot edit arrays of tables); shared.go holds the helpers the CLI and the pane both use; diff.go builds Diff text on internal/textdiff
+internal/canon/          canonical store under $XDG_CONFIG_HOME/bearcub: Load, Save, DefaultRoot, profile resolution, FromSnapshots and Import (import), SetInProfile (profile toggles)
+internal/configwrite/    writers: Plan → []Change, Diff, Apply (backup + atomic write + manifest), Restore, Drift; vibe_mcp.go writes Vibe MCP into a bearcub text region (toml-edit cannot edit arrays of tables); shared.go holds the helpers the CLI and the pane both use; diff.go builds Diff text on internal/textdiff
 internal/textdiff/       pure line diff: Split, Hunks (LCS, context), Render (unified text), Redact (masks env and secret-looking lines; redact.go)
 internal/mdlite/         pure Markdown-lite renderer: Render(text, width, Styles) → wrapped styled lines; inline.go holds the inline parser and word wrap; stream.go is Stream, the incremental renderer for growing agent text (Lines equals Render of the text so far)
-                         owns only the bear:begin/end block, .bear-managed skill dirs, and owned codex MCP tables
-internal/doctor/         `bear doctor`: read-only checks behind Env (PATH, runner, keyring, fs, terminal injected); Run, Report, Render, WriteJSON, DefaultEnv (imports agents, canon, presets, resume, workspace and the ui config readers)
+                         owns only the bearcub:begin/end block, .bearcub-managed skill dirs, and owned codex MCP tables
+internal/doctor/         `bearcub doctor`: read-only checks behind Env (PATH, runner, keyring, fs, terminal injected); Run, Report, Render, WriteJSON, DefaultEnv (imports agents, canon, presets, resume, workspace and the ui config readers)
 internal/notify/         attention notification config and rules (pure; reads [notify] from config.toml via toml-edit): Config, Parse, Limiter (per-pane quiet period), Message, desktop Select (osascript on macOS, else notify-send) and Args
 internal/resume/         usage-limit detection and resume timing (pure; reads [resume] from config.toml via toml-edit)
   config.go              Config, Defaults, Load, Parse (missing file = defaults; unknown keys are errors)
   detect.go              built-in detectors, Detect, ParseReset (relative, clock, ISO, epoch), Schedule with backoff
   version.go             CheckedAgainst: the agent version each built-in detector's wording was checked against (doctor compares it)
 internal/limitscreen/   pure rules that read a limit from a screen: scan window, status area, ChoiceShown, Hits, Tail, ResumeFamily; the PTY pane (internal/ui/autoresume.go) and internal/limitcli call these, so they share one implementation
-internal/limitcli/      `bear limit-check`: arguments, pty/message/error analysis, verdicts and --verbose output (Run; reads only the Env reader and writers)
+internal/limitcli/      `bearcub limit-check`: arguments, pty/message/error analysis, verdicts and --verbose output (Run; reads only the Env reader and writers)
 internal/acp/            Agent Client Protocol client (stdlib only, used by the chat pane)
   conn.go                JSON-RPC 2.0 over newline-delimited stdio: Call, Start (response queued as an event), Notify, event queue
   events.go              session/update parsing, permission requests with Respond/Cancel
@@ -50,14 +50,14 @@ internal/chat/           chat transcript state (pure: no Bubble Tea, no I/O)
   transcript.go          Transcript and items; Apply(acp.Event) merges session/update events; AppendText, StartTool, FinishTool helpers; AddStderr (stderr notices, kept out of exports)
   claude.go              ApplyClaude(claudejson.Event) maps stream-json events to items; ToolTitle summarises tool input
 internal/presets/        API-key presets from presets.toml via toml-edit (the UI launches them: ui/presetlaunch.go)
-internal/safefile/        ReadFile: the one read for bear's config-ish files (config.toml, presets.toml, workspace and layout files, the canonical store, doctor's reads). Follows a symlink (the user's configs are often links into dotfiles repos). Opens O_NONBLOCK and checks the descriptor with fstat: a FIFO, device, socket or directory, and a file over 1 MiB, are refused, with the file and the reason named; a refused file is never read
+internal/safefile/        ReadFile: the one read for bearcub's config-ish files (config.toml, presets.toml, workspace and layout files, the canonical store, doctor's reads). Follows a symlink (the user's configs are often links into dotfiles repos). Opens O_NONBLOCK and checks the descriptor with fstat: a FIFO, device, socket or directory, and a file over 1 MiB, are refused, with the file and the reason named; a refused file is never read
   presets.go, parse.go   Preset (no secret field), defaults, Load, Validate, inline-secret rejection
   resolve.go             Resolve (child env with the key, typed ErrKeyNotSet / ErrKeyStore), CheckKey (existence only), KeyLength (length of the key a launch would set), KeySource, LaunchArgs, Mask
-internal/configcli/      `bear config` command line (Run; drives agentconfig, canon and configwrite, prints results, never denylisted contents or env values)
-internal/keycli/         `bear key` command line (Run; list, set, delete, test for presets via presets and secrets; never prints a full key or echoes arguments; StoreKey and DeleteKey are shared with the presets pane)
-internal/secrets/        Store interface, OS keyring impl (go-keyring, service "bear"), in-memory impl
-internal/workspace/      saved layout per working directory under $XDG_CONFIG_HOME/bear/workspaces (toml-edit, atomic write; no output, prompts or secrets); EncodeLayout/DecodeLayout for named layouts (relative tab dirs, no path)
-internal/layouts/        named layouts under $XDG_CONFIG_HOME/bear/layouts: name rules, Save/Load/List/Delete (atomic, 0600), FromTabs (relative or dropped dirs on save), Resolve (on open), Describe (the `layout show` tree); no UI
+internal/configcli/      `bearcub config` command line (Run; drives agentconfig, canon and configwrite, prints results, never denylisted contents or env values)
+internal/keycli/         `bearcub key` command line (Run; list, set, delete, test for presets via presets and secrets; never prints a full key or echoes arguments; StoreKey and DeleteKey are shared with the presets pane)
+internal/secrets/        Store interface, OS keyring impl (go-keyring, service "bearcub"), in-memory impl
+internal/workspace/      saved layout per working directory under $XDG_CONFIG_HOME/bearcub/workspaces (toml-edit, atomic write; no output, prompts or secrets); EncodeLayout/DecodeLayout for named layouts (relative tab dirs, no path)
+internal/layouts/        named layouts under $XDG_CONFIG_HOME/bearcub/layouts: name rules, Save/Load/List/Delete (atomic, 0600), FromTabs (relative or dropped dirs on save), Resolve (on open), Describe (the `layout show` tree); no UI
   workspace.go           Workspace/Tab/Node (Tab.Dir per tab), FileName (sha256 of the abs path, 16 hex), DefaultPath, Save, Load, Encode, Decode (limits)
 internal/sanitize/       Short/Chrome: remove whole escape sequences (CSI, OSC, DCS/SOS/PM/APC, two-byte), then strip control, bidi and zero-width chars from agent-supplied strings shown in chrome; Text: clipboard text (keeps LF and tab, drops other control and format chars); Redact: mask key-shaped tokens (sk-, ghp_, xox-, AKIA, Bearer), values after secret-ish names and in URL keys, and bare 32-hex runs (assign.go); ShortPath: a file path for notices and help rows, $HOME as ~, middle cut that keeps the leaf
 internal/ui/             Bubble Tea model and view (imports agents, layout, pty, workspace, resume, claudejson, chat); sidebar.go: the session sidebar column (rows from state, cached content, its keys and mouse)
@@ -95,9 +95,9 @@ internal/ui/             Bubble Tea model and view (imports agents, layout, pty,
   prefix.go              prefix key (config `prefix`, default ctrl-a): parsePrefix, PrefixFromTOML, prefixSpec (name, key string, control byte), expandPrefix (the {prefix} tag in UI text); the only ui file that names ctrl-a
   frame.go               composes pane boxes into the screen: borders, junctions, title dots, clipped bodies
   view.go                lipgloss rendering: tab bar, picker list, session screen, pane titles, status line (reads Model, does no I/O); bodyCache keeps each session pane's rendered body until its output, size, focus, running state or theme changes; frameCache keeps the composed frame until any of its inputs changes (frameLines)
-  flood_test.go          flood harness: real PTY children through Update and a real tea.Program; BEAR_FLOOD_LINES sets the size
+  flood_test.go          flood harness: real PTY children through Update and a real tea.Program; BEARCUB_FLOOD_LINES sets the size
   palette.go             command palette (M8): command registry (static, per found agent line, theme switches), enabled rules, fuzzy ranking, key handling while open, box overlay (pure)
-  theme.go               Theme (every style bear draws with), default/light/mono built-ins, NO_COLOR, the top-level theme and mouse keys (M8, polish); applyTheme is the only live switch
+  theme.go               Theme (every style bearcub draws with), default/light/mono built-ins, NO_COLOR, the top-level theme and mouse keys (M8, polish); applyTheme is the only live switch
   config.go              config manager pane (kindConfig, ctrl-a C): state, tree rows, keys, the I/O tea.Cmds (import, plan, apply, backups, restore, toggle, drift)
   help.go                help overlay (prefix ?): prefixBindings table, content from staticCommands, config read in a Cmd (readHelpConfig), scrolling, full-screen overlay, relayoutOverlays on resize (also sets the broadcast prompt width)
   broadcast.go           broadcast box (ctrl-a b): checklist of the tab's chat panes and running PTY agent panes (paneIdle, agentReady, bcastRowsFor), prompt textarea, sendBroadcast through startTurn (chat) or pty Submit (PTY), y/n question, overlay
@@ -204,4 +204,4 @@ Rules that hold in the code:
 - Every message from a session carries its pane ID and launch ID. Messages for a pane that was closed, or for an older launch of the same pane, are dropped. Pane IDs are unique across tabs, so a background tab's messages find their pane.
 - Layout functions never change their input tree; they return new nodes.
 - The agents, pty and layout packages never read agent config or auth files.
-- Chat panes hold a `chatBackend`: an ACP client, or a claude stream-json process. Both spawn the agent with the user's environment; bear never reads or writes its login state.
+- Chat panes hold a `chatBackend`: an ACP client, or a claude stream-json process. Both spawn the agent with the user's environment; bearcub never reads or writes its login state.

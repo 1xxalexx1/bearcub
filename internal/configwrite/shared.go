@@ -1,6 +1,6 @@
 package configwrite
 
-// Helpers shared by the `bear config` command line and the config manager
+// Helpers shared by the `bearcub config` command line and the config manager
 // pane. They do no I/O except ListBackups, which reads the backup directory.
 
 import (
@@ -12,7 +12,7 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/1xxalexx1/bear/internal/canon"
+	"github.com/1xxalexx1/bearcub/internal/canon"
 )
 
 // KnownAgent reports whether agent is one this package writes.

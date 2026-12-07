@@ -10,7 +10,7 @@ import (
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/charmbracelet/x/ansi"
 
-	"github.com/1xxalexx1/bear/internal/agents"
+	"github.com/1xxalexx1/bearcub/internal/agents"
 )
 
 // names lists the names of cmds in order.

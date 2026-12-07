@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/1xxalexx1/bear/internal/agentconfig"
+	"github.com/1xxalexx1/bearcub/internal/agentconfig"
 )
 
 var trustDay = time.Date(2026, 11, 30, 16, 0, 0, 0, time.UTC)

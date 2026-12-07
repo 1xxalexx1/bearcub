@@ -8,8 +8,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/1xxalexx1/bear/internal/agents"
-	"github.com/1xxalexx1/bear/internal/resume"
+	"github.com/1xxalexx1/bearcub/internal/agents"
+	"github.com/1xxalexx1/bearcub/internal/resume"
 )
 
 // The guards that bound auto-resume whatever the freshness heuristic decides:
@@ -33,13 +33,13 @@ func guardBoxFrame(text string, rows int) []string {
 	for range rows {
 		lines = append(lines, "│ > draft      │")
 	}
-	return append(lines, "╰──────────────╯", "? for shortcuts", "Sonnet · bear")
+	return append(lines, "╰──────────────╯", "? for shortcuts", "Sonnet · bearcub")
 }
 
 // guardSpinnerFrame is a claude screen with a working line, as the agent draws it
 // while it runs a tool; k changes the seconds shown.
 func guardSpinnerFrame(k int) []string {
-	return []string{"banner", "banner", "banner", "banner", fmt.Sprintf("✻ Working… (%ds)", k+1), "", "╭──╮", "│ >│", "╰──╯", "? for shortcuts", "Sonnet · bear"}
+	return []string{"banner", "banner", "banner", "banner", fmt.Sprintf("✻ Working… (%ds)", k+1), "", "╭──╮", "│ >│", "╰──╯", "? for shortcuts", "Sonnet · bearcub"}
 }
 
 // guardLogged reports whether the resume history of m has a line with detail text.
@@ -163,7 +163,7 @@ func TestGuardPostFireCooldownNotifiesLimit(t *testing.T) {
 	m, c := rawNotify(t, m, "usage limit reached\r\n")
 	collect(c)
 	title, body := notifiedBody(t, *calls)
-	if title != "bear: limit" || !strings.HasPrefix(body, "claude in ") {
+	if title != "bearcub: limit" || !strings.HasPrefix(body, "claude in ") {
 		t.Fatalf("notification = %q / %q", title, body)
 	}
 }

@@ -50,10 +50,10 @@ Done in `internal/chat/claude.go` (`Transcript.ApplyClaude`) and `internal/ui/cl
 
 ## Control requests (UNVERIFIED)
 
-A line of type `control_request` (`request_id`, `request.subtype`) asks the host for something. bear does not handle any. It answers each one that has a `request_id` with an error response on stdin, so the CLI does not wait for it:
+A line of type `control_request` (`request_id`, `request.subtype`) asks the host for something. bearcub does not handle any. It answers each one that has a `request_id` with an error response on stdin, so the CLI does not wait for it:
 
 ```
-{"type":"control_response","response":{"subtype":"error","request_id":"<id>","error":"bear does not handle control requests (subtype: <subtype>)"}}
+{"type":"control_response","response":{"subtype":"error","request_id":"<id>","error":"bearcub does not handle control requests (subtype: <subtype>)"}}
 ```
 
 The shape is what the stream-json control protocol is understood to use. **It has not been checked against a real CLI run.** The answers go through a writer goroutine with a 64-line queue, so a slow stdin never blocks reading. A child that floods requests past that queue gets no answer to the extra ones. Test: `TestControlRequestIsAnsweredWithError`.

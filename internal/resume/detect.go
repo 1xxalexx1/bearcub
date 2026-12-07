@@ -481,7 +481,7 @@ type Rejection struct {
 
 // Rejections lists the built-in matches in text (one line, or a text whose
 // lines are checked alone) that a gate rejected for agent. It is the reason
-// side of Detect, for diagnostics (bear limit-check --verbose). It reports
+// side of Detect, for diagnostics (bearcub limit-check --verbose). It reports
 // nothing for a match that some gate accepts.
 func Rejections(agent, text string) []Rejection {
 	var out []Rejection

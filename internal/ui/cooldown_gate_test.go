@@ -8,8 +8,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/1xxalexx1/bear/internal/claudejson"
-	"github.com/1xxalexx1/bear/internal/resume"
+	"github.com/1xxalexx1/bearcub/internal/claudejson"
+	"github.com/1xxalexx1/bearcub/internal/resume"
 )
 
 // The post-fire cooldown is one gate (armGate) on every arm path: a copy within

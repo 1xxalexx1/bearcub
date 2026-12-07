@@ -7,13 +7,13 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/1xxalexx1/bear/internal/agents"
+	"github.com/1xxalexx1/bearcub/internal/agents"
 )
 
 func TestCustomAgentsListedWithFoundAndNotFound(t *testing.T) {
 	dir := t.TempDir()
 	t.Setenv("XDG_CONFIG_HOME", dir)
-	if err := os.MkdirAll(filepath.Join(dir, "bear"), 0o755); err != nil {
+	if err := os.MkdirAll(filepath.Join(dir, "bearcub"), 0o755); err != nil {
 		t.Fatal(err)
 	}
 	cfg := `
@@ -29,7 +29,7 @@ binary = "ghost"
 name = "Bad Name"
 binary = "x"
 `
-	if err := os.WriteFile(filepath.Join(dir, "bear", "config.toml"), []byte(cfg), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(dir, "bearcub", "config.toml"), []byte(cfg), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	h := healthy(t)

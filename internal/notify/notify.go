@@ -16,7 +16,7 @@ import (
 	tomledit "github.com/npikall/toml-edit"
 	"github.com/npikall/toml-edit/eval"
 
-	"github.com/1xxalexx1/bear/internal/sanitize"
+	"github.com/1xxalexx1/bearcub/internal/sanitize"
 )
 
 // Event is an attention event kind. The names are the ones config.toml uses.
@@ -283,7 +283,7 @@ func Message(agent, tab string, e Event) (title, body string) {
 // are token-masked, sanitized and capped here as well, so a caller cannot pass
 // raw text through.
 func MessageDetail(agent, tab string, e Event, detail string) (title, body string) {
-	title = "bear: " + string(e)
+	title = "bearcub: " + string(e)
 	body = clean(agent, 40) + " in " + clean(tab, 40)
 	if d := clean(detail, maxDetailRunes); d != "" {
 		body += ": " + d
@@ -313,7 +313,7 @@ func GaveUpDetail(attempts int) string {
 const SpendDetail = "spend cap, not resumed"
 
 // Args is the notify-send argument list for a title and body. The title starts
-// with "bear" and the body with the agent name, so neither can begin with a
+// with "bearcub" and the body with the agent name, so neither can begin with a
 // dash that notify-send would read as an option.
 //
 // The body is markup for notify-send (the freedesktop spec allows a subset of
@@ -321,7 +321,7 @@ const SpendDetail = "spend cap, not resumed"
 // is passed as it is: the summary is plain. The escaping lives here and not in
 // MessageDetail, because osascript shows its text as it is.
 func Args(title, body string) []string {
-	return []string{"-a", "bear", title, markupEscaper.Replace(body)}
+	return []string{"-a", "bearcub", title, markupEscaper.Replace(body)}
 }
 
 // markupEscaper escapes the three characters notify-send reads as markup.

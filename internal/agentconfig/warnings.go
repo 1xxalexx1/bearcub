@@ -11,7 +11,7 @@ import (
 const (
 	WarnSymlink      = "symlink-skipped" // Variant is "dangling" or "live"
 	WarnDenylisted   = "denylisted"      // a file name refused by the credential denylist
-	WarnReserved     = "reserved-name"   // the bear marker inside a skill
+	WarnReserved     = "reserved-name"   // the bearcub marker inside a skill
 	WarnTooLarge     = "too-large"       // a file, skill or instruction over a size cap
 	WarnParse        = "parse-error"     // a config file that could not be parsed or has an unexpected shape
 	WarnRead         = "read-error"      // a file or directory that could not be read
@@ -20,7 +20,7 @@ const (
 	WarnNotImported  = "not-imported"    // a scope or file that is deliberately not imported
 	WarnConflict     = "name-conflict"   // a name taken by a different definition
 	WarnNotice       = "notice"          // information the user should act on
-	WarnUnknownAgent = "unknown-agent"   // an agent name bear does not know
+	WarnUnknownAgent = "unknown-agent"   // an agent name bearcub does not know
 	WarnCancelled    = "cancelled"       // the import was cancelled
 	WarnInternal     = "internal"        // a recovered panic in an importer
 )

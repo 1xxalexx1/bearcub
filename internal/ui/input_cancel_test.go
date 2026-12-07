@@ -11,7 +11,7 @@ import (
 
 // Item 4: input that reaches the agent counts as typing into the pane. A paste
 // and a mouse press forwarded to the agent cancel a pending resume, as a key
-// does. A wheel turn is not input: it scrolls bear's scrollback, or the agent's
+// does. A wheel turn is not input: it scrolls bearcub's scrollback, or the agent's
 // own view, and the resume stays.
 
 // limitedClaudePane is a claude PTY pane with a limit copy armed (scheduled).
@@ -65,10 +65,10 @@ func TestWheelForwardedToAgentKeepsResume(t *testing.T) {
 }
 
 func TestWheelOverScrollbackKeepsResume(t *testing.T) {
-	m, _, _ := limitedClaudePane(t) // no mouse reporting: the wheel scrolls bear's scrollback
+	m, _, _ := limitedClaudePane(t) // no mouse reporting: the wheel scrolls bearcub's scrollback
 	x, y := paneCentre(m, 1)
 	m = send(t, m, wheel(x, y, true))
 	if p := m.cur().panes[0]; p.limit == nil || !p.waiting() {
-		t.Fatalf("the wheel over bear's scrollback cancelled the resume: limit %+v", p.limit)
+		t.Fatalf("the wheel over bearcub's scrollback cancelled the resume: limit %+v", p.limit)
 	}
 }

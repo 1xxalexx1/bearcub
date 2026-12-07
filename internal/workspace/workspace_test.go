@@ -39,8 +39,8 @@ func isolate(t *testing.T) string {
 }
 
 func TestFileNameIsStableAndPerDirectory(t *testing.T) {
-	a := FileName("/home/alex/coding/bear")
-	if a != FileName("/home/alex/coding/bear") {
+	a := FileName("/home/alex/coding/bearcub")
+	if a != FileName("/home/alex/coding/bearcub") {
 		t.Fatal("file name must be deterministic")
 	}
 	if a == FileName("/home/alex/coding/other") {
@@ -59,7 +59,7 @@ func TestDefaultPathUsesXDGAndWorkspacesDir(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	want := filepath.Join(xdg, "bear", "workspaces", FileName("/work/dir"))
+	want := filepath.Join(xdg, "bearcub", "workspaces", FileName("/work/dir"))
 	if got != want {
 		t.Fatalf("DefaultPath = %q, want %q", got, want)
 	}
@@ -72,7 +72,7 @@ func TestDefaultPathFallsBackToHomeWhenXDGIsRelative(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !strings.HasPrefix(got, filepath.Join(dir, "home", ".config", "bear")) {
+	if !strings.HasPrefix(got, filepath.Join(dir, "home", ".config", "bearcub")) {
 		t.Fatalf("DefaultPath = %q, want it under HOME/.config", got)
 	}
 }
@@ -80,7 +80,7 @@ func TestDefaultPathFallsBackToHomeWhenXDGIsRelative(t *testing.T) {
 func TestSaveLoadRoundTripKeepsStructure(t *testing.T) {
 	dir := isolate(t)
 	cwd := filepath.Join(dir, "project")
-	file := filepath.Join(dir, "xdg", "bear", "workspaces", "w.toml")
+	file := filepath.Join(dir, "xdg", "bearcub", "workspaces", "w.toml")
 	want := sample(cwd)
 	if err := Save(file, want); err != nil {
 		t.Fatal(err)
@@ -267,7 +267,7 @@ func TestChatTransportRoundTripAndRejectsBadTransport(t *testing.T) {
 func TestTabDirRoundTripAndRejectsRelative(t *testing.T) {
 	dir := isolate(t)
 	cwd := filepath.Join(dir, "project")
-	file := filepath.Join(dir, "xdg", "bear", "workspaces", "d.toml")
+	file := filepath.Join(dir, "xdg", "bearcub", "workspaces", "d.toml")
 	want := sample(cwd)
 	want.Tabs[1].Dir = filepath.Join(dir, "elsewhere")
 	if err := Save(file, want); err != nil {

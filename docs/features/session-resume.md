@@ -1,7 +1,7 @@
 # Resume the last session (M8)
 Status: working for PTY (`--continue` through the picker and palette) and for claude stream-json (`--continue`); ACP session list and load implemented and tested on the fake agent only. Nothing here was run against a real agent with a real session. Flags and shapes are UNVERIFIED where marked.
 
-What it does: Starts an agent in its own "continue" mode instead of a fresh session. bear only passes the flag the CLI itself documents. It never picks a session file, reads a session store, or touches auth.
+What it does: Starts an agent in its own "continue" mode instead of a fresh session. bearcub only passes the flag the CLI itself documents. It never picks a session file, reads a session store, or touches auth.
 
 ## Three ways
 
@@ -16,13 +16,13 @@ What it does: Starts an agent in its own "continue" mode instead of a fresh sess
    - The listed agent must advertise `agentCapabilities.loadSession` and `agentCapabilities.sessionCapabilities.list`. Otherwise the notice says which one is missing and nothing is listed.
    - The chat pane starts with `initialize` and `session/load` (`sessionId`, `cwd`, `mcpServers: []`) instead of `session/new`. The history comes back as `session/update` events and shows in the transcript like live output.
    - UNVERIFIED shapes (from the ACP draft, not from a real agent): `session/list` params `{cwd, cursor?}`; result `{sessions: [{sessionId, cwd, title?, updatedAt?}], nextCursor?}`; `session/load` result `{modes?, configOptions?}`. Pages are followed up to 20.
-   - Client-side filter: bear keeps only sessions whose `cwd` equals the folder it asked for (cleaned paths, with symlinks resolved on both sides). A session that reports no `cwd` is kept, since the agent was asked for that folder. Titles are sanitized at ingestion (see `features/acp-client.md`).
+   - Client-side filter: bearcub keeps only sessions whose `cwd` equals the folder it asked for (cleaned paths, with symlinks resolved on both sides). A session that reports no `cwd` is kept, since the agent was asked for that folder. Titles are sanitized at ingestion (see `features/acp-client.md`).
    - Hermes advertises `loadSession: true` and `sessionCapabilities.list` in its `initialize` answer (verified by hand, see `docs/agents/hermes.md`), so its entry should appear. Vibe's answer was not checked for these, so its entry may say the capability is missing.
 
 ## Limits and rules
-- bear never resumes a session on its own at start. Only the user's choice (picker row, palette entry) starts a resume. Auto-resume after a usage limit is separate (`docs/features/auto-resume.md`) and uses the same registry flags.
-- A resume that finds no session in the folder is the agent's own answer (for PTY agents bear cannot see it). For ACP the list is empty and the notice says so.
-- Nothing about sessions is saved by bear beyond what the workspace already keeps.
+- bearcub never resumes a session on its own at start. Only the user's choice (picker row, palette entry) starts a resume. Auto-resume after a usage limit is separate (`docs/features/auto-resume.md`) and uses the same registry flags.
+- A resume that finds no session in the folder is the agent's own answer (for PTY agents bearcub cannot see it). For ACP the list is empty and the notice says so.
+- Nothing about sessions is saved by bearcub beyond what the workspace already keeps.
 
 ## Key files
 - `internal/agents/registry.go`: `ResumeArgs` (claude, vibe, hermes)

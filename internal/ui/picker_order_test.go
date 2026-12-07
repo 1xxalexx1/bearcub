@@ -9,8 +9,8 @@ import (
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/charmbracelet/x/ansi"
 
-	"github.com/1xxalexx1/bear/internal/agents"
-	"github.com/1xxalexx1/bear/internal/presets"
+	"github.com/1xxalexx1/bearcub/internal/agents"
+	"github.com/1xxalexx1/bearcub/internal/presets"
 )
 
 // dividerLabel is the label of the "not found" line in the test row lists.
@@ -139,7 +139,7 @@ func TestEnterOnMissingNoticeKeepsDetectionReason(t *testing.T) {
 	if cmd != nil || next.cur().panes[0].kind != kindPicker {
 		t.Fatal("enter on a non-executable agent must not launch")
 	}
-	want := "vibe: not executable · bear doctor checks your setup"
+	want := "vibe: not executable · bearcub doctor checks your setup"
 	if next.notice != want {
 		t.Fatalf("notice = %q, want %q", next.notice, want)
 	}
@@ -150,7 +150,7 @@ func TestEnterOnMissingCustomAgentSetsNotice(t *testing.T) {
 		{Name: "aider", Binary: "aider", Reason: agents.ReasonNotFound},
 	})
 	next, _ := press(t, m, tea.KeyMsg{Type: tea.KeyEnter})
-	want := "aider is not installed or not on PATH · bear doctor checks your setup"
+	want := "aider is not installed or not on PATH · bearcub doctor checks your setup"
 	if next.notice != want {
 		t.Fatalf("notice = %q, want %q", next.notice, want)
 	}
@@ -162,7 +162,7 @@ var emptyPickFrame100x24 = []string{
 	" 1:tab 1 ●                                                                                          ",
 	"┌ ● pick an agent ─────────────────────────────────────────────────────────────────────────────────┐",
 	"│No coding agents found on PATH. Install one (claude, codex, vibe, opencode, hermes, gemini, …) or │",
-	"│add your own with [[agent]] in config.toml. `bear doctor` checks your setup; r rescans.           │",
+	"│add your own with [[agent]] in config.toml. `bearcub doctor` checks your setup; r rescans.        │",
 	"│AGENT                         STATUS   VERSION           PATH                                     │",
 	"│── not found ──                                                                                   │",
 	"│› claude                      missing  -                                                          │",
@@ -191,8 +191,8 @@ var emptyPickFrame60x20 = []string{
 	"┌ ● pick an agent ─────────────────────────────────────────┐",
 	"│No coding agents found on PATH. Install one (claude,      │",
 	"│codex, vibe, opencode, hermes, gemini, …) or add your own │",
-	"│with [[agent]] in config.toml. `bear doctor` checks your  │",
-	"│setup; r rescans.                                         │",
+	"│with [[agent]] in config.toml. `bearcub doctor` checks    │",
+	"│your setup; r rescans.                                    │",
 	"│AGENT                         STATUS   PATH               │",
 	"│── not found ──                                           │",
 	"│› claude                      missing                     │",

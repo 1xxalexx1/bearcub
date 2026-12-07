@@ -1,7 +1,7 @@
 // Package limitscreen holds the pure rules that read a usage limit from the
 // text of a terminal screen: the scan window, the status area, the per-line
 // limit reads, the spend-wall gate and the choice-prompt check. The PTY panes
-// of the UI (internal/ui/autoresume.go) and `bear limit-check` both call these
+// of the UI (internal/ui/autoresume.go) and `bearcub limit-check` both call these
 // functions, so a screen that the CLI reports as a limit is the screen the UI
 // acts on. No I/O and no clock: callers pass "now".
 package limitscreen
@@ -14,8 +14,8 @@ import (
 	"unicode"
 	"unicode/utf8"
 
-	"github.com/1xxalexx1/bear/internal/agents"
-	"github.com/1xxalexx1/bear/internal/resume"
+	"github.com/1xxalexx1/bearcub/internal/agents"
+	"github.com/1xxalexx1/bearcub/internal/resume"
 )
 
 // ScanLines is how many non-empty lines at the bottom of a screen form the scan window.

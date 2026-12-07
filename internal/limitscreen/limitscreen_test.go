@@ -5,7 +5,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/1xxalexx1/bear/internal/resume"
+	"github.com/1xxalexx1/bearcub/internal/resume"
 )
 
 var scanNow = time.Date(2026, 11, 30, 12, 0, 0, 0, time.UTC)
@@ -15,7 +15,7 @@ var scanNow = time.Date(2026, 11, 30, 12, 0, 0, 0, time.UTC)
 func claudeRows(copy ...string) []string {
 	rows := []string{"banner", "banner", "banner", "banner"}
 	rows = append(rows, copy...)
-	return append(rows, "", "╭──────────────╮", "│ >            │", "╰──────────────╯", "? for shortcuts", "Sonnet · bear")
+	return append(rows, "", "╭──────────────╮", "│ >            │", "╰──────────────╯", "? for shortcuts", "Sonnet · bearcub")
 }
 
 // wrapFlags marks the rows that carry on into the next row: the ones listed.

@@ -10,7 +10,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/1xxalexx1/bear/internal/acp"
+	"github.com/1xxalexx1/bearcub/internal/acp"
 )
 
 // attachFixture is a project with credential files, harmless hidden files,

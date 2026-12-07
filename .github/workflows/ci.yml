@@ -49,9 +49,9 @@ jobs:
         run: go test -count=1 ./...
 
       - name: go build
-        run: go build ./cmd/bear
+        run: go build ./cmd/bearcub
 
-      - name: cross-build windows (bear is Unix-only; Windows gets the refusing stub)
+      - name: cross-build windows (bearcub is Unix-only; Windows gets the refusing stub)
         if: matrix.os == 'ubuntu-latest'
         run: GOOS=windows go build ./...
 

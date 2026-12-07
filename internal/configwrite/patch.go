@@ -2,13 +2,13 @@ package configwrite
 
 // Reverse patches. A backup of an updated file does not copy the file. It
 // stores only the lines Apply changed, with no context, plus where they sit in
-// the file after the apply. Everything bear did not touch, including any
+// the file after the apply. Everything bearcub did not touch, including any
 // credential outside its regions, is never copied. Restore uses the patch to
 // turn the post-apply file back into the original.
 //
 // Format (raw bytes, one hunk after another):
 //
-//	bear-reverse-patch 1
+//	bearcub-reverse-patch 1
 //	@@ at=<0-based line of the first written line> old=<n> new=<m> @@
 //	-<original line>      (n lines)
 //	+<written line>       (m lines)
@@ -20,12 +20,12 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/1xxalexx1/bear/internal/agentconfig"
-	"github.com/1xxalexx1/bear/internal/textdiff"
+	"github.com/1xxalexx1/bearcub/internal/agentconfig"
+	"github.com/1xxalexx1/bearcub/internal/textdiff"
 )
 
 const (
-	patchHeader   = "bear-reverse-patch 1\n"
+	patchHeader   = "bearcub-reverse-patch 1\n"
 	patchNoNL     = "\\ No newline at end of file\n"
 	patchSuffix   = ".patch"
 	patchFormatV2 = 2
@@ -204,7 +204,7 @@ func applyReverse(lines []string, hs []patchHunk) ([]string, error) {
 		h := hs[i]
 		end := h.At + len(h.Written)
 		if h.At < 0 || end > len(out) || !equalLines(out[h.At:end], h.Written) {
-			return nil, fmt.Errorf("the lines bear wrote are not at line %d any more", h.At+1)
+			return nil, fmt.Errorf("the lines bearcub wrote are not at line %d any more", h.At+1)
 		}
 		res := make([]string, 0, len(out)-len(h.Written)+len(h.Original))
 		res = append(res, out[:h.At]...)

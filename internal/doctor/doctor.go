@@ -1,7 +1,7 @@
 //go:build unix
 
-// Package doctor runs the read-only checks behind `bear doctor`: which agent
-// CLIs are installed, the terminal settings bear reads, whether the OS keyring
+// Package doctor runs the read-only checks behind `bearcub doctor`: which agent
+// CLIs are installed, the terminal settings bearcub reads, whether the OS keyring
 // answers, whether the config files parse, and whether the notify and
 // workspace paths are usable.
 //
@@ -27,12 +27,12 @@ import (
 
 	"github.com/zalando/go-keyring"
 
-	"github.com/1xxalexx1/bear/internal/agents"
-	"github.com/1xxalexx1/bear/internal/canon"
-	"github.com/1xxalexx1/bear/internal/presets"
-	"github.com/1xxalexx1/bear/internal/resume"
-	"github.com/1xxalexx1/bear/internal/safefile"
-	"github.com/1xxalexx1/bear/internal/workspace"
+	"github.com/1xxalexx1/bearcub/internal/agents"
+	"github.com/1xxalexx1/bearcub/internal/canon"
+	"github.com/1xxalexx1/bearcub/internal/presets"
+	"github.com/1xxalexx1/bearcub/internal/resume"
+	"github.com/1xxalexx1/bearcub/internal/safefile"
+	"github.com/1xxalexx1/bearcub/internal/workspace"
 )
 
 // Status is the outcome of one check. Info is neither a problem nor a
@@ -49,7 +49,7 @@ const (
 // ProbeService and ProbeUser name the keyring item Run asks for. The item is
 // dedicated to doctor and is never created, so a preset's secret is not read.
 const (
-	ProbeService = "bear-doctor"
+	ProbeService = "bearcub-doctor"
 	ProbeUser    = "probe"
 )
 
@@ -64,7 +64,7 @@ type Check struct {
 
 // Report is the full checklist, in the order the checks ran.
 type Report struct {
-	Version string // shown in the header line; empty prints "bear doctor"
+	Version string // shown in the header line; empty prints "bearcub doctor"
 	Checks  []Check
 }
 
@@ -106,7 +106,7 @@ type Paths struct {
 
 // Env is everything Run reads from the outside world.
 type Env struct {
-	// Version is the one-line bear version for the report header.
+	// Version is the one-line bearcub version for the report header.
 	Version   string
 	Detector  agents.Detector
 	Getenv    func(name string) string
@@ -140,9 +140,9 @@ func Run(ctx context.Context, env Env) Report {
 func (r Report) Render(w io.Writer) error {
 	var b strings.Builder
 	if r.Version != "" {
-		fmt.Fprintf(&b, "bear %s\n", r.Version)
+		fmt.Fprintf(&b, "bearcub %s\n", r.Version)
 	} else {
-		b.WriteString("bear doctor\n")
+		b.WriteString("bearcub doctor\n")
 	}
 	group := ""
 	for _, c := range r.Checks {

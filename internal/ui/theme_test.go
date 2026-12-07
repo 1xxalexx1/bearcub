@@ -13,7 +13,7 @@ import (
 	"github.com/charmbracelet/lipgloss"
 	"github.com/charmbracelet/x/ansi"
 
-	"github.com/1xxalexx1/bear/internal/agents"
+	"github.com/1xxalexx1/bearcub/internal/agents"
 )
 
 // The tests run without a terminal, so lipgloss renders no colour unless a
@@ -152,10 +152,10 @@ func configDir(t *testing.T, content string) string {
 	dir := t.TempDir()
 	t.Setenv("XDG_CONFIG_HOME", dir)
 	if content != "" {
-		if err := os.MkdirAll(filepath.Join(dir, "bear"), 0o755); err != nil {
+		if err := os.MkdirAll(filepath.Join(dir, "bearcub"), 0o755); err != nil {
 			t.Fatal(err)
 		}
-		if err := os.WriteFile(filepath.Join(dir, "bear", "config.toml"), []byte(content), 0o644); err != nil {
+		if err := os.WriteFile(filepath.Join(dir, "bearcub", "config.toml"), []byte(content), 0o644); err != nil {
 			t.Fatal(err)
 		}
 	}
@@ -240,7 +240,7 @@ func TestPaletteSwitchesThemeLiveWithoutSaving(t *testing.T) {
 	if m.View() == before {
 		t.Fatal("palette switch did not change the colours of the frame")
 	}
-	if _, err := os.Stat(filepath.Join(dir, "bear", "config.toml")); err == nil {
+	if _, err := os.Stat(filepath.Join(dir, "bearcub", "config.toml")); err == nil {
 		t.Fatal("palette switch wrote config.toml")
 	}
 	m = typePalette(t, m, "theme: mono")

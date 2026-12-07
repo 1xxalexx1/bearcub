@@ -3,7 +3,7 @@
 package ui
 
 // Window title: the outer terminal's title (set with tea.SetWindowTitle, OSC 2)
-// reads "bear · <tab> · <focused agent>", with "● " in front while any pane
+// reads "bearcub · <tab> · <focused agent>", with "● " in front while any pane
 // needs attention. The title is computed after every message and a Cmd is
 // issued only when the string changes (Update, attention.go). Agent-supplied
 // parts (tab names, agent names, the child's own OSC title) go through
@@ -19,13 +19,13 @@ import (
 
 	tea "github.com/charmbracelet/bubbletea"
 
-	"github.com/1xxalexx1/bear/internal/resume"
-	"github.com/1xxalexx1/bear/internal/safefile"
-	"github.com/1xxalexx1/bear/internal/sanitize"
+	"github.com/1xxalexx1/bearcub/internal/resume"
+	"github.com/1xxalexx1/bearcub/internal/safefile"
+	"github.com/1xxalexx1/bearcub/internal/sanitize"
 )
 
 const (
-	windowTitleBase   = "bear"
+	windowTitleBase   = "bearcub"
 	windowTitleSep    = " · "
 	windowTitleMarker = "● "
 	// childTitleMax caps the child's own title in the window title, in runes.

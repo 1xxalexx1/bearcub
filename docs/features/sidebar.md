@@ -2,7 +2,7 @@
 
 Status: working with unit tests (toggle, config parsing, auto-hide, exact frames at 120x30, 70x20, 69x20, 70x3, 70x1, 30x10 and 16x2, row state and attention marks, Enter and click jumps, wheel, close with confirm, rename key, PTY sizes, mono theme without colour codes, content cache). Checked in tmux on a private socket with two fake `hermes` tabs: sidebar rows, the focus key, Enter jump (tab bar read back with escape codes), auto-hide at 69 columns with the notice, and 30x10. The `pty · resumes 37s` row (auto-resume countdown) was read back in the fake-claude tmux run in `features/auto-resume.md`. Not checked with real agents.
 
-What it does: a column on the left of the screen lists the workspace, then each tab (`1 name`, with its badge dot), then the tab's directory in dim text (home shown as `~`; the directory bear started in for a tab without its own), then each pane under its tab as two lines: `● agent name` and `transport · state`. Transport is `pty`, `acp`, `stream-json`, `config` or `picker`. State is `running`, `exited N`, `limit · HH:MM` (or `limit` when the reset time is unknown; `resumes 4m12s` while an auto-resume waits, the time left, counted down once a second by the shared countdown tick, see `features/auto-resume.md`; `⟳ paused` for a fire held by the session pause), `waiting`, `error`, `done`, `idle`, `ended`, `starting` or `empty`. A pane that needs attention (an unseen done or error, a permission prompt, a limit) gets a ` *` after its name; a tab with an unseen done or error is underlined. Paths (the workspace line and each tab's directory) are shortened from the left so the end shows: home is `~`, and a path still too wide becomes `…/scratchpad/e2e` (a separator-led tail that keeps the last element whole, else `…` and the tail that fits). Names are cut with `…` on the right, and agent strings go through `sanitize.Chrome`.
+What it does: a column on the left of the screen lists the workspace, then each tab (`1 name`, with its badge dot), then the tab's directory in dim text (home shown as `~`; the directory bearcub started in for a tab without its own), then each pane under its tab as two lines: `● agent name` and `transport · state`. Transport is `pty`, `acp`, `stream-json`, `config` or `picker`. State is `running`, `exited N`, `limit · HH:MM` (or `limit` when the reset time is unknown; `resumes 4m12s` while an auto-resume waits, the time left, counted down once a second by the shared countdown tick, see `features/auto-resume.md`; `⟳ paused` for a fire held by the session pause), `waiting`, `error`, `done`, `idle`, `ended`, `starting` or `empty`. A pane that needs attention (an unseen done or error, a permission prompt, a limit) gets a ` *` after its name; a tab with an unseen done or error is underlined. Paths (the workspace line and each tab's directory) are shortened from the left so the end shows: home is `~`, and a path still too wide becomes `…/scratchpad/e2e` (a separator-led tail that keeps the last element whole, else `…` and the tail that fits). Names are cut with `…` on the right, and agent strings go through `sanitize.Chrome`.
 
 Keys:
 - `ctrl-a s`: show or hide the sidebar. The palette entry `toggle sidebar` does the same.
@@ -11,7 +11,7 @@ Keys:
 - A close question is dropped when focus leaves the sidebar (`ctrl-a`, a click, an overlay), so a later `y` closes nothing. It is also dropped when the pane is no longer running (notice `close cancelled: the pane changed`).
 - Mouse (mouse on): a left click on a row jumps to it; the wheel scrolls the sidebar.
 
-Config, in `~/.config/bear/config.toml` (top level, read with `theme` and `mouse`):
+Config, in `~/.config/bearcub/config.toml` (top level, read with `theme` and `mouse`):
 
 ```toml
 sidebar = false        # default: hidden until ctrl-a s
@@ -30,7 +30,7 @@ Key files:
 - `internal/ui/sidebar_test.go`.
 
 Known gaps:
-- The full workspace path is shown on the second line, dimmed, not on hover: terminals send no hover without mouse motion, and bear does not track it.
+- The full workspace path is shown on the second line, dimmed, not on hover: terminals send no hover without mouse motion, and bearcub does not track it.
 - Pane names come from the agent name; a preset is not shown in the sidebar (the pane title shows it).
 - `x` on a tab row does nothing but show `select a pane row to close it`; close a tab with `ctrl-a &`.
 - Closing a pane from the sidebar makes its tab the active one (the close works on the focused pane of the tab).

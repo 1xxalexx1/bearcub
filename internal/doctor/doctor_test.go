@@ -17,9 +17,9 @@ import (
 
 	"github.com/zalando/go-keyring"
 
-	"github.com/1xxalexx1/bear/internal/agents"
-	"github.com/1xxalexx1/bear/internal/canon"
-	"github.com/1xxalexx1/bear/internal/notify"
+	"github.com/1xxalexx1/bearcub/internal/agents"
+	"github.com/1xxalexx1/bearcub/internal/canon"
+	"github.com/1xxalexx1/bearcub/internal/notify"
 )
 
 // fakeFile is one entry of fakeFS.
@@ -69,7 +69,7 @@ func (i fakeInfo) IsDir() bool        { return i.mode.IsDir() }
 func (i fakeInfo) Sys() any           { return nil }
 
 const (
-	cfgDir   = "/cfg/bear"
+	cfgDir   = "/cfg/bearcub"
 	cfgFile  = cfgDir + "/config.toml"
 	presFile = cfgDir + "/presets.toml"
 	canonDir = cfgDir + "/store"
@@ -494,7 +494,7 @@ func TestRenderAndJSON(t *testing.T) {
 		t.Fatal(err)
 	}
 	out := text.String()
-	for _, want := range []string{"bear doctor", "[ok", "[fail", "fix: ", "ok, ", "fail, "} {
+	for _, want := range []string{"bearcub doctor", "[ok", "[fail", "fix: ", "ok, ", "fail, "} {
 		if !strings.Contains(out, want) {
 			t.Fatalf("text output lacks %q:\n%s", want, out)
 		}
@@ -542,7 +542,7 @@ func TestRenderHeaderShowsVersion(t *testing.T) {
 		t.Fatalf("no env version, report version %q", r.Version)
 	}
 	var plain bytes.Buffer
-	if err := r.Render(&plain); err != nil || !strings.HasPrefix(plain.String(), "bear doctor\n") {
+	if err := r.Render(&plain); err != nil || !strings.HasPrefix(plain.String(), "bearcub doctor\n") {
 		t.Fatalf("header without version: %q, %v", plain.String(), err)
 	}
 	b := h.bind()
@@ -552,7 +552,7 @@ func TestRenderHeaderShowsVersion(t *testing.T) {
 	if err := r.Render(&text); err != nil {
 		t.Fatal(err)
 	}
-	if want := "bear v9.8.7 (abc123def456 2026-11-29T10:00:00Z)\n"; !strings.HasPrefix(text.String(), want) {
+	if want := "bearcub v9.8.7 (abc123def456 2026-11-29T10:00:00Z)\n"; !strings.HasPrefix(text.String(), want) {
 		t.Fatalf("header = %q, want prefix %q", text.String(), want)
 	}
 }

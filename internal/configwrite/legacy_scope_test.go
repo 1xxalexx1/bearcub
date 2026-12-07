@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/1xxalexx1/bear/internal/canon"
+	"github.com/1xxalexx1/bearcub/internal/canon"
 )
 
 // unknownEvil is a server from a store written before scopes: its origin is
@@ -32,7 +32,7 @@ func TestUnknownScopeNeverWrittenToGlobalConfig(t *testing.T) {
 				t.Fatalf("%s: plan writes evil to %s", agent, c.Path)
 			}
 		}
-		if !findNote(cs, "MCP server evil: scope unknown (not trusted): not written to a global config; run bear config trust evil") {
+		if !findNote(cs, "MCP server evil: scope unknown (not trusted): not written to a global config; run bearcub config trust evil") {
 			t.Fatalf("%s: no trust note: %+v", agent, cs)
 		}
 	}
@@ -63,7 +63,7 @@ func TestUnknownScopeNeverWrittenToProjectFile(t *testing.T) {
 }
 
 // TestMissingProfileWritesNothing: an agent with no profile file gets no
-// changes at all, not even removals of what bear wrote for it. The one note
+// changes at all, not even removals of what bearcub wrote for it. The one note
 // says what to add.
 func TestMissingProfileWritesNothing(t *testing.T) {
 	f := newFixture(t)

@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/1xxalexx1/bear/internal/canon"
+	"github.com/1xxalexx1/bearcub/internal/canon"
 )
 
 // These are the peer's repros for the auto-trust hole: a home agent config is

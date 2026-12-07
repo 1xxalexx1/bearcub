@@ -4,7 +4,7 @@
 // (JSON-RPC 2.0, newline-delimited JSON over a child's stdin/stdout).
 //
 // Conn is the transport-level peer; Client adds the child process and the
-// typed helpers bear uses (initialize, session/new, session/prompt, ...).
+// typed helpers bearcub uses (initialize, session/new, session/prompt, ...).
 package acp
 
 import (
@@ -37,7 +37,7 @@ const (
 )
 
 // errConnClosed is what calls still pending get when the Conn is closed locally.
-var errConnClosed = errors.New("closed by bear")
+var errConnClosed = errors.New("closed by bearcub")
 
 // ErrLineTooLong is returned when the agent sends a single message larger
 // than 16MB. The stream cannot be resynchronised after it, so the Conn stops.
@@ -448,7 +448,7 @@ func (c *Conn) handleRequest(m wireMessage) {
 		}
 		if !c.enqueue(req) {
 			// Too many unanswered requests are queued: refuse this one so the agent is not left waiting.
-			c.queueReply(m.ID, codeServerBusy, "bear: too many pending permission requests")
+			c.queueReply(m.ID, codeServerBusy, "bearcub: too many pending permission requests")
 		}
 		return
 	}

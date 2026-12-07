@@ -22,7 +22,7 @@ func modeOf(t *testing.T, p string) fs.FileMode {
 
 // Item 6: files are 0600 and directories 0700.
 func TestSavePrivateModes(t *testing.T) {
-	root := filepath.Join(t.TempDir(), "bear")
+	root := filepath.Join(t.TempDir(), "bearcub")
 	s := newStore(root)
 	s.Prompts["base"] = "Be terse.\n"
 	s.Skills["review"] = Skill{Name: "review", Files: map[string][]byte{FileSkill: []byte("---\nname: review\n---\n")}}
@@ -45,7 +45,7 @@ func TestSavePrivateModes(t *testing.T) {
 // Item 6: an existing 0644 file is tightened on its next write, by Save and
 // by SetInProfile.
 func TestExistingFilesTightenOnWrite(t *testing.T) {
-	root := filepath.Join(t.TempDir(), "bear")
+	root := filepath.Join(t.TempDir(), "bearcub")
 	s := newStore(root)
 	s.Prompts["base"] = "one\n"
 	s.Profiles["claude"] = Profile{Prompts: []string{"base"}}
@@ -83,7 +83,7 @@ func TestExistingFilesTightenOnWrite(t *testing.T) {
 // Item 4: an overwrite copies each replaced file to backups/import-<ts>/
 // before writing, and the copy keeps the old bytes, privately.
 func TestOverwriteBacksUpReplacedFiles(t *testing.T) {
-	root := filepath.Join(t.TempDir(), "bear")
+	root := filepath.Join(t.TempDir(), "bearcub")
 	s := newStore(root)
 	s.Prompts["base"] = "from the first save\n"
 	if err := s.Save(root, SaveOptions{}); err != nil {
@@ -124,7 +124,7 @@ func TestOverwriteBacksUpReplacedFiles(t *testing.T) {
 // Item 4: a store file with secret-shaped text stops the overwrite before any
 // copy or write, and the error does not print the secret.
 func TestOverwriteRefusesSecretInStoreFile(t *testing.T) {
-	root := filepath.Join(t.TempDir(), "bear")
+	root := filepath.Join(t.TempDir(), "bearcub")
 	s := newStore(root)
 	s.Prompts["base"] = "clean\n"
 	if err := s.Save(root, SaveOptions{}); err != nil {
@@ -159,7 +159,7 @@ func TestOverwriteRefusesSecretInStoreFile(t *testing.T) {
 func TestImportOverwriteReportsBackups(t *testing.T) {
 	home := t.TempDir()
 	project := t.TempDir()
-	root := filepath.Join(t.TempDir(), "bear")
+	root := filepath.Join(t.TempDir(), "bearcub")
 	if err := os.MkdirAll(filepath.Join(home, ".claude"), 0o755); err != nil {
 		t.Fatal(err)
 	}

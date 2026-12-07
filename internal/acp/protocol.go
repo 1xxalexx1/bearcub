@@ -12,7 +12,7 @@ type InitializeResult struct {
 	AgentInfo         AgentInfo         `json:"agentInfo"`
 }
 
-// AgentCapabilities holds the parts of agentCapabilities bear reads. Other fields are ignored.
+// AgentCapabilities holds the parts of agentCapabilities bearcub reads. Other fields are ignored.
 type AgentCapabilities struct {
 	LoadSession         bool                `json:"loadSession"`
 	PromptCapabilities  PromptCapabilities  `json:"promptCapabilities"`
@@ -54,7 +54,7 @@ type PromptCapabilities struct {
 	EmbeddedContext bool `json:"embeddedContext"`
 }
 
-// AuthMethod is advertised by the agent. bear never calls authenticate.
+// AuthMethod is advertised by the agent. bearcub never calls authenticate.
 type AuthMethod struct {
 	ID          string `json:"id"`
 	Name        string `json:"name"`

@@ -10,12 +10,12 @@ import (
 
 // version is the release version. Set it at link time:
 //
-//	go build -ldflags "-X main.version=v0.3.0" ./cmd/bear
+//	go build -ldflags "-X main.version=v0.3.0" ./cmd/bearcub
 //
 // When it is empty, the module version from the build info is used.
 var version string
 
-// versionString is the one-line version shown by `bear --version`, by the
+// versionString is the one-line version shown by `bearcub --version`, by the
 // doctor header, and by the help text's version line.
 func versionString() string {
 	bi, ok := debug.ReadBuildInfo()
@@ -66,6 +66,6 @@ func describeVersion(override string, bi *debug.BuildInfo, ok bool) string {
 
 // printVersion writes the version and the Go toolchain version.
 func printVersion(w io.Writer) error {
-	_, err := fmt.Fprintf(w, "bear %s\ngo %s\n", versionString(), runtime.Version())
+	_, err := fmt.Fprintf(w, "bearcub %s\ngo %s\n", versionString(), runtime.Version())
 	return err
 }

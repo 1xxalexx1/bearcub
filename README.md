@@ -1,11 +1,11 @@
-# bear
+# bearcub
 
 A terminal UI that runs the coding agents you already have installed (Claude
 Code, Mistral Vibe, Hermes, Codex, ...) side by side in panes and tabs, gives
 Vibe a native chat view over ACP, and manages their instructions, skills and
 MCP servers from one place.
 
-bear is a front end, not an agent. It only spawns the unmodified vendor
+bearcub is a front end, not an agent. It only spawns the unmodified vendor
 CLIs under your own login and never talks to a model provider itself. See
 [`docs/tos.md`](docs/tos.md).
 
@@ -15,8 +15,8 @@ Status: early. What works and what doesn't is tracked in
 Platforms:
 
 - Linux: developed and tested. API keys use the Secret Service keyring.
-- macOS: builds and runs the unit tests in CI; not tried interactively. API keys use the macOS Keychain (via go-keyring). With `desktop = true` desktop notifications use `/usr/bin/osascript` (not tried on a Mac yet); `bear doctor` warns only if neither osascript nor notify-send is found. The bell notification works everywhere.
-- Windows: not supported. `bear` on Windows prints that message and exits 1; use WSL.
+- macOS: builds and runs the unit tests in CI; not tried interactively. API keys use the macOS Keychain (via go-keyring). With `desktop = true` desktop notifications use `/usr/bin/osascript` (not tried on a Mac yet); `bearcub doctor` warns only if neither osascript nor notify-send is found. The bell notification works everywhere.
+- Windows: not supported. `bearcub` on Windows prints that message and exits 1; use WSL.
 
 ## Build
 
@@ -24,31 +24,31 @@ Needs Go 1.27 (the `go` command fetches it automatically if you have an
 older one with toolchain downloads enabled).
 
 ```
-go install github.com/1xxalexx1/bear/cmd/bear@latest   # puts bear in $(go env GOPATH)/bin
+go install github.com/1xxalexx1/bearcub/cmd/bearcub@latest   # puts bearcub in $(go env GOPATH)/bin
 ```
 
 Or from a checkout:
 
 ```
-go build -o bear ./cmd/bear
-./bear            # TUI; restores this directory's saved layout
-./bear --fresh    # TUI, ignore the saved layout
-./bear --layout pair   # TUI, start with the named layout `pair` (docs/features/layouts.md)
-./bear --help
+go build -o bearcub ./cmd/bearcub
+./bearcub            # TUI; restores this directory's saved layout
+./bearcub --fresh    # TUI, ignore the saved layout
+./bearcub --layout pair   # TUI, start with the named layout `pair` (docs/features/layouts.md)
+./bearcub --help
 ```
 
 ## Quick start
 
 ```
-go install github.com/1xxalexx1/bear/cmd/bear@latest   # or build a checkout, see Build
+go install github.com/1xxalexx1/bearcub/cmd/bearcub@latest   # or build a checkout, see Build
 cd ~/projects/some-repo
-bear                  # opens a picker pane: j/k move, enter starts an agent
+bearcub                  # opens a picker pane: j/k move, enter starts an agent
 ```
 
 - The picker lists the agents it finds on PATH; missing ones sit below a divider.
 - `ctrl-a |` splits the pane side by side. The new pane is another picker.
 - `ctrl-a ?` lists every key. `ctrl-a :` opens the command palette.
-- `ctrl-a q` quits and saves this directory's layout. The next `bear` here restores it.
+- `ctrl-a q` quits and saves this directory's layout. The next `bearcub` here restores it.
 
 ## Keys
 
@@ -82,7 +82,7 @@ Everything goes through the prefix, `ctrl-a` by default (set `prefix` in config.
 
 ### Auto-resume
 
-When an agent hits a usage or rate limit, bear can wait for the reset and type
+When an agent hits a usage or rate limit, bearcub can wait for the reset and type
 `continue` into it, once. It never switches accounts or keys, retries early, or
 works around a limit. Turn it on with `[resume] enabled = true`, or per pane
 with `ctrl-a R`. A running terminal agent gets the message only after its screen
@@ -94,7 +94,7 @@ wording is not yet seen in a live limit: see `docs/features/auto-resume.md`.
 
 ### Limit check
 
-`bear limit-check` runs the same limit detection on text you give it (a captured
+`bearcub limit-check` runs the same limit detection on text you give it (a captured
 screen, a final message, an error) and says what auto-resume would do. It launches
 nothing and types nothing. See `docs/features/limit-check.md`.
 
@@ -111,7 +111,7 @@ sessions for this folder). See `docs/features/session-resume.md`,
 `enter` sends, `alt+enter` newline, `shift+tab` cycles modes, `esc` cancels a
 turn. In an ACP chat, `/` lists slash commands, `@` lists project files, and
 `@path` attaches a file to the prompt. Palette `export chat transcript` writes
-the focused chat to `$XDG_DATA_HOME/bear/transcripts/` as Markdown. See
+the focused chat to `$XDG_DATA_HOME/bearcub/transcripts/` as Markdown. See
 `docs/features/chat-input.md` and `docs/features/transcript-export.md`.
 
 ### Tabs and directories
@@ -129,19 +129,19 @@ commands it has `toggle mouse`, `theme: default|light|mono` (both not saved),
 
 ### Presets
 
-`$XDG_CONFIG_HOME/bear/presets.toml` (default `~/.config/bear/presets.toml`)
+`$XDG_CONFIG_HOME/bearcub/presets.toml` (default `~/.config/bearcub/presets.toml`)
 names API-key presets. A key lives in the OS keyring or in an env var you export,
 and goes only into the child agent's environment. The palette's `API-key presets`
 pane shows each key's status (set, missing, keyring unavailable, env var unset)
 and can set, delete, test or launch a preset. Keys are never shown. CLI:
-`bear key`. See `docs/features/api-key-presets.md`.
+`bearcub key`. See `docs/features/api-key-presets.md`.
 
 ### Layouts
 
 Palette `save layout as…`, `open layout…` and `delete layout…` manage named
 layouts; `open layout…` opens one as new tabs from any directory. From the shell:
-`bear --layout NAME` and `bear layout list|show|delete`. Files are in
-`$XDG_CONFIG_HOME/bear/layouts`. See `docs/features/layouts.md`.
+`bearcub --layout NAME` and `bearcub layout list|show|delete`. Files are in
+`$XDG_CONFIG_HOME/bearcub/layouts`. See `docs/features/layouts.md`.
 
 ### Mouse
 
@@ -155,32 +155,32 @@ events. Hold shift to select text in the terminal. See
 ## CLI
 
 ```
-bear [--fresh | --layout NAME]                     # the TUI (--fresh ignores the saved layout; --layout starts with a named one)
-bear --help                                        # every command and flag
-bear --version                                     # bear version, commit and Go version (also: bear version)
-bear config import|show|plan|apply|restore|drift   # unified agent config
-bear key list|set|delete|test                      # API-key presets (OS keyring)
-bear doctor [--json]                               # read-only setup check; exit 1 on a failed check (docs/features/doctor.md)
-bear layout list|show NAME|delete NAME             # named layouts (docs/features/layouts.md)
-bear limit-check --agent NAME [--mode pty|message|error] [FILE]   # what auto-resume would do with captured text (docs/features/limit-check.md)
+bearcub [--fresh | --layout NAME]                     # the TUI (--fresh ignores the saved layout; --layout starts with a named one)
+bearcub --help                                        # every command and flag
+bearcub --version                                     # bearcub version, commit and Go version (also: bearcub version)
+bearcub config import|show|plan|apply|restore|drift   # unified agent config
+bearcub key list|set|delete|test                      # API-key presets (OS keyring)
+bearcub doctor [--json]                               # read-only setup check; exit 1 on a failed check (docs/features/doctor.md)
+bearcub layout list|show NAME|delete NAME             # named layouts (docs/features/layouts.md)
+bearcub limit-check --agent NAME [--mode pty|message|error] [FILE]   # what auto-resume would do with captured text (docs/features/limit-check.md)
 ```
 
 `apply` always shows the diff, asks first, and backs up what it changes;
-`bear config restore` undoes it.
+`bearcub config restore` undoes it.
 
 ## Config
 
-`~/.config/bear/config.toml` (optional):
+`~/.config/bearcub/config.toml` (optional):
 
 ```toml
 prefix = "ctrl-a"      # the prefix key: ctrl-a..ctrl-z except ctrl-c/h/i/j/m (also not ctrl-[); ctrl-] and ctrl-\ are allowed (docs/features/keys.md)
 theme = "light"        # default | light | mono (NO_COLOR forces mono); also `theme: <name>` in the palette
-window_title = true    # false: bear never sets the terminal window title (`bear · <tab> · <agent>`, `● ` when a pane needs you; docs/features/window-title.md)
+window_title = true    # false: bearcub never sets the terminal window title (`bearcub · <tab> · <agent>`, `● ` when a pane needs you; docs/features/window-title.md)
 mouse = true           # false starts with mouse capture off (text selection works without shift); `toggle mouse` in the palette
 sidebar = false        # true shows the session sidebar at start (ctrl-a s toggles it); hidden under 70 columns
 sidebar_width = 24     # sidebar columns, border included, 16..40
 scrollback = 5000      # history lines kept per agent pane; default 5000, 0 keeps none, max 100000 (docs/features/scrollback.md)
-confirm_quit = true    # ctrl-a q asks "quit bear and stop N agents (M working)? y/n" when agents are live; false quits at once (docs/features/keys.md)
+confirm_quit = true    # ctrl-a q asks "quit bearcub and stop N agents (M working)? y/n" when agents are live; false quits at once (docs/features/keys.md)
 confirm_close = true   # ctrl-a x and the sidebar x ask y before closing a running pane; false closes at once
 [notify]               # attention for panes you are not looking at; see docs/features/notifications.md
 bell = true            # BEL on each notification
@@ -215,18 +215,18 @@ CI: `.github/workflows/ci.yml` runs on every push and PR to `main`: on Ubuntu go
 
 ### Testing a real limit screen
 
-Without starting or typing into anything, capture the pane and ask bear what it
+Without starting or typing into anything, capture the pane and ask bearcub what it
 would do with it:
 
 ```
-tmux capture-pane -p -t <pane> | bear limit-check --agent claude
+tmux capture-pane -p -t <pane> | bearcub limit-check --agent claude
 ```
 
 Add `--verbose` to see each line considered and why it was rejected, and
 `--exit-code` in a script (3 for a resumable limit, 4 for a spend cap). See
 `docs/features/limit-check.md`.
 
-`scripts/smoke.sh` runs bear end to end in a private tmux server (tmux 3.2 or
+`scripts/smoke.sh` runs bearcub end to end in a private tmux server (tmux 3.2 or
 newer, and go) with fake `claude` and `hermes` scripts. No real agent is
 started. It checks the picker (found and missing agents), launch, a split, a
 broadcast (the bracketed paste and Enter reach the child), quit and restore from
@@ -241,5 +241,5 @@ steps.
   check the FAIL path: the FAIL line and the capture are printed, exit 1.
 
 It is not run in CI. It needs Linux with GNU coreutils (`timeout`, `date -d`,
-`/proc`), tmux 3.2 or newer, bash, and go to build bear. It does not run on
+`/proc`), tmux 3.2 or newer, bash, and go to build bearcub. It does not run on
 macOS as it is.

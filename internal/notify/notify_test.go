@@ -156,7 +156,7 @@ func TestZeroQuietAllowsAll(t *testing.T) {
 func TestArgsAreTitleAndBodyOnly(t *testing.T) {
 	title, body := Message("claude", "review", Waiting)
 	got := Args(title, body)
-	want := []string{"-a", "bear", "bear: waiting", "claude in review"}
+	want := []string{"-a", "bearcub", "bearcub: waiting", "claude in review"}
 	if !reflect.DeepEqual(got, want) {
 		t.Fatalf("args = %q, want %q", got, want)
 	}
@@ -209,7 +209,7 @@ func TestAutoResumeEventsAreConfigNamesOnByDefault(t *testing.T) {
 // The body is "agent in tab: detail"; the detail is sanitized and capped.
 func TestMessageDetailBody(t *testing.T) {
 	title, body := MessageDetail("claude", "work", GaveUp, GaveUpDetail(3))
-	if title != "bear: gave_up" || body != "claude in work: auto-resume gave up after 3 attempts" {
+	if title != "bearcub: gave_up" || body != "claude in work: auto-resume gave up after 3 attempts" {
 		t.Fatalf("got %q / %q", title, body)
 	}
 	_, body = MessageDetail("claude", "work", Resumed, SentDetail("go\x1b[31m on"))
@@ -281,7 +281,7 @@ func TestNotifyBodiesMaskTokenShapes(t *testing.T) {
 func TestNotifySendBodyIsEscaped(t *testing.T) {
 	title, body := Message("claude", `<a href="x">y</a>&`, Done)
 	got := Args(title, body)
-	want := []string{"-a", "bear", "bear: done", `claude in &lt;a href="x"&gt;y&lt;/a&gt;&amp;`}
+	want := []string{"-a", "bearcub", "bearcub: done", `claude in &lt;a href="x"&gt;y&lt;/a&gt;&amp;`}
 	if !reflect.DeepEqual(got, want) {
 		t.Fatalf("Args = %q, want %q", got, want)
 	}

@@ -13,12 +13,12 @@ import (
 	"github.com/charmbracelet/bubbles/textarea"
 	tea "github.com/charmbracelet/bubbletea"
 
-	"github.com/1xxalexx1/bear/internal/acp"
-	"github.com/1xxalexx1/bear/internal/chat"
-	"github.com/1xxalexx1/bear/internal/claudejson"
-	"github.com/1xxalexx1/bear/internal/notify"
-	"github.com/1xxalexx1/bear/internal/resume"
-	"github.com/1xxalexx1/bear/internal/sanitize"
+	"github.com/1xxalexx1/bearcub/internal/acp"
+	"github.com/1xxalexx1/bearcub/internal/chat"
+	"github.com/1xxalexx1/bearcub/internal/claudejson"
+	"github.com/1xxalexx1/bearcub/internal/notify"
+	"github.com/1xxalexx1/bearcub/internal/resume"
+	"github.com/1xxalexx1/bearcub/internal/sanitize"
 )
 
 // chatClient is the part of *acp.Client a chat pane uses. Tests put a fake
@@ -618,7 +618,7 @@ func streamsContent(kind string) bool {
 // agentRetrying shows a provider retry the agent is making on its own, for the
 // running turn of pane p. A notice for another session, or one that arrives
 // while no turn runs, is ignored. The first retry of a turn is one history
-// event. Bear takes no action: no limit, no resume, no notification.
+// event. Bearcub takes no action: no limit, no resume, no notification.
 func (m *Model) agentRetrying(p *pane, rt acp.Retrying) {
 	c := p.chat
 	if !c.busy || rt.SessionID != c.sessionID {
@@ -629,7 +629,7 @@ func (m *Model) agentRetrying(p *pane, rt acp.Retrying) {
 		return
 	}
 	c.retryLogged = true
-	m.logResume(p, evRetrying, c.retry+": the agent handles it, bear does nothing")
+	m.logResume(p, evRetrying, c.retry+": the agent handles it, bearcub does nothing")
 }
 
 // retryLabel is the status text of a retry: "retrying · rate limited (HTTP 429)".

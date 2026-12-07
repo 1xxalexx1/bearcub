@@ -12,8 +12,8 @@ import (
 
 	tea "github.com/charmbracelet/bubbletea"
 
-	"github.com/1xxalexx1/bear/internal/layout"
-	"github.com/1xxalexx1/bear/internal/pty"
+	"github.com/1xxalexx1/bearcub/internal/layout"
+	"github.com/1xxalexx1/bearcub/internal/pty"
 )
 
 // recordScript is the shell of a fake PTY agent. It turns the tty raw, sets

@@ -40,7 +40,7 @@ func TestQuitAsksWhenAgentsAreLive(t *testing.T) {
 	if !m.quitAsk || m.quitting {
 		t.Fatalf("quitAsk = %v quitting = %v, want prompt open", m.quitAsk, m.quitting)
 	}
-	if want := "quit bear and stop 2 agents (1 working)? y/n"; m.activeQuestion() != want {
+	if want := "quit bearcub and stop 2 agents (1 working)? y/n"; m.activeQuestion() != want {
 		t.Fatalf("question = %q, want %q", m.activeQuestion(), want)
 	}
 }
@@ -121,7 +121,7 @@ func TestQuitPromptFrameAt80x24(t *testing.T) {
 	m = launch(t, m)
 	m = prefixed(t, m, 'q')
 	lines := strings.Split(checkFrame(t, m, 80, 24), "\n")
-	want := " quit bear and stop 1 agent (0 working)? y/n ·"
+	want := " quit bearcub and stop 1 agent (0 working)? y/n ·"
 	if got := ansi.Strip(lines[len(lines)-1]); !strings.HasPrefix(got, want) {
 		t.Fatalf("status line = %q, want prefix %q", got, want)
 	}

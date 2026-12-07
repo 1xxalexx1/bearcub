@@ -72,7 +72,7 @@ func Start(path string, cols, rows int) (*Session, error) {
 	return StartCmd(exec.Command(path), cols, rows)
 }
 
-// StartCmd runs cmd on a new PTY of cols x rows. Start is the bear entry
+// StartCmd runs cmd on a new PTY of cols x rows. Start is the bearcub entry
 // point (no args). StartCmd exists so tests can pass arguments. If cmd has no
 // Dir or Env, the current directory and the user's environment are used.
 func StartCmd(cmd *exec.Cmd, cols, rows int) (*Session, error) {

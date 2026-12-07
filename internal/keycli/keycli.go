@@ -1,10 +1,10 @@
-// Package keycli is the `bear key` command line. It lists, stores, deletes
+// Package keycli is the `bearcub key` command line. It lists, stores, deletes
 // and checks the API-key presets from SPEC §4.4 through the presets and
 // secrets packages. It never calls a model API, never prints a full key, and
 // never prints an agent's output or environment. Error messages never echo
 // the arguments, because a user may paste a key where a name belongs.
 //
-// The entrypoint is Run; cmd/bear dispatches `bear key ...` to it.
+// The entrypoint is Run; cmd/bearcub dispatches `bearcub key ...` to it.
 package keycli
 
 import (
@@ -23,8 +23,8 @@ import (
 	"unicode"
 	"unicode/utf8"
 
-	"github.com/1xxalexx1/bear/internal/presets"
-	"github.com/1xxalexx1/bear/internal/secrets"
+	"github.com/1xxalexx1/bearcub/internal/presets"
+	"github.com/1xxalexx1/bearcub/internal/secrets"
 )
 
 const (
@@ -36,7 +36,7 @@ const (
 	envPrefix      = "env:"
 )
 
-const usageText = `usage: bear key <command> [args]
+const usageText = `usage: bearcub key <command> [args]
 
   list
         Show each preset, where its key comes from, and whether it is set.
@@ -45,7 +45,7 @@ const usageText = `usage: bear key <command> [args]
         Store the key for a preset whose key = "keyring". At a terminal it asks
         "Key for <preset>: " and reads the key with no echo. Otherwise it reads
         one line from stdin, so pipe or redirect it, for example:
-            bear key set openrouter < keyfile
+            bearcub key set openrouter < keyfile
         Presets with key = "env:VAR" are not stored; export VAR in your shell.
   delete <preset> [--yes]
         Remove the stored key. Asks first unless --yes is given.
@@ -56,8 +56,8 @@ const usageText = `usage: bear key <command> [args]
   help
         Show this text.
 
-Presets are read from $XDG_CONFIG_HOME/bear/presets.toml (default
-~/.config/bear/presets.toml). With no file, the built-in presets are used.
+Presets are read from $XDG_CONFIG_HOME/bearcub/presets.toml (default
+~/.config/bearcub/presets.toml). With no file, the built-in presets are used.
 `
 
 // Env is everything the command touches from the outside. Tests fill it with
@@ -87,7 +87,7 @@ type Env struct {
 
 var agentNameRe = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9_.-]*$`)
 
-// Run executes one `bear key` command. args are the words after `bear key`.
+// Run executes one `bearcub key` command. args are the words after `bearcub key`.
 // It returns the process exit code.
 func Run(ctx context.Context, args []string, env Env) int {
 	env = normalize(env)
@@ -110,7 +110,7 @@ func Run(ctx context.Context, args []string, env Env) int {
 		return cmdTest(ctx, rest, env)
 	}
 	// The word is not echoed: it may be a pasted key.
-	fmt.Fprintf(env.Stderr, "bear key: unknown command (run \"bear key help\")\n")
+	fmt.Fprintf(env.Stderr, "bearcub key: unknown command (run \"bearcub key help\")\n")
 	return exitError
 }
 
@@ -173,7 +173,7 @@ func cmdSet(args []string, env Env) int {
 		return code
 	}
 	if isEnvSource(p) {
-		fmt.Fprintf(env.Stderr, "bear key: preset %q reads its key from %s, so nothing is stored. Export %s in your shell instead.\n",
+		fmt.Fprintf(env.Stderr, "bearcub key: preset %q reads its key from %s, so nothing is stored. Export %s in your shell instead.\n",
 			p.Name, p.Key, envVarName(p))
 		return exitError
 	}
@@ -243,13 +243,13 @@ func cmdDelete(args []string, env Env) int {
 		return code
 	}
 	if isEnvSource(p) {
-		fmt.Fprintf(env.Stderr, "bear key: preset %q reads its key from %s, so there is no stored key to delete. Unset %s in your shell to change it.\n",
+		fmt.Fprintf(env.Stderr, "bearcub key: preset %q reads its key from %s, so there is no stored key to delete. Unset %s in your shell to change it.\n",
 			p.Name, p.Key, envVarName(p))
 		return exitError
 	}
 	if !yes {
 		if !env.IsTTY {
-			fmt.Fprintf(env.Stderr, "bear key: deleting %q needs confirmation; run again with --yes\n", p.Name)
+			fmt.Fprintf(env.Stderr, "bearcub key: deleting %q needs confirmation; run again with --yes\n", p.Name)
 			return exitError
 		}
 		fmt.Fprintf(env.Stdout, "Delete the stored key for %q? [y/N] ", p.Name)
@@ -283,7 +283,7 @@ func cmdTest(ctx context.Context, args []string, env Env) int {
 		return code
 	}
 	if !agentNameRe.MatchString(p.Agent) {
-		fmt.Fprintf(env.Stderr, "bear key: preset %q: agent must be a plain command name\n", p.Name)
+		fmt.Fprintf(env.Stderr, "bearcub key: preset %q: agent must be a plain command name\n", p.Name)
 		return exitError
 	}
 	childEnv, err := presets.Resolve(p, env.Store, env.Environ)
@@ -292,7 +292,7 @@ func cmdTest(ctx context.Context, args []string, env Env) int {
 	}
 	bin, err := lookPath(p.Agent, env.Environ)
 	if err != nil {
-		fmt.Fprintf(env.Stderr, "bear key: agent %q is not on PATH for preset %q; install it first\n", p.Agent, p.Name)
+		fmt.Fprintf(env.Stderr, "bearcub key: agent %q is not on PATH for preset %q; install it first\n", p.Agent, p.Name)
 		return exitError
 	}
 
@@ -335,7 +335,7 @@ func onePositional(args []string, env Env, cmd string) (string, int) {
 func findPreset(name string, env Env) (presets.Preset, int) {
 	list, err := presets.Load(env.PresetsPath)
 	if err != nil {
-		fmt.Fprintf(env.Stderr, "bear key: %v\n", err)
+		fmt.Fprintf(env.Stderr, "bearcub key: %v\n", err)
 		return presets.Preset{}, exitError
 	}
 	for _, p := range list {
@@ -343,7 +343,7 @@ func findPreset(name string, env Env) (presets.Preset, int) {
 			return p, exitOK
 		}
 	}
-	fmt.Fprintln(env.Stderr, "bear key: no preset has that name (run \"bear key list\")")
+	fmt.Fprintln(env.Stderr, "bearcub key: no preset has that name (run \"bearcub key list\")")
 	return presets.Preset{}, exitError
 }
 
@@ -365,7 +365,7 @@ func readKeyLine(r io.Reader) (string, error) {
 // The same validation as readKeyLine applies, so an empty line is refused.
 func readKeyHidden(preset string, env Env) (string, error) {
 	if env.ReadHidden == nil {
-		return "", fmt.Errorf("typed entry needs a hidden reader; pipe or redirect the key instead: bear key set %s < keyfile", preset)
+		return "", fmt.Errorf("typed entry needs a hidden reader; pipe or redirect the key instead: bearcub key set %s < keyfile", preset)
 	}
 	fmt.Fprintf(env.Stderr, "Key for %s: ", preset)
 	secret, err := env.ReadHidden()
@@ -468,13 +468,13 @@ func lookPath(name string, environ []string) (string, error) {
 }
 
 func usageError(env Env, msg string) int {
-	fmt.Fprintf(env.Stderr, "bear key: %s\n\n%s", msg, usageText)
+	fmt.Fprintf(env.Stderr, "bearcub key: %s\n\n%s", msg, usageText)
 	return exitError
 }
 
 // fail prints err. Errors from presets, secrets and keycli carry no secret
 // values, so they are safe to print as they are.
 func fail(env Env, err error) int {
-	fmt.Fprintf(env.Stderr, "bear key: %v\n", err)
+	fmt.Fprintf(env.Stderr, "bearcub key: %v\n", err)
 	return exitError
 }

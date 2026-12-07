@@ -11,10 +11,10 @@ import (
 
 	"github.com/charmbracelet/x/ansi"
 
-	"github.com/1xxalexx1/bear/internal/acp"
-	"github.com/1xxalexx1/bear/internal/chat"
-	"github.com/1xxalexx1/bear/internal/sanitize"
-	"github.com/1xxalexx1/bear/internal/textdiff"
+	"github.com/1xxalexx1/bearcub/internal/acp"
+	"github.com/1xxalexx1/bearcub/internal/chat"
+	"github.com/1xxalexx1/bearcub/internal/sanitize"
+	"github.com/1xxalexx1/bearcub/internal/textdiff"
 )
 
 // permCapLines is how many lines of what is being approved the permission box
@@ -22,7 +22,7 @@ import (
 const permCapLines = 6
 
 // permBear is the fixed line under the options: what approving does. The
-// options' names are the agent's; this line is bear's.
+// options' names are the agent's; this line is bearcub's.
 const permBear = "approving lets the agent run the above"
 
 // permissionLines is the box that replaces the input while the agent waits for
@@ -49,7 +49,7 @@ func permissionBox(th Theme, md *mdCache, req acp.PermissionRequest, width, maxH
 		opts = append(opts, fmt.Sprintf("%d  %s", k+1, o.Name))
 	}
 	// The lines the box takes besides the request text: the two borders, the
-	// head, the options, the bear line and the key hint.
+	// head, the options, the bearcub line and the key hint.
 	budget := max(0, maxH-(len(opts)+5))
 	body := md.permBody(th, req, inner, full)
 	hint := "1-9 choose · esc cancel"

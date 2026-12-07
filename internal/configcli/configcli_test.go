@@ -29,7 +29,7 @@ func newHarness(t *testing.T) *harness {
 		t:       t,
 		home:    filepath.Join(base, "home"),
 		project: filepath.Join(base, "project"),
-		canon:   filepath.Join(base, "bear"),
+		canon:   filepath.Join(base, "bearcub"),
 	}
 	for _, d := range []string{h.home, h.project} {
 		if err := os.MkdirAll(d, 0o755); err != nil {
@@ -45,7 +45,7 @@ func newHarness(t *testing.T) *harness {
 }
 
 // put writes a file relative to the fixture's base (the parent of home, project
-// and canon). The first path element is "home", "project" or "bear".
+// and canon). The first path element is "home", "project" or "bearcub".
 func (h *harness) put(rel, content string) {
 	h.t.Helper()
 	p := h.abs(rel)
@@ -64,7 +64,7 @@ func (h *harness) abs(rel string) string {
 		return filepath.Join(h.home, parts[1])
 	case "project":
 		return filepath.Join(h.project, parts[1])
-	case "bear":
+	case "bearcub":
 		return filepath.Join(h.canon, parts[1])
 	}
 	h.t.Fatalf("bad fixture path %q", rel)
@@ -97,7 +97,7 @@ func (h *harness) mustRun(stdin string, tty bool, args ...string) string {
 	h.t.Helper()
 	code, out := h.run(stdin, tty, args...)
 	if code != 0 {
-		h.t.Fatalf("bear config %s: exit %d\n%s", strings.Join(args, " "), code, out)
+		h.t.Fatalf("bearcub config %s: exit %d\n%s", strings.Join(args, " "), code, out)
 	}
 	return out
 }
@@ -151,7 +151,7 @@ func assertSameTree(t *testing.T, want, got map[string]string) {
 
 func TestUnknownCommandAndHelp(t *testing.T) {
 	h := newHarness(t)
-	if code, out := h.run("", false, "help"); code != 0 || !strings.Contains(out, "usage: bear config") {
+	if code, out := h.run("", false, "help"); code != 0 || !strings.Contains(out, "usage: bearcub config") {
 		t.Fatalf("help: exit %d\n%s", code, out)
 	}
 	if code, _ := h.run("", false, "frobnicate"); code != 1 {
@@ -194,7 +194,7 @@ func TestImportRefusesOverwriteUnlessForced(t *testing.T) {
 func TestShowNeverPrintsSecretsOrFileNames(t *testing.T) {
 	h := newHarness(t)
 	h.mustRun("", false, "import", "--yes")
-	h.put("bear/skills/review/token-notes.txt", "private")
+	h.put("bearcub/skills/review/token-notes.txt", "private")
 	// The skill file above is not in SKILL.md terms, so it must not be listed by name.
 	for _, args := range [][]string{{"show"}, {"show", "codex"}, {"show", "claude"}} {
 		out := h.mustRun("", false, args...)
@@ -225,10 +225,10 @@ func TestFullCycle(t *testing.T) {
 	h.mustRun("", false, "import", "--yes", "--agents", "claude,codex,vibe")
 
 	// Edit the canonical store: change the Claude instructions and replace the
-	// MCP list with one new server, so codex gets a server bear owns.
-	h.put("bear/prompts/claude-instructions.md", "# My rules\nBe terse.\nAlways write tests.\n")
-	h.put("bear/mcp.toml", "[servers.notes]\ncommand = \"notes-server\"\nargs = [\"--stdio\"]\nenv_keys = [\"NOTES_HOME\"]\n")
-	h.put("bear/profiles/codex.toml", "prompts = [\"codex-instructions\"]\nskills = []\nmcp = [\"notes\"]\n")
+	// MCP list with one new server, so codex gets a server bearcub owns.
+	h.put("bearcub/prompts/claude-instructions.md", "# My rules\nBe terse.\nAlways write tests.\n")
+	h.put("bearcub/mcp.toml", "[servers.notes]\ncommand = \"notes-server\"\nargs = [\"--stdio\"]\nenv_keys = [\"NOTES_HOME\"]\n")
+	h.put("bearcub/profiles/codex.toml", "prompts = [\"codex-instructions\"]\nskills = []\nmcp = [\"notes\"]\n")
 
 	beforeApply := h.tree(h.home)
 
@@ -251,7 +251,7 @@ func TestFullCycle(t *testing.T) {
 	if _, err := os.Stat(filepath.Join(h.backupsDir(), ts)); err != nil {
 		t.Fatalf("backup dir for %s missing: %v", ts, err)
 	}
-	if !strings.Contains(applyOut, "bear config restore "+ts) {
+	if !strings.Contains(applyOut, "bearcub config restore "+ts) {
 		t.Fatalf("apply output lacks the restore hint:\n%s", applyOut)
 	}
 
@@ -311,7 +311,7 @@ func backupTimestamp(t *testing.T, out string) string {
 func TestApplyConfirmationDeclined(t *testing.T) {
 	h := newHarness(t)
 	h.mustRun("", false, "import", "--yes", "--agents", "claude")
-	h.put("bear/prompts/claude-instructions.md", "Changed.\n")
+	h.put("bearcub/prompts/claude-instructions.md", "Changed.\n")
 	before := h.tree(h.home)
 	code, out := h.run("n\n", true, "apply", "claude")
 	if code == 0 {
@@ -329,7 +329,7 @@ func TestApplyConfirmationDeclined(t *testing.T) {
 func TestApplyConfirmedWithYes(t *testing.T) {
 	h := newHarness(t)
 	h.mustRun("", false, "import", "--yes", "--agents", "claude")
-	h.put("bear/prompts/claude-instructions.md", "Changed.\n")
+	h.put("bearcub/prompts/claude-instructions.md", "Changed.\n")
 	h.mustRun("y\n", true, "apply", "claude")
 	b, _ := os.ReadFile(filepath.Join(h.home, ".claude", "CLAUDE.md"))
 	if !strings.Contains(string(b), "Changed.") {
@@ -340,7 +340,7 @@ func TestApplyConfirmedWithYes(t *testing.T) {
 func TestApplyNonTTYWithoutYesRefuses(t *testing.T) {
 	h := newHarness(t)
 	h.mustRun("", false, "import", "--yes", "--agents", "claude")
-	h.put("bear/prompts/claude-instructions.md", "Changed.\n")
+	h.put("bearcub/prompts/claude-instructions.md", "Changed.\n")
 	before := h.tree(h.home)
 	// Even a piped "y" must not count without a terminal and without --yes.
 	code, out := h.run("y\n", false, "apply", "claude")
@@ -356,7 +356,7 @@ func TestApplyNonTTYWithoutYesRefuses(t *testing.T) {
 func TestRestoreNonTTYWithoutYesRefuses(t *testing.T) {
 	h := newHarness(t)
 	h.mustRun("", false, "import", "--yes", "--agents", "claude")
-	h.put("bear/prompts/claude-instructions.md", "Changed.\n")
+	h.put("bearcub/prompts/claude-instructions.md", "Changed.\n")
 	h.mustRun("", false, "apply", "claude", "--yes")
 	ts := listedTimestamp(t, h.mustRun("", false, "restore", "--list"))
 	code, out := h.run("", false, "restore", ts)
@@ -380,7 +380,7 @@ func TestRestoreListAndUnknownTimestamp(t *testing.T) {
 		t.Fatalf("empty list:\n%s", out)
 	}
 	h.mustRun("", false, "import", "--yes", "--agents", "claude")
-	h.put("bear/prompts/claude-instructions.md", "Changed.\n")
+	h.put("bearcub/prompts/claude-instructions.md", "Changed.\n")
 	h.mustRun("", false, "apply", "claude", "--yes")
 	list := h.mustRun("", false, "restore", "--list")
 	if !strings.Contains(list, "claude") {
@@ -397,7 +397,7 @@ func TestRestoreListAndUnknownTimestamp(t *testing.T) {
 func TestRestoreConfirmationDeclined(t *testing.T) {
 	h := newHarness(t)
 	h.mustRun("", false, "import", "--yes", "--agents", "claude")
-	h.put("bear/prompts/claude-instructions.md", "Changed.\n")
+	h.put("bearcub/prompts/claude-instructions.md", "Changed.\n")
 	h.mustRun("", false, "apply", "claude", "--yes")
 	ts := listedTimestamp(t, h.mustRun("", false, "restore", "--list"))
 	applied := h.tree(h.home)
@@ -410,7 +410,7 @@ func TestRestoreConfirmationDeclined(t *testing.T) {
 func TestFlagsAfterPositionals(t *testing.T) {
 	h := newHarness(t)
 	h.mustRun("", false, "import", "--yes", "--agents", "claude")
-	h.put("bear/prompts/claude-instructions.md", "Changed.\n")
+	h.put("bearcub/prompts/claude-instructions.md", "Changed.\n")
 	h.mustRun("", false, "apply", "claude", "--yes")
 	if code, _ := h.run("", false, "plan", "claude", "--bogus"); code != 1 {
 		t.Fatalf("bogus flag: want exit 1, got %d", code)
@@ -434,7 +434,7 @@ func TestFirstApplyMovesImportedText(t *testing.T) {
 	if n := strings.Count(string(b), "Be terse."); n != 1 {
 		t.Fatalf("imported text appears %d times, want 1:\n%s", n, b)
 	}
-	if !strings.Contains(string(b), "<!-- bear:begin -->") {
+	if !strings.Contains(string(b), "<!-- bearcub:begin -->") {
 		t.Fatalf("block not written:\n%s", b)
 	}
 }
@@ -454,7 +454,7 @@ func TestImportedIdenticalSkillIsAdopted(t *testing.T) {
 		t.Fatalf("plan does not adopt the identical skill:\n%s", out)
 	}
 	ts := backupTimestamp(t, h.mustRun("", false, "apply", "claude", "--yes"))
-	if _, err := os.Stat(filepath.Join(h.home, ".claude", "skills", "review", ".bear-managed")); err != nil {
+	if _, err := os.Stat(filepath.Join(h.home, ".claude", "skills", "review", ".bearcub-managed")); err != nil {
 		t.Fatalf("marker not written: %v", err)
 	}
 	h.mustRun("", false, "restore", ts, "--yes")

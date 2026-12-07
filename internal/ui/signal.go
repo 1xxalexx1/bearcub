@@ -3,9 +3,9 @@
 package ui
 
 // Signals from outside the terminal: SIGTERM (kill) and SIGHUP (the terminal
-// went away). cmd/bear receives them and sends a TermMsg. They take the normal
+// went away). cmd/bearcub receives them and sends a TermMsg. They take the normal
 // quit path without the confirm prompt: children are stopped, the layout is
-// saved and the window title is cleared, then bear exits with 128 + the
+// saved and the window title is cleared, then bearcub exits with 128 + the
 // signal number. A second signal exits at once. A hard cap (termCap) exits
 // anyway when a child or the save hangs.
 
@@ -16,14 +16,14 @@ import (
 
 	tea "github.com/charmbracelet/bubbletea"
 
-	"github.com/1xxalexx1/bear/internal/workspace"
+	"github.com/1xxalexx1/bearcub/internal/workspace"
 )
 
-// termCap is the longest time after the first signal before bear exits
+// termCap is the longest time after the first signal before bearcub exits
 // whatever is still running.
 const termCap = 5 * time.Second
 
-// TermMsg reports SIGTERM or SIGHUP. cmd/bear sends it with Program.Send.
+// TermMsg reports SIGTERM or SIGHUP. cmd/bearcub sends it with Program.Send.
 type TermMsg struct{ Sig syscall.Signal }
 
 // termCapMsg ends a signal quit after termCap.

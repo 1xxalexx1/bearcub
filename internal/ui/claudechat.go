@@ -8,10 +8,10 @@ import (
 
 	tea "github.com/charmbracelet/bubbletea"
 
-	"github.com/1xxalexx1/bear/internal/acp"
-	"github.com/1xxalexx1/bear/internal/chat"
-	"github.com/1xxalexx1/bear/internal/claudejson"
-	"github.com/1xxalexx1/bear/internal/sanitize"
+	"github.com/1xxalexx1/bearcub/internal/acp"
+	"github.com/1xxalexx1/bearcub/internal/chat"
+	"github.com/1xxalexx1/bearcub/internal/claudejson"
+	"github.com/1xxalexx1/bearcub/internal/sanitize"
 )
 
 // Claude stream-json panes. One claude process stays up across turns. Its

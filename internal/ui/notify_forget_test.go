@@ -6,8 +6,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/1xxalexx1/bear/internal/layout"
-	"github.com/1xxalexx1/bear/internal/notify"
+	"github.com/1xxalexx1/bearcub/internal/layout"
+	"github.com/1xxalexx1/bearcub/internal/notify"
 )
 
 // forgetRig is a model with one tab holding two panes, a 10s quiet period and

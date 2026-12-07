@@ -1,5 +1,5 @@
-// Package limitcli is the `bear limit-check` command line. It reads captured
-// agent text (a screen capture or a message) and reports what bear's limit
+// Package limitcli is the `bearcub limit-check` command line. It reads captured
+// agent text (a screen capture or a message) and reports what bearcub's limit
 // detection would do with it. It launches nothing and types nothing. The rules
 // are the shared ones: internal/limitscreen for the screen, internal/resume for
 // the text. Run is pure apart from the reader and writers in Env.
@@ -14,10 +14,10 @@ import (
 	"strings"
 	"time"
 
-	"github.com/1xxalexx1/bear/internal/agents"
-	"github.com/1xxalexx1/bear/internal/limitscreen"
-	"github.com/1xxalexx1/bear/internal/resume"
-	"github.com/1xxalexx1/bear/internal/sanitize"
+	"github.com/1xxalexx1/bearcub/internal/agents"
+	"github.com/1xxalexx1/bearcub/internal/limitscreen"
+	"github.com/1xxalexx1/bearcub/internal/resume"
+	"github.com/1xxalexx1/bearcub/internal/sanitize"
 )
 
 // MaxInput is the largest input accepted, in bytes (1 MiB).
@@ -34,11 +34,11 @@ const (
 	exitSpend = 4
 )
 
-const usage = `usage: bear limit-check --agent NAME [--mode pty|message|error] [--now RFC3339]
+const usage = `usage: bearcub limit-check --agent NAME [--mode pty|message|error] [--now RFC3339]
                          [--tz NAME] [--turn FILE] [--verbose] [--exit-code] [FILE]
 
 Reads captured agent text (FILE, or stdin when FILE is omitted or "-") and
-reports what bear's limit detection would do with it. Nothing is launched.
+reports what bearcub's limit detection would do with it. Nothing is launched.
 
   --agent NAME   built-in agent (claude, codex, vibe, hermes, ...) or a custom
                  [[agent]] name from config.toml (its family applies)
@@ -75,7 +75,7 @@ type Env struct {
 	Now       func() time.Time
 }
 
-// Run executes `bear limit-check args...` and returns the exit code.
+// Run executes `bearcub limit-check args...` and returns the exit code.
 func Run(args []string, env Env) int {
 	w := &writer{out: env.Stdout, err: env.Stderr}
 	opts, code := parseArgs(args, w)
@@ -83,14 +83,14 @@ func Run(args []string, env Env) int {
 		return code
 	}
 	if env.ConfigErr != nil {
-		w.errln("bear limit-check: config.toml [resume] not used, built-in rules apply: " + sanitize.Chrome(env.ConfigErr.Error()))
+		w.errln("bearcub limit-check: config.toml [resume] not used, built-in rules apply: " + sanitize.Chrome(env.ConfigErr.Error()))
 	}
 	if env.CustomErr != nil {
-		w.errln("bear limit-check: [[agent]] entries: " + sanitize.Chrome(env.CustomErr.Error()))
+		w.errln("bearcub limit-check: [[agent]] entries: " + sanitize.Chrome(env.CustomErr.Error()))
 	}
 	family, ok := resolveAgent(opts.agent, env.Custom)
 	if !ok {
-		w.errln("bear limit-check: unknown agent " + sanitize.Redact(sanitize.Chrome(opts.agent)) + " (a built-in name or a [[agent]] name)")
+		w.errln("bearcub limit-check: unknown agent " + sanitize.Redact(sanitize.Chrome(opts.agent)) + " (a built-in name or a [[agent]] name)")
 		w.usageHint()
 		return exitUsage
 	}
@@ -103,7 +103,7 @@ func Run(args []string, env Env) int {
 	ref = ref.In(opts.loc)
 	data, err := readInput(opts.file, env.Stdin)
 	if err != nil {
-		w.errln("bear limit-check: " + err.Error())
+		w.errln("bearcub limit-check: " + err.Error())
 		return exitRead
 	}
 	text := sanitize.Text(overwriteCR(string(data)))
@@ -111,7 +111,7 @@ func Run(args []string, env Env) int {
 	if opts.turn != "" {
 		td, err := readInput(opts.turn, nil)
 		if err != nil {
-			w.errln("bear limit-check: --turn: " + err.Error())
+			w.errln("bearcub limit-check: --turn: " + err.Error())
 			return exitRead
 		}
 		turn = sanitize.Text(overwriteCR(string(td)))
@@ -145,7 +145,7 @@ type options struct {
 // parseArgs reads the flags and the optional FILE. Flags may come before or
 // after FILE. It returns nil options with a code when the run must stop.
 func parseArgs(args []string, w *writer) (*options, int) {
-	fs := flag.NewFlagSet("bear limit-check", flag.ContinueOnError)
+	fs := flag.NewFlagSet("bearcub limit-check", flag.ContinueOnError)
 	fs.SetOutput(io.Discard)
 	agent := fs.String("agent", "", "agent name")
 	mode := fs.String("mode", "pty", "pty, message or error")
@@ -163,7 +163,7 @@ func parseArgs(args []string, w *writer) (*options, int) {
 				fmt.Fprint(w.out, usage)
 				return nil, exitOK
 			}
-			w.errln("bear limit-check: " + err.Error())
+			w.errln("bearcub limit-check: " + err.Error())
 			w.usageHint()
 			return nil, exitUsage
 		}
@@ -174,24 +174,24 @@ func parseArgs(args []string, w *writer) (*options, int) {
 		rest = fs.Args()[1:]
 	}
 	if len(positional) > 1 {
-		w.errln("bear limit-check: at most one FILE")
+		w.errln("bearcub limit-check: at most one FILE")
 		w.usageHint()
 		return nil, exitUsage
 	}
 	if *agent == "" {
-		w.errln("bear limit-check: --agent is required")
+		w.errln("bearcub limit-check: --agent is required")
 		w.usageHint()
 		return nil, exitUsage
 	}
 	switch *mode {
 	case "pty", "message", "error":
 	default:
-		w.errln("bear limit-check: --mode must be pty, message or error")
+		w.errln("bearcub limit-check: --mode must be pty, message or error")
 		w.usageHint()
 		return nil, exitUsage
 	}
 	if *widthFlag < 0 || (*widthFlag > 0 && *mode != "pty") {
-		w.errln("bear limit-check: --width must be 0 or more, and applies to --mode pty")
+		w.errln("bearcub limit-check: --width must be 0 or more, and applies to --mode pty")
 		w.usageHint()
 		return nil, exitUsage
 	}
@@ -199,7 +199,7 @@ func parseArgs(args []string, w *writer) (*options, int) {
 	if *nowFlag != "" {
 		t, err := time.Parse(time.RFC3339, *nowFlag)
 		if err != nil {
-			w.errln("bear limit-check: --now must be RFC3339, such as 2026-11-30T17:00:00Z")
+			w.errln("bearcub limit-check: --now must be RFC3339, such as 2026-11-30T17:00:00Z")
 			w.usageHint()
 			return nil, exitUsage
 		}
@@ -208,7 +208,7 @@ func parseArgs(args []string, w *writer) (*options, int) {
 	if *tzFlag != "" {
 		loc, err := time.LoadLocation(*tzFlag)
 		if err != nil {
-			w.errln("bear limit-check: --tz must be an IANA zone name, such as Europe/Bratislava")
+			w.errln("bearcub limit-check: --tz must be an IANA zone name, such as Europe/Bratislava")
 			w.usageHint()
 			return nil, exitUsage
 		}
@@ -216,12 +216,12 @@ func parseArgs(args []string, w *writer) (*options, int) {
 	}
 	if *turnFlag != "" {
 		if *turnFlag == "-" {
-			w.errln("bear limit-check: --turn needs a file, not stdin")
+			w.errln("bearcub limit-check: --turn needs a file, not stdin")
 			w.usageHint()
 			return nil, exitUsage
 		}
 		if *mode == "pty" {
-			w.errln("bear limit-check: --turn applies to --mode message or error")
+			w.errln("bearcub limit-check: --turn applies to --mode message or error")
 			w.usageHint()
 			return nil, exitUsage
 		}
@@ -298,7 +298,7 @@ func (w *writer) errln(s string) {
 }
 
 func (w *writer) usageHint() {
-	w.errln(`run "bear limit-check --help" for usage`)
+	w.errln(`run "bearcub limit-check --help" for usage`)
 }
 
 // overwriteCR reads a raw capture the way a terminal shows it. A bare CR

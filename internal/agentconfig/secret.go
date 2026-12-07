@@ -6,7 +6,7 @@ import (
 	"regexp"
 	"strings"
 
-	"github.com/1xxalexx1/bear/internal/sanitize"
+	"github.com/1xxalexx1/bearcub/internal/sanitize"
 )
 
 // This file holds the one secret detector. Plan (configwrite.Plan), Apply

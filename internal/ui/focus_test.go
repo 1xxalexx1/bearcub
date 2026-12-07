@@ -11,8 +11,8 @@ import (
 
 	tea "github.com/charmbracelet/bubbletea"
 
-	"github.com/1xxalexx1/bear/internal/notify"
-	"github.com/1xxalexx1/bear/internal/pty"
+	"github.com/1xxalexx1/bearcub/internal/notify"
+	"github.com/1xxalexx1/bearcub/internal/pty"
 )
 
 // blurred returns the rig with the terminal window blurred.

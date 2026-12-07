@@ -16,7 +16,7 @@ import (
 
 	tea "github.com/charmbracelet/bubbletea"
 
-	"github.com/1xxalexx1/bear/internal/agents"
+	"github.com/1xxalexx1/bearcub/internal/agents"
 )
 
 // The flood harness runs real PTY children that print a lot of text, through
@@ -24,17 +24,17 @@ import (
 // program is the one Bubble Tea runs, so View is called the way it is in the
 // app. Output goes to io.Discard.
 //
-// Set BEAR_FLOOD_LINES to change the number of lines each child prints
+// Set BEARCUB_FLOOD_LINES to change the number of lines each child prints
 // (default 5000, a quick check). The numbers in docs/features/pty-pane.md came
-// from BEAR_FLOOD_LINES=200000.
+// from BEARCUB_FLOOD_LINES=200000.
 
 // floodLines is how many lines each flooding child prints.
 func floodLines(t *testing.T) int {
 	t.Helper()
-	if v := os.Getenv("BEAR_FLOOD_LINES"); v != "" {
+	if v := os.Getenv("BEARCUB_FLOOD_LINES"); v != "" {
 		n, err := strconv.Atoi(v)
 		if err != nil || n <= 0 {
-			t.Fatalf("BEAR_FLOOD_LINES=%q is not a positive number", v)
+			t.Fatalf("BEARCUB_FLOOD_LINES=%q is not a positive number", v)
 		}
 		return n
 	}
@@ -213,7 +213,7 @@ func (r floodResult) String() string {
 }
 
 // TestFloodOnePane and TestFloodThreePanes check that a flood drains in full
-// and that the program ends. With BEAR_FLOOD_LINES set they also log numbers.
+// and that the program ends. With BEARCUB_FLOOD_LINES set they also log numbers.
 func TestFloodOnePane(t *testing.T) {
 	lines := floodLines(t)
 	r := runFlood(t, 1, lines, 300*time.Millisecond)

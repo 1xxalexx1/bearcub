@@ -53,7 +53,7 @@ func TestLooksSecretValueBase64AndOrdinaryValues(t *testing.T) {
 		{"usr local bin", "/usr/local/bin", false},
 		{"model id", "anthropic/claude-sonnet-4-5", false},
 		{"long lower-case model id", "anthropic/claude-sonnet-4-5-20250929", false},
-		{"long lower-case path", "/home/alex/coding/bear/internal/presets/testdata/x", false},
+		{"long lower-case path", "/home/alex/coding/bearcub/internal/presets/testdata/x", false},
 		{"lower-case url with query", "https://example.com/api/v2/models/list?format=json", false},
 	}
 	for _, c := range cases {

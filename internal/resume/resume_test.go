@@ -232,7 +232,7 @@ func TestLoadReadsFile(t *testing.T) {
 func TestDefaultPathUsesXDG(t *testing.T) {
 	t.Setenv("XDG_CONFIG_HOME", "/x/cfg")
 	p, err := DefaultPath()
-	if err != nil || p != "/x/cfg/bear/config.toml" {
+	if err != nil || p != "/x/cfg/bearcub/config.toml" {
 		t.Fatalf("got %q, %v", p, err)
 	}
 }
@@ -461,7 +461,7 @@ func TestLimitEventsWithLabelsAreHits(t *testing.T) {
 	}
 }
 
-// TestVibeSourceStrings: the Vibe 3.1.3 texts that can reach bear, with their
+// TestVibeSourceStrings: the Vibe 3.1.3 texts that can reach bearcub, with their
 // kind. The budget text is a 402 (spend: waiting does not refill it, so it is
 // never resumed). The 429 text is a gave-up rate limit (resumed on the fallback
 // wait, since Vibe prints no reset time).

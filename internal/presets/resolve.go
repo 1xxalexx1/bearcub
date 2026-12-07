@@ -6,7 +6,7 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"github.com/1xxalexx1/bear/internal/secrets"
+	"github.com/1xxalexx1/bearcub/internal/secrets"
 )
 
 // ErrKeyNotSet means the preset's key is not available: nothing is stored in
@@ -108,7 +108,7 @@ func KeySource(p Preset) string {
 	if name, ok := strings.CutPrefix(p.Key, envKeyPrefix); ok {
 		return "export " + name
 	}
-	return "run `bear key set " + p.Name + "`"
+	return "run `bearcub key set " + p.Name + "`"
 }
 
 // LaunchArgs returns the extra CLI arguments for p. For agent "claude" and

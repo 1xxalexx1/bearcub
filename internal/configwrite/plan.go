@@ -7,7 +7,7 @@
 //   - Apply backs up every file it is about to touch, writes atomically, and
 //     records a manifest. Restore puts the originals back.
 //
-// bear owns only what it marks: the block between canon.BlockBegin and
+// bearcub owns only what it marks: the block between canon.BlockBegin and
 // canon.BlockEnd, skill directories with a MarkerName file, and MCP server
 // entries it recorded in its ownership file. Everything else in an agent's
 // config is preserved byte for byte, except where noted in the feature doc.
@@ -22,8 +22,8 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/1xxalexx1/bear/internal/agentconfig"
-	"github.com/1xxalexx1/bear/internal/canon"
+	"github.com/1xxalexx1/bearcub/internal/agentconfig"
+	"github.com/1xxalexx1/bearcub/internal/canon"
 )
 
 // Change kinds. Conflict and unsupported entries are informational: Plan
@@ -37,8 +37,8 @@ const (
 	KindUnsupported = "unsupported"
 )
 
-// MarkerName is the file bear writes into every skill directory it manages.
-const MarkerName = ".bear-managed"
+// MarkerName is the file bearcub writes into every skill directory it manages.
+const MarkerName = ".bearcub-managed"
 
 // Agents lists the agents this package knows how to write.
 var Agents = []string{"claude", "codex", "vibe", "hermes"}
@@ -97,7 +97,7 @@ func Plan(agent string, store canon.Store, home, project string) ([]Change, erro
 		return nil, errors.New("configwrite: project must be an absolute path")
 	}
 	// A missing profile means nothing for this agent, so nothing is planned for
-	// it: not even removals of what bear wrote before. The note says how to
+	// it: not even removals of what bearcub wrote before. The note says how to
 	// fix it.
 	if _, ok := store.Profiles[agent]; !ok {
 		return []Change{unsupported(agent, fmt.Sprintf("profile for %s is missing: nothing is written; add profiles/%s.toml", agent, agent))}, nil
@@ -156,7 +156,7 @@ func Plan(agent string, store canon.Store, home, project string) ([]Change, erro
 				return nil, fmt.Errorf("configwrite: %s: %w", filepath.Base(c.Path), err)
 			}
 			if patchHoldsSecret(hs) {
-				return nil, fmt.Errorf("configwrite: %s: would write or replace a line that holds secret-shaped text; bear does not write secrets into its own sections (the text is not shown)", filepath.Base(c.Path))
+				return nil, fmt.Errorf("configwrite: %s: would write or replace a line that holds secret-shaped text; bearcub does not write secrets into its own sections (the text is not shown)", filepath.Base(c.Path))
 			}
 		}
 		if writes(*c) {
@@ -227,7 +227,7 @@ func secretError(rel string, line int) error {
 }
 
 // writeRoot returns the directory that a write to p must stay inside: the
-// canonical root for bear's own state, the project for .mcp.json, or the
+// canonical root for bearcub's own state, the project for .mcp.json, or the
 // agent's top-level directory under home (for example ~/.claude). Those roots
 // may be symlinks, as dotfile setups often make them; nothing below them may be.
 func writeRoot(p, home, project, canonRoot string) string {
@@ -248,7 +248,7 @@ func writeRoot(p, home, project, canonRoot string) string {
 	return ""
 }
 
-// Drift reports whether bear's managed parts of agent's config (the
+// Drift reports whether bearcub's managed parts of agent's config (the
 // instruction block or its MCP entries) differ from what store would write.
 // It compares against the store, not against the last apply, so before the
 // first apply it is true whenever the store has something to write.
@@ -284,7 +284,7 @@ func instructionPath(agent, home string) string {
 	}
 }
 
-// skillsDir is where skills are written, if bear supports writing them for
+// skillsDir is where skills are written, if bearcub supports writing them for
 // this agent.
 func skillsDir(agent, home string) (string, bool) {
 	switch agent {
@@ -298,7 +298,7 @@ func skillsDir(agent, home string) (string, bool) {
 
 // readTarget reads a file for planning or backup. A missing file is not an
 // error. A symlink or non-regular file is, because writing through it could
-// touch something bear does not own.
+// touch something bearcub does not own.
 func readTarget(p string) (data []byte, exists bool, err error) {
 	info, err := os.Lstat(p)
 	if errors.Is(err, fs.ErrNotExist) {

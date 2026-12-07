@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# End-to-end smoke test of bear in a private tmux server, with fake agents only.
+# End-to-end smoke test of bearcub in a private tmux server, with fake agents only.
 #
-# It builds bear, runs it in tmux on its own socket with a temp HOME, and
+# It builds bearcub, runs it in tmux on its own socket with a temp HOME, and
 # drives it with fake `claude` and `hermes` scripts that log their stdin. No
 # real agent is started. Every wait is a bounded poll. See README "Testing".
 set -euo pipefail
@@ -21,7 +21,7 @@ hermes agents. Needs Linux with GNU coreutils (timeout, date -d, /proc), tmux
   5  auto-resume after a fake usage limit (only with SMOKE_SLOW=1, about 80s)
   6  quit with ctrl-a q: pane exits 0, workspace file has two pty nodes
   7  restart in the same directory: both agents relaunched, quit again
-  8  SIGTERM to bear: exit 143, fake agents gone
+  8  SIGTERM to bearcub: exit 143, fake agents gone
 
 Environment:
   SMOKE_SLOW=1   run step 5 (default off; it waits for a reset time about a minute away)
@@ -47,7 +47,7 @@ case "${1:-}" in
 esac
 
 ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
-SOCK="bear-smoke-$$"
+SOCK="bearcub-smoke-$$"
 TMP=""
 SESS=""
 PASSES=0
@@ -113,7 +113,7 @@ cleanup() {
   local rc=$?
   trap - EXIT
   # Only this private server: never pkill, never another tmux server. The
-  # pane processes are bear; SIGHUP makes it save its layout, which takes a
+  # pane processes are bearcub; SIGHUP makes it save its layout, which takes a
   # moment, so wait (bounded) for them to exit before the temp dirs go.
   local pids
   pids=$(tmux -L "$SOCK" -f /dev/null list-panes -a -F '#{pane_pid}' 2>/dev/null || true)
@@ -150,7 +150,7 @@ if ! command -v go >/dev/null 2>&1; then
   exit 1
 fi
 
-# ---- temp dirs, fake agents, bear build ---------------------------------
+# ---- temp dirs, fake agents, bearcub build ---------------------------------
 
 TMP=$(mktemp -d)
 HOME_DIR="$TMP/home"
@@ -163,10 +163,10 @@ WORK="$TMP/work"
 WORK_LIMIT="$TMP/work-limit"
 LOGROOT="$TMP/logs"
 mkdir -p "$HOME_DIR" "$CONFIG_DIR" "$DATA_DIR" "$FAKEBIN" "$BIN_DIR" "$WORK" "$WORK_LIMIT" "$LOGROOT"
-BIN="$BIN_DIR/bear"
+BIN="$BIN_DIR/bearcub"
 
-echo "building bear into $BIN_DIR"
-(cd "$ROOT" && go build -o "$BIN" ./cmd/bear)
+echo "building bearcub into $BIN_DIR"
+(cd "$ROOT" && go build -o "$BIN" ./cmd/bearcub)
 
 # make_fake NAME VERSION_LINE: a fake agent. --version prints VERSION_LINE.
 # Otherwise it enables bracketed paste, prints READY and its PID, and logs its
@@ -200,11 +200,11 @@ make_fake claude "2.1.332 (Claude Code)"
 make_fake hermes "Hermes Agent v0.0-fake"
 
 # Config for the normal runs: auto-resume stays off.
-mkdir -p "$CONFIG_DIR/bear"
+mkdir -p "$CONFIG_DIR/bearcub"
 
-# start_bear SESSION LOGDIR WORKDIR MODE [bear args...]
-# Starts bear in a new detached session on the private socket, with a clean
-# environment, as the only process in its pane (exec, so pane_pid is bear).
+# start_bear SESSION LOGDIR WORKDIR MODE [bearcub args...]
+# Starts bearcub in a new detached session on the private socket, with a clean
+# environment, as the only process in its pane (exec, so pane_pid is bearcub).
 start_bear() {
   local sess=$1 logdir=$2 wd=$3 mode=$4
   shift 4
@@ -246,7 +246,7 @@ line_of() {
 # find_ws_file: the workspace file that names WORK (one per directory).
 find_ws_file() {
   local f
-  for f in "$CONFIG_DIR"/bear/workspaces/*.toml; do
+  for f in "$CONFIG_DIR"/bearcub/workspaces/*.toml; do
     [ -f "$f" ] || continue
     if grep -qF -- "$WORK" "$f"; then
       echo "$f"
@@ -350,7 +350,7 @@ pass "4: both logs contain ESC[200~hello ESC[201~ and CR"
 
 # Step 5: auto-resume after a fake usage limit (slow).
 if [ "${SMOKE_SLOW:-0}" = 1 ]; then
-  printf '[resume]\nenabled = true\njitter = "1s"\n' >"$CONFIG_DIR/bear/config.toml"
+  printf '[resume]\nenabled = true\njitter = "1s"\n' >"$CONFIG_DIR/bearcub/config.toml"
   start_bear smoke-limit "$LOGROOT/limit" "$WORK_LIMIT" limit --fresh
   pick_agent claude
   wait_shows 'hit your limit' 15 || fail "5: limit line not shown"
@@ -358,7 +358,7 @@ if [ "${SMOKE_SLOW:-0}" = 1 ]; then
   file_has "$LOGROOT/limit/claude.in" "continue" || fail "5: claude.in does not contain continue"
   pass "5: auto-resume sent \"continue\" after the reset"
   T kill-session -t smoke-limit >/dev/null 2>&1 || true
-  rm -f "$CONFIG_DIR/bear/config.toml"
+  rm -f "$CONFIG_DIR/bearcub/config.toml"
   SESS=smoke-main
 else
   echo "SKIP  5: auto-resume (set SMOKE_SLOW=1, takes about 80s)"
@@ -371,7 +371,7 @@ keys y
 wait_until 15 pane_dead_is_1 || fail "6: the pane did not exit"
 [ "$(dead_status)" = 0 ] || fail "6: pane_dead_status is $(dead_status), want 0"
 pass "6: quit, pane_dead 1 with pane_dead_status 0"
-ws_has_two_pty_nodes || fail "6: workspace file under $CONFIG_DIR/bear/workspaces does not hold two pty nodes (hermes, claude)"
+ws_has_two_pty_nodes || fail "6: workspace file under $CONFIG_DIR/bearcub/workspaces does not hold two pty nodes (hermes, claude)"
 pass "6: workspace file has two pty nodes (hermes, claude)"
 T kill-session -t smoke-main >/dev/null 2>&1 || true
 
@@ -391,7 +391,7 @@ wait_until 15 pane_dead_is_1 || fail "7: the pane did not exit on quit"
 pass "7: quit again, pane_dead_status 0"
 T kill-session -t smoke-restore >/dev/null 2>&1 || true
 
-# Step 8: SIGTERM to bear only, from #{pane_pid}.
+# Step 8: SIGTERM to bearcub only, from #{pane_pid}.
 start_bear smoke-term "$LOGROOT/term" "$WORK" ""
 wait_shows 'READY hermes pid=' 20 || fail "8: hermes was not relaunched"
 wait_shows 'READY claude pid=' 20 || fail "8: claude was not relaunched"
@@ -402,15 +402,15 @@ pids=$(grep -oE "$pid_re" <<<"$c" | sed 's/.*pid=//' || true)
 [ "$(wc -w <<<"$pids")" = 2 ] || fail "8: want two recorded agent PIDs, got: $pids"
 bear_pid=$(T display-message -p -t "$SESS" '#{pane_pid}')
 comm=$(cat "/proc/$bear_pid/comm" 2>/dev/null || echo none)
-if [ "$comm" != bear ]; then
-  fail "8: pane_pid $bear_pid is \"$comm\", not bear; not sending a signal"
+if [ "$comm" != bearcub ]; then
+  fail "8: pane_pid $bear_pid is \"$comm\", not bearcub; not sending a signal"
 fi
 kill -TERM "$bear_pid"
-wait_until 15 pane_dead_is_1 || fail "8: bear did not exit after SIGTERM"
+wait_until 15 pane_dead_is_1 || fail "8: bearcub did not exit after SIGTERM"
 [ "$(dead_status)" = 143 ] || fail "8: pane_dead_status is $(dead_status), want 143"
-pass "8: SIGTERM to bear, pane_dead_status 143"
+pass "8: SIGTERM to bearcub, pane_dead_status 143"
 for p in $pids; do
-  wait_until 5 gone "$p" || fail "8: fake agent pid $p is still alive after bear exited"
+  wait_until 5 gone "$p" || fail "8: fake agent pid $p is still alive after bearcub exited"
 done
 pass "8: fake agents gone (recorded PIDs: $(echo $pids))"
 

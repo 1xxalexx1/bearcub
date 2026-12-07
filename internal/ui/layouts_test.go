@@ -10,8 +10,8 @@ import (
 
 	tea "github.com/charmbracelet/bubbletea"
 
-	"github.com/1xxalexx1/bear/internal/layouts"
-	"github.com/1xxalexx1/bear/internal/workspace"
+	"github.com/1xxalexx1/bearcub/internal/layouts"
+	"github.com/1xxalexx1/bearcub/internal/workspace"
 )
 
 // layoutPalette opens the palette, types text and runs the first item.

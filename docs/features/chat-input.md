@@ -1,6 +1,6 @@
 # Chat input: slash commands and @file
 
-Status: working with unit tests and the fake ACP agent. Not run against a real agent: vibe and hermes have not yet taken a prompt in bear, so the attachment blocks and the commands list are UNVERIFIED on the wire of a real agent (the shapes follow the ACP spec).
+Status: working with unit tests and the fake ACP agent. Not run against a real agent: vibe and hermes have not yet taken a prompt in bearcub, so the attachment blocks and the commands list are UNVERIFIED on the wire of a real agent (the shapes follow the ACP spec).
 
 What it does, in an ACP chat pane (`features/acp-chat.md`):
 - **Slash commands.** When the input starts with `/` and has no space yet, a popup above the input lists the commands the agent advertised in its latest `available_commands_update`. Rows show `/name`, the description and the input hint. Matches starting with the typed text come first, then matches where the letters appear in order.
@@ -19,7 +19,7 @@ Input size: the input is one row while it is empty, grows by one row per line of
 
 ## Slash commands: how they reach the agent
 
-The ACP spec has no method for running a command. The client sends the command as ordinary text in `session/prompt` (for example `/help args`) and the agent recognises the prefix. bear does exactly that. The spec's `available_commands_update` (`sessionUpdate`, `availableCommands[]` with `name`, `description`, optional `input.hint`) is parsed in `internal/acp/events.go` and sanitized at ingestion (`sanitize.Chrome`).
+The ACP spec has no method for running a command. The client sends the command as ordinary text in `session/prompt` (for example `/help args`) and the agent recognises the prefix. bearcub does exactly that. The spec's `available_commands_update` (`sessionUpdate`, `availableCommands[]` with `name`, `description`, optional `input.hint`) is parsed in `internal/acp/events.go` and sanitized at ingestion (`sanitize.Chrome`).
 
 Claude panes (stream-json) get no slash popup: the `system/init` event decoded by `internal/claudejson` has no slash-command list, so there is nothing to show. The text is sent as typed.
 

@@ -60,8 +60,8 @@ func TestSelectBackend(t *testing.T) {
 }
 
 func TestOSAScriptArgsExact(t *testing.T) {
-	got := OSAScriptArgs("bear: done", "claude in review")
-	want := []string{"-e", osaScript, "bear: done", "claude in review"}
+	got := OSAScriptArgs("bearcub: done", "claude in review")
+	want := []string{"-e", osaScript, "bearcub: done", "claude in review"}
 	if !reflect.DeepEqual(got, want) {
 		t.Fatalf("args = %q, want %q", got, want)
 	}
@@ -78,7 +78,7 @@ func TestProgramArgsPerBackend(t *testing.T) {
 		t.Fatalf("osascript args = %q", got)
 	}
 	p = Program{Path: "/usr/bin/notify-send", Backend: BackendNotifySend}
-	if got := p.Args("t", "b"); !reflect.DeepEqual(got, []string{"-a", "bear", "t", "b"}) {
+	if got := p.Args("t", "b"); !reflect.DeepEqual(got, []string{"-a", "bearcub", "t", "b"}) {
 		t.Fatalf("notify-send args = %q", got)
 	}
 }
@@ -86,7 +86,7 @@ func TestProgramArgsPerBackend(t *testing.T) {
 // A title or body that tries to break out of the AppleScript source stays one
 // argv element, and the script constant is the same as always.
 func TestOSAScriptInjectionStaysInArgv(t *testing.T) {
-	evil := `bear: " & do shell script "rm -rf ~" & "`
+	evil := `bearcub: " & do shell script "rm -rf ~" & "`
 	before := osaScript
 	got := OSAScriptArgs(evil, `x" & do shell script "id`)
 	if len(got) != 4 {
@@ -115,7 +115,7 @@ func TestOSAScriptArgsNeverStartWithDash(t *testing.T) {
 			t.Fatalf("positional arg %q starts with - or space", a)
 		}
 	}
-	if got := OSAScriptArgs("bear: done", "  agent"); got[2] != "bear: done" || got[3] != "agent" {
+	if got := OSAScriptArgs("bearcub: done", "  agent"); got[2] != "bearcub: done" || got[3] != "agent" {
 		t.Fatalf("plain values altered: %q", got)
 	}
 }

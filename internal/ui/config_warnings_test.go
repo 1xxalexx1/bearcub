@@ -76,7 +76,7 @@ func TestConfigVDoesNothingOutsideImportReport(t *testing.T) {
 // TestConfigImportFrameWithGroupedWarning pins the whole frame of the import
 // report with a grouped warning. The two instruction files that would add
 // long warnings with temp paths are removed. The canonical root is relative
-// to the working directory, so the frame shows "bear" whatever the temp
+// to the working directory, so the frame shows "bearcub" whatever the temp
 // directory is: an absolute root would wrap across the frame, and its length
 // would depend on TMPDIR.
 func TestConfigImportFrameWithGroupedWarning(t *testing.T) {
@@ -131,7 +131,7 @@ func assertFrame(t *testing.T, got, want string) {
 // wantImportFrame is the normalized 100x30 frame of the import report.
 const wantImportFrame = ` 1:tab 1 ●                                                                                          
 ┌ ● config manager ────────────────────────────────────────────────────────────────────────────────┐
-│Imported into bear                                                                                │
+│Imported into bearcub                                                                             │
 │                                                                                                  │
 │  claude  0 instruction(s), 2 skill(s), 1 MCP server(s)                                           │
 │  codex   0 instruction(s), 0 skill(s), 0 MCP server(s)                                           │
@@ -156,7 +156,7 @@ const wantImportFrame = ` 1:tab 1 ●
 │                                                                                                  │
 │                                                                                                  │
 │                                                                                                  │
-│ imported into bear                                                                               │
+│ imported into bearcub                                                                            │
 └ tab column · esc picker ─────────────────────────────────────────────────────────────────────────┘
  config: j/k move · enter expand · tab column · x toggle · p plan · a apply · u backups · r drift · `
 
@@ -167,10 +167,10 @@ func writeUserConfig(t *testing.T, src string) {
 	t.Helper()
 	dir := t.TempDir()
 	t.Setenv("XDG_CONFIG_HOME", dir)
-	if err := os.MkdirAll(filepath.Join(dir, "bear"), 0o700); err != nil {
+	if err := os.MkdirAll(filepath.Join(dir, "bearcub"), 0o700); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.WriteFile(filepath.Join(dir, "bear", "config.toml"), []byte(src), 0o600); err != nil {
+	if err := os.WriteFile(filepath.Join(dir, "bearcub", "config.toml"), []byte(src), 0o600); err != nil {
 		t.Fatal(err)
 	}
 	oldConfirm, oldTitle := loadConfirmSetting, loadWindowTitleSetting

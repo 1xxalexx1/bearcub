@@ -10,7 +10,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/1xxalexx1/bear/internal/layouts"
+	"github.com/1xxalexx1/bearcub/internal/layouts"
 )
 
 // writeRawLayout writes a layout file called name with the given TOML text,

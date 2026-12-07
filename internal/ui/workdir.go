@@ -5,7 +5,7 @@ package ui
 // Tab working directories (workspaces). A tab's directory is where its new
 // panes start: the PTY child's cwd, the ACP session/new and session/list root,
 // claude's cwd and the root of @file attachments. A tab with no directory of
-// its own uses the directory bear started in. A pane keeps the directory it
+// its own uses the directory bearcub started in. A pane keeps the directory it
 // was launched in, even when the tab's directory changes later.
 
 import (
@@ -20,7 +20,7 @@ import (
 
 	tea "github.com/charmbracelet/bubbletea"
 
-	"github.com/1xxalexx1/bear/internal/sanitize"
+	"github.com/1xxalexx1/bearcub/internal/sanitize"
 )
 
 // maxDirInput bounds the typed path.
@@ -43,7 +43,7 @@ type dirInput struct {
 // line. The leaf survives the cut (see sanitize.ShortPath).
 const noticePathMax = 60
 
-// startDir is the directory bear started in.
+// startDir is the directory bearcub started in.
 func (m Model) startDir() string {
 	if m.cwd != "" {
 		return m.cwd

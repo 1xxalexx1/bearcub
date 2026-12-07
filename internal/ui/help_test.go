@@ -16,8 +16,8 @@ import (
 	"github.com/charmbracelet/lipgloss"
 	"github.com/charmbracelet/x/ansi"
 
-	"github.com/1xxalexx1/bear/internal/agents"
-	"github.com/1xxalexx1/bear/internal/presets"
+	"github.com/1xxalexx1/bearcub/internal/agents"
+	"github.com/1xxalexx1/bearcub/internal/presets"
 )
 
 // frameOK reports whether lines is exactly h lines of w cells each.
@@ -191,11 +191,11 @@ func TestHelpScrollsAndClamps(t *testing.T) {
 func TestHelpShowsConfigFileAndSections(t *testing.T) {
 	dir := t.TempDir()
 	t.Setenv("XDG_CONFIG_HOME", dir)
-	if err := os.MkdirAll(filepath.Join(dir, "bear"), 0o700); err != nil {
+	if err := os.MkdirAll(filepath.Join(dir, "bearcub"), 0o700); err != nil {
 		t.Fatal(err)
 	}
 	cfg := "theme = \"light\"\n[notify]\nbell = false\n"
-	if err := os.WriteFile(filepath.Join(dir, "bear", "config.toml"), []byte(cfg), 0o600); err != nil {
+	if err := os.WriteFile(filepath.Join(dir, "bearcub", "config.toml"), []byte(cfg), 0o600); err != nil {
 		t.Fatal(err)
 	}
 	m := sized(detectModel(catAgents), 120, 40)
@@ -206,12 +206,12 @@ func TestHelpShowsConfigFileAndSections(t *testing.T) {
 	// Then the file row must start with the path's head and end with its
 	// tail. Otherwise the whole path must appear, with the layout whitespace
 	// removed (a wrapped value): every character must still appear in order.
-	path := filepath.Join(dir, "bear", "config.toml")
+	path := filepath.Join(dir, "bearcub", "config.toml")
 	flatPath := strings.Join(strings.Fields(path), "")
 	if row, ok := helpFileRow(v); !ok {
 		t.Errorf("help has no file row:\n%s", v)
 	} else if head, tail, cut := strings.Cut(strings.Join(strings.Fields(row), ""), "…"); cut {
-		if head == "" || !strings.HasPrefix(flatPath, head) || !strings.HasSuffix(flatPath, tail) || !strings.HasSuffix(tail, "bear/config.toml") {
+		if head == "" || !strings.HasPrefix(flatPath, head) || !strings.HasSuffix(flatPath, tail) || !strings.HasSuffix(tail, "bearcub/config.toml") {
 			t.Errorf("help file row %q does not match the config path %q", row, path)
 		}
 	} else if flat := strings.Join(strings.Fields(v), ""); !strings.Contains(flat, flatPath) {
@@ -243,10 +243,10 @@ func TestHelpConfigMissingAndInvalid(t *testing.T) {
 	if missing.state != "not found: defaults in use" || len(missing.sections) != 0 {
 		t.Fatalf("missing config: %+v", missing)
 	}
-	if err := os.MkdirAll(filepath.Join(dir, "bear"), 0o700); err != nil {
+	if err := os.MkdirAll(filepath.Join(dir, "bearcub"), 0o700); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.WriteFile(filepath.Join(dir, "bear", "config.toml"), []byte("theme = [\n"), 0o600); err != nil {
+	if err := os.WriteFile(filepath.Join(dir, "bearcub", "config.toml"), []byte("theme = [\n"), 0o600); err != nil {
 		t.Fatal(err)
 	}
 	bad := readHelpConfig()

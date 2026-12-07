@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/1xxalexx1/bear/internal/agents"
+	"github.com/1xxalexx1/bearcub/internal/agents"
 )
 
 // floodAgents is a fake agent that prints "y" lines without end and never

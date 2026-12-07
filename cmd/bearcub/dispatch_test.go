@@ -39,7 +39,7 @@ func TestDispatchHelpExitsZeroAndListsFlagsAndConfig(t *testing.T) {
 		if !handled || code != 0 {
 			t.Fatalf("dispatch(%q) = %d, handled %v", args, code, handled)
 		}
-		for _, want := range []string{"--fresh", "bear config import", "bear config plan", "bear config restore", "bear key list", "bear key set", "bear key test"} {
+		for _, want := range []string{"--fresh", "bearcub config import", "bearcub config plan", "bearcub config restore", "bearcub key list", "bearcub key set", "bearcub key test"} {
 			if !strings.Contains(out.String(), want) {
 				t.Fatalf("help for %q lacks %q:\n%s", args, want, out.String())
 			}
@@ -85,10 +85,10 @@ func TestConfigPlanEmptyHomeExitsZero(t *testing.T) {
 		t.Fatalf("plan output: %q", out.String())
 	}
 	// The canonical store went to XDG_CONFIG_HOME, not the home dir.
-	if _, err := os.Stat(filepath.Join(os.Getenv("XDG_CONFIG_HOME"), "bear")); err != nil {
+	if _, err := os.Stat(filepath.Join(os.Getenv("XDG_CONFIG_HOME"), "bearcub")); err != nil {
 		t.Fatalf("store not under XDG_CONFIG_HOME: %v", err)
 	}
-	if _, err := os.Stat(filepath.Join(home, ".config", "bear")); !os.IsNotExist(err) {
+	if _, err := os.Stat(filepath.Join(home, ".config", "bearcub")); !os.IsNotExist(err) {
 		t.Fatalf("store written under the home dir: %v", err)
 	}
 }
@@ -96,19 +96,19 @@ func TestConfigPlanEmptyHomeExitsZero(t *testing.T) {
 func TestCanonRoot(t *testing.T) {
 	home := t.TempDir()
 	t.Setenv("XDG_CONFIG_HOME", "")
-	if got, want := canonRoot(home), filepath.Join(home, ".config", "bear"); got != want {
+	if got, want := canonRoot(home), filepath.Join(home, ".config", "bearcub"); got != want {
 		t.Fatalf("default = %q, want %q", got, want)
 	}
 	t.Setenv("XDG_CONFIG_HOME", "relative/dir")
-	if got, want := canonRoot(home), filepath.Join(home, ".config", "bear"); got != want {
+	if got, want := canonRoot(home), filepath.Join(home, ".config", "bearcub"); got != want {
 		t.Fatalf("relative XDG = %q, want %q", got, want)
 	}
 	xdg := t.TempDir()
 	t.Setenv("XDG_CONFIG_HOME", xdg)
-	if got, want := canonRoot(home), filepath.Join(xdg, "bear"); got != want {
+	if got, want := canonRoot(home), filepath.Join(xdg, "bearcub"); got != want {
 		t.Fatalf("absolute XDG = %q, want %q", got, want)
 	}
-	if got := canonRoot(""); got != filepath.Join(xdg, "bear") {
+	if got := canonRoot(""); got != filepath.Join(xdg, "bearcub") {
 		t.Fatalf("empty home with XDG = %q", got)
 	}
 	t.Setenv("XDG_CONFIG_HOME", "")
@@ -125,7 +125,7 @@ func TestKeyHelpExitsZero(t *testing.T) {
 	isolateHome(t)
 	var out, errw bytes.Buffer
 	code, handled := dispatch([]string{"key", "help"}, strings.NewReader(""), &out, &errw)
-	if !handled || code != 0 || !strings.Contains(out.String(), "bear key set") {
+	if !handled || code != 0 || !strings.Contains(out.String(), "bearcub key set") {
 		t.Fatalf("key help = %d, handled %v; stdout %q stderr %q", code, handled, out.String(), errw.String())
 	}
 }
@@ -182,7 +182,7 @@ func TestDoctorFlagErrorsDoNotRunChecks(t *testing.T) {
 func TestHelpListsDoctor(t *testing.T) {
 	var out, errw bytes.Buffer
 	dispatch([]string{"--help"}, strings.NewReader(""), &out, &errw)
-	if !strings.Contains(out.String(), "bear doctor [--json]") {
+	if !strings.Contains(out.String(), "bearcub doctor [--json]") {
 		t.Fatalf("help lacks doctor:\n%s", out.String())
 	}
 }

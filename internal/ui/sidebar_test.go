@@ -13,7 +13,7 @@ import (
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/charmbracelet/x/ansi"
 
-	"github.com/1xxalexx1/bear/internal/agents"
+	"github.com/1xxalexx1/bearcub/internal/agents"
 )
 
 // sidebarModel is a 120x30 model with the sidebar on, a workspace named "proj"
@@ -406,7 +406,7 @@ func TestSidebarCloseConfirmDropsWhenPaneStopped(t *testing.T) {
 
 func TestShortPath(t *testing.T) {
 	t.Setenv("HOME", "/home/alex")
-	long := "/tmp/claude-1000/-home-alex-coding-bear/9b79c155/scratchpad/e2e"
+	long := "/tmp/claude-1000/-home-alex-coding-bearcub/9b79c155/scratchpad/e2e"
 	cases := []struct {
 		name  string
 		path  string
@@ -414,7 +414,7 @@ func TestShortPath(t *testing.T) {
 		want  string
 	}{
 		{"short unchanged", "/tmp/x", 30, "/tmp/x"},
-		{"home shortened", "/home/alex/coding/bear", 30, "~/coding/bear"},
+		{"home shortened", "/home/alex/coding/bearcub", 30, "~/coding/bearcub"},
 		{"home itself", "/home/alex", 30, "~"},
 		{"home prefix only at a separator", "/home/alexandra/x", 30, "/home/alexandra/x"},
 		{"long keeps last two elements", long, 16, "…/scratchpad/e2e"},

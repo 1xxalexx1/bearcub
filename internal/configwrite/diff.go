@@ -4,8 +4,8 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/1xxalexx1/bear/internal/sanitize"
-	"github.com/1xxalexx1/bear/internal/textdiff"
+	"github.com/1xxalexx1/bearcub/internal/sanitize"
+	"github.com/1xxalexx1/bearcub/internal/textdiff"
 )
 
 const (
@@ -103,7 +103,7 @@ func diffText(c Change, full bool) string {
 	}
 	if !full && len(lines) > maxDiffLines {
 		return header + strings.Join(lines[:maxDiffLines], "") +
-			fmt.Sprintf("... %d more diff lines not shown; `bear config plan --full` shows them\n", len(lines)-maxDiffLines)
+			fmt.Sprintf("... %d more diff lines not shown; `bearcub config plan --full` shows them\n", len(lines)-maxDiffLines)
 	}
 	return header + body
 }

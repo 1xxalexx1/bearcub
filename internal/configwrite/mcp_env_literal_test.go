@@ -6,10 +6,10 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/1xxalexx1/bear/internal/canon"
+	"github.com/1xxalexx1/bearcub/internal/canon"
 )
 
-// Item 4: a user's literal env value under the name of a bear "${NAME}"
+// Item 4: a user's literal env value under the name of a bearcub "${NAME}"
 // reference survives a rewrite of the server entry.
 func TestClaudeEnvLiteralSurvivesArgsChange(t *testing.T) {
 	f := newFixture(t)
@@ -17,7 +17,7 @@ func TestClaudeEnvLiteralSurvivesArgsChange(t *testing.T) {
 	mustApply(t, mustPlan(t, "claude", s, f), f.backup)
 	mcp := filepath.Join(f.project, ".mcp.json")
 
-	// The user replaces bear's reference with a literal of their own.
+	// The user replaces bearcub's reference with a literal of their own.
 	var root map[string]any
 	if err := json.Unmarshal([]byte(f.read(mcp)), &root); err != nil {
 		t.Fatal(err)
@@ -48,19 +48,19 @@ func TestClaudeEnvLiteralSurvivesArgsChange(t *testing.T) {
 	}
 }
 
-// A bear reference is still written and still removed when the server stops
+// A bearcub reference is still written and still removed when the server stops
 // asking for it.
 func TestClaudeEnvBearReferenceStillManaged(t *testing.T) {
 	f := newFixture(t)
 	s := f.store()
 	mustApply(t, mustPlan(t, "claude", s, f), f.backup)
 	if env, _ := claudeEntry(t, f, "files")["env"].(map[string]any); env["FS_ROOT"] != "${FS_ROOT}" {
-		t.Fatalf("bear reference not written: %+v", env)
+		t.Fatalf("bearcub reference not written: %+v", env)
 	}
 	s.MCP["files"] = canon.MCPServer{Name: "files", Transport: "stdio", Command: "npx",
 		Args: []string{"-y", "fs-server"}}
 	mustApply(t, mustPlan(t, "claude", s, f), f.backup)
 	if env, ok := claudeEntry(t, f, "files")["env"]; ok {
-		t.Fatalf("bear reference not removed: %+v", env)
+		t.Fatalf("bearcub reference not removed: %+v", env)
 	}
 }

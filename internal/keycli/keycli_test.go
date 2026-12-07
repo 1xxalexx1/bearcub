@@ -10,7 +10,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/1xxalexx1/bear/internal/secrets"
+	"github.com/1xxalexx1/bearcub/internal/secrets"
 )
 
 // canary is a fake key. No output of any command may contain it.
@@ -458,7 +458,7 @@ func TestNoCommandLeaksTheKey(t *testing.T) {
 
 func TestUsageAndUnknownCommands(t *testing.T) {
 	f := newFixture(t, "", "")
-	if code := f.run("help"); code != exitOK || !strings.Contains(f.stdout.String(), "bear key set") {
+	if code := f.run("help"); code != exitOK || !strings.Contains(f.stdout.String(), "bearcub key set") {
 		t.Fatalf("help = %d: %q", code, f.stdout.String())
 	}
 	if code := f.run(); code != exitError {

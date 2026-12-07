@@ -16,7 +16,7 @@ How to use: Keys after the prefix (`ctrl-a` by default; config `prefix`, see `fe
 - `z`: zoom toggle. The focused pane fills the screen. Other panes keep their size. While the tab is zoomed the status line starts with `zoom`.
 - `{` / `}`: swap the focused pane with the previous / next pane in layout order (tree order, the order `Leaves` gives). Focus stays on the moved pane and zoom stays on it. The shape of the split tree and every ratio stay as they are, so the two panes trade places and sizes. Nothing happens at the first or last pane (no wrap).
 - `!`: break the focused pane out into a new tab (see `features/tabs.md`). The child keeps running and is resized to the new tab. A tab with one pane refuses.
-- `q`: quit bear. Every running child is stopped first. With live agents it asks `y` first (config `confirm_quit`, see `features/keys.md`).
+- `q`: quit bearcub. Every running child is stopped first. With live agents it asks `y` first (config `confirm_quit`, see `features/keys.md`).
 - The prefix key pressed twice: send its control byte (ctrl-a is 0x01) to the focused session.
 - `:` (or `ctrl-p` in a picker, chat, config or presets pane): open the command palette, which lists these commands and others (`features/command-palette.md`).
 

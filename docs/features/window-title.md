@@ -1,13 +1,13 @@
 # Window title
-Status: working (unit tests with fake agents; checked in tmux with a fake hermes: the pane title read `bear · tab 1`, then `bear · hermes · hermes: fake task` after launch, `bear · tab 2` on a new tab, the agent's own OSC 2 title shown for the focused pane, and the cleared title after quit. The attention marker was not checked in tmux: it is covered by unit tests only)
+Status: working (unit tests with fake agents; checked in tmux with a fake hermes: the pane title read `bearcub · tab 1`, then `bearcub · hermes · hermes: fake task` after launch, `bearcub · tab 2` on a new tab, the agent's own OSC 2 title shown for the focused pane, and the cleared title after quit. The attention marker was not checked in tmux: it is covered by unit tests only)
 
-What it does: bear sets the outer terminal's window title (`tea.SetWindowTitle`, OSC 2) to
-`bear · <tab> · <focused agent>`. A `● ` in front means some pane needs you: a done or error you have not seen, a permission prompt (waiting), or a usage limit. When the focused pane is a running PTY agent whose child set its own window title (OSC 0 or 2), the agent part reads `<agent>: <child title>`, the child title token-masked (`sanitize.Redact`, so a key in the title shows as `••••`) and cut to 60 characters. A picker pane has no agent part. The title is read every message, so only the first 240 runes of the child's title are read (`firstRunes`, `childTitleScan`); a longer title costs the same. The title is recomputed after every message, and a command is sent only when the text changes.
+What it does: bearcub sets the outer terminal's window title (`tea.SetWindowTitle`, OSC 2) to
+`bearcub · <tab> · <focused agent>`. A `● ` in front means some pane needs you: a done or error you have not seen, a permission prompt (waiting), or a usage limit. When the focused pane is a running PTY agent whose child set its own window title (OSC 0 or 2), the agent part reads `<agent>: <child title>`, the child title token-masked (`sanitize.Redact`, so a key in the title shows as `••••`) and cut to 60 characters. A picker pane has no agent part. The title is read every message, so only the first 240 runes of the child's title are read (`firstRunes`, `childTitleScan`); a longer title costs the same. The title is recomputed after every message, and a command is sent only when the text changes.
 
 How to use: nothing to do. Config, top level of `config.toml`:
 
 ```toml
-window_title = true    # false: bear never touches the window title
+window_title = true    # false: bearcub never touches the window title
 ```
 
 Quit clears the title to an empty string, so the terminal falls back to its own default. That is `ctrl-a q`, and also SIGTERM (`kill`) and SIGHUP (the terminal went away): a signal runs the same quit path, without the prompt (docs/features/tabs.md).

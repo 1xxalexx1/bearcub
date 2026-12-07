@@ -14,7 +14,7 @@ const reviewKey = "sk-proj-FAKEFAKEFAKEFAKEFAKE1234"
 
 func TestImportNeverStoresSecretInstruction(t *testing.T) {
 	home := t.TempDir()
-	root := filepath.Join(t.TempDir(), "bear")
+	root := filepath.Join(t.TempDir(), "bearcub")
 	if err := os.MkdirAll(filepath.Join(home, ".claude"), 0o755); err != nil {
 		t.Fatal(err)
 	}
@@ -61,7 +61,7 @@ func TestImportNeverStoresSecretInstruction(t *testing.T) {
 // Save refuses a NEW store file with a secret, before any write. Previously
 // only files that already existed were checked.
 func TestSaveRefusesNewSecretFile(t *testing.T) {
-	root := filepath.Join(t.TempDir(), "bear")
+	root := filepath.Join(t.TempDir(), "bearcub")
 	s := Store{Root: root, Prompts: map[string]string{"notes": "Use " + reviewKey + " here.\n"}}
 	err := s.Save(root, SaveOptions{})
 	if err == nil {

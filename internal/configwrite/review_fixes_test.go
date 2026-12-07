@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/1xxalexx1/bear/internal/canon"
+	"github.com/1xxalexx1/bearcub/internal/canon"
 )
 
 // fakeSecret is a secret-shaped token that is not a real key.
@@ -77,13 +77,13 @@ func TestClaudeMCPNullEntryIsConflictNotPanic(t *testing.T) {
 	}
 }
 
-// Item 2: a user-added key on a bear-owned entry survives a rewrite.
+// Item 2: a user-added key on a bearcub-owned entry survives a rewrite.
 func TestClaudeOwnedEntryKeepsUserKeys(t *testing.T) {
 	f := newFixture(t)
 	s := f.store()
 	mustApply(t, mustPlan(t, "claude", s, f), f.backup)
 
-	// The user adds a header and an unrelated key to the entry bear wrote.
+	// The user adds a header and an unrelated key to the entry bearcub wrote.
 	mcp := filepath.Join(f.project, ".mcp.json")
 	var root map[string]any
 	if err := json.Unmarshal([]byte(f.read(mcp)), &root); err != nil {
@@ -97,7 +97,7 @@ func TestClaudeOwnedEntryKeepsUserKeys(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	// Bear changes a managed field: the args.
+	// Bearcub changes a managed field: the args.
 	s.MCP["files"] = canon.MCPServer{Name: "files", Transport: "stdio", Command: "npx",
 		Args: []string{"-y", "fs-server-v2"}, EnvKeys: []string{"FS_ROOT"}}
 	mustApply(t, mustPlan(t, "claude", s, f), f.backup)
@@ -188,7 +188,7 @@ func TestClaudeMCPDuplicateKeyRefused(t *testing.T) {
 	}
 }
 
-// Item 7: a file the user added to a bear-managed skill survives apply, and
+// Item 7: a file the user added to a bearcub-managed skill survives apply, and
 // the plan says so.
 func TestSkillUserFileKeptOnApply(t *testing.T) {
 	f := newFixture(t)
@@ -217,7 +217,7 @@ func TestSkillUserFileKeptOnApply(t *testing.T) {
 	}
 }
 
-// Item 7: a file bear wrote and later dropped from the store is deleted, but
+// Item 7: a file bearcub wrote and later dropped from the store is deleted, but
 // a user file in a removed skill is kept.
 func TestSkillDeletesOnlyFilesBeartWrote(t *testing.T) {
 	f := newFixture(t)
@@ -233,11 +233,11 @@ func TestSkillDeletesOnlyFilesBeartWrote(t *testing.T) {
 		t.Fatal("store file not written")
 	}
 
-	// Dropped from the store: bear wrote it, so it goes.
+	// Dropped from the store: bearcub wrote it, so it goes.
 	delete(s.Skills["review"].Files, "extra.md")
 	mustApply(t, mustPlan(t, "claude", s, f), f.backup)
 	if f.exists(extra) {
-		t.Fatal("file bear wrote was not removed after the store dropped it")
+		t.Fatal("file bearcub wrote was not removed after the store dropped it")
 	}
 
 	// The whole skill leaves the profile; a user file inside it stays.
@@ -249,7 +249,7 @@ func TestSkillDeletesOnlyFilesBeartWrote(t *testing.T) {
 		t.Fatal("user file in a removed managed skill was deleted")
 	}
 	if f.exists(filepath.Join(f.home, ".claude", "skills", "review", "SKILL.md")) {
-		t.Fatal("bear file in a removed skill was kept")
+		t.Fatal("bearcub file in a removed skill was kept")
 	}
 }
 

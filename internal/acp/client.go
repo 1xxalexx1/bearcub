@@ -21,7 +21,7 @@ import (
 const ProtocolVersion = 1
 
 // ClientName and ClientVersion are sent in initialize.clientInfo.
-const ClientName = "bear"
+const ClientName = "bearcub"
 
 // ClientVersion can be set by main before Initialize.
 var ClientVersion = "dev"
@@ -40,7 +40,7 @@ const (
 var errAgentExited = errors.New("agent exited")
 
 // ErrAuthRequired is returned when the agent refuses to work until the user logs in.
-// bear never performs login itself (ToS rule 5).
+// bearcub never performs login itself (ToS rule 5).
 var ErrAuthRequired = errors.New("acp: agent needs login: run the vendor CLI (for vibe: `vibe`) and sign in there, then retry")
 
 // StopReason is the stopReason returned by session/prompt.

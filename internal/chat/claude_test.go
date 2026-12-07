@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/1xxalexx1/bear/internal/claudejson"
+	"github.com/1xxalexx1/bearcub/internal/claudejson"
 )
 
 func TestToolTitleSummarisesInput(t *testing.T) {

@@ -15,8 +15,8 @@ import (
 
 	tea "github.com/charmbracelet/bubbletea"
 
-	"github.com/1xxalexx1/bear/internal/acp"
-	"github.com/1xxalexx1/bear/internal/agents"
+	"github.com/1xxalexx1/bearcub/internal/acp"
+	"github.com/1xxalexx1/bearcub/internal/agents"
 )
 
 // wire is every JSON-RPC shape the fake agent sends or receives.
@@ -172,7 +172,7 @@ func (f *fakeACP) handle(m wire) {
 			"agentCapabilities": caps,
 		})
 	case "session/list":
-		// The agent reports the cwd bear asked for, so the session is kept.
+		// The agent reports the cwd bearcub asked for, so the session is kept.
 		cwd, _ := os.Getwd()
 		f.reply(m.ID, map[string]any{"sessions": []any{
 			map[string]any{"sessionId": "old-1", "cwd": cwd, "title": "Fix the tower", "updatedAt": "2026-11-28T10:00:00Z"},

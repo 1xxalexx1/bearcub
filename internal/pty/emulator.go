@@ -309,7 +309,7 @@ func (v *vtEmulator) ScrollbackRow(i int) (string, string) {
 // string ends at BEL (OSC only), at ST (ESC \ or the C1 byte U+009C), or at a
 // line break, so an unclosed string cannot swallow the next line. Other
 // CSI sequences and the two-byte escapes are dropped too: the frame is drawn
-// by bear, and a child must not move its cursor or change its modes there.
+// by bearcub, and a child must not move its cursor or change its modes there.
 func keepSGR(s string) string {
 	if strings.IndexByte(s, 0x1b) < 0 && !hasC1(s) {
 		return s

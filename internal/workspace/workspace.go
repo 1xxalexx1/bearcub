@@ -3,7 +3,7 @@
 // ratio) and, per pane, what was launched: a picker, a PTY agent or a chat
 // agent. It never holds agent output, prompts, environment or secrets.
 //
-// Files live in $XDG_CONFIG_HOME/bear/workspaces, named after the first 16
+// Files live in $XDG_CONFIG_HOME/bearcub/workspaces, named after the first 16
 // hex digits of the SHA-256 of the absolute working directory. Each file has a
 // `path` field so a hash collision cannot restore the wrong layout.
 package workspace
@@ -22,8 +22,8 @@ import (
 
 	tomledit "github.com/npikall/toml-edit"
 
-	"github.com/1xxalexx1/bear/internal/canon"
-	"github.com/1xxalexx1/bear/internal/safefile"
+	"github.com/1xxalexx1/bearcub/internal/canon"
+	"github.com/1xxalexx1/bearcub/internal/safefile"
 )
 
 // Leaf kinds. A leaf is a pane; a split is a node with Split set.
@@ -43,7 +43,7 @@ const (
 	SplitHorizontal = "horizontal"
 )
 
-// Limits that keep a hand-edited file from making bear build something huge.
+// Limits that keep a hand-edited file from making bearcub build something huge.
 // maxTabs and maxNodes apply to workspace (autosave) files and are not lowered
 // for them. A named layout file has its own, smaller limits (layoutTabs and
 // layoutLeaves), since a layout can be opened on top of an existing session.
@@ -85,7 +85,7 @@ type Workspace struct {
 }
 
 // Tab is one tab: its name ("" means the default name), its working directory
-// (absolute; "" means the directory bear started in) and its split tree.
+// (absolute; "" means the directory bearcub started in) and its split tree.
 type Tab struct {
 	Name string
 	Dir  string
@@ -127,7 +127,7 @@ func FileName(cwd string) string {
 	return hex.EncodeToString(sum[:])[:16] + ".toml"
 }
 
-// ConfigDir is $XDG_CONFIG_HOME/bear, or ~/.config/bear when XDG_CONFIG_HOME
+// ConfigDir is $XDG_CONFIG_HOME/bearcub, or ~/.config/bearcub when XDG_CONFIG_HOME
 // is unset or not absolute. It reads the environment on every call.
 func ConfigDir() (string, error) {
 	base := os.Getenv("XDG_CONFIG_HOME")
@@ -138,7 +138,7 @@ func ConfigDir() (string, error) {
 		}
 		base = filepath.Join(home, ".config")
 	}
-	return filepath.Join(base, "bear"), nil
+	return filepath.Join(base, "bearcub"), nil
 }
 
 // DefaultPath returns the workspace file for cwd under ConfigDir/workspaces.

@@ -1,7 +1,7 @@
 # Claude Code chat pane (stream-json)
 Status: in progress. Built and unit-tested with an in-memory fake backend and the claudejson fake child. **Not run against the real `claude` CLI.** Running it would spend the user's subscription, so only `claude --help` and `claude --version` were run. Every claim about what claude prints or accepts below is UNVERIFIED until a real capture exists.
 
-What it does: a second chat row for Claude Code. The picker shows `claude · chat (stream-json)` when `claude` is found (`agents.Spec.StreamJSON`). Enter on it starts the unmodified binary as `claude -p --input-format stream-json --output-format stream-json --verbose --include-partial-messages --permission-prompts none`, and renders its events in bear's chat pane: transcript, tool calls, diffs, notices, a footer with the cost of the last turn. The ACP chat (`vibe · chat (acp)`) and the PTY row are unchanged. The palette's `copy last agent reply` and `copy last code block` work on this pane too (see `features/command-palette.md`); the text is the same Markdown source the transcript renders from. Not run against the real CLI, so the content of those replies is unverified.
+What it does: a second chat row for Claude Code. The picker shows `claude · chat (stream-json)` when `claude` is found (`agents.Spec.StreamJSON`). Enter on it starts the unmodified binary as `claude -p --input-format stream-json --output-format stream-json --verbose --include-partial-messages --permission-prompts none`, and renders its events in bearcub's chat pane: transcript, tool calls, diffs, notices, a footer with the cost of the last turn. The ACP chat (`vibe · chat (acp)`) and the PTY row are unchanged. The palette's `copy last agent reply` and `copy last code block` work on this pane too (see `features/command-palette.md`); the text is the same Markdown source the transcript renders from. Not run against the real CLI, so the content of those replies is unverified.
 
 How to use:
 - Pick `claude · chat (stream-json)` and press enter. The title reads `Claude Code · chat · <model> · <permission mode>` once claude's init event arrives; before that `Claude Code · chat`.
@@ -14,9 +14,9 @@ How to use:
 - If it exits non-zero, the pane shows the error and the last lines of stderr, with token-shaped strings masked (`internal/ui/redact.go`). The stderr tail (`claudejson` `tailBuffer`, 64 KiB) starts at a whole line, as in `acp-chat.md`: a partial line cut at the head is dropped. The next prompt also restarts it with `--resume`.
 
 Permissions (UNVERIFIED, decided from `claude --help`):
-- `-p` mode cannot ask interactively. The help text lists `--permission-prompts none`: "anything that would prompt is denied automatically; the permission mode still decides everything else". bear always passes `none`, so a tool that needs approval is denied and the turn goes on. It never waits for an answer that bear cannot give.
+- `-p` mode cannot ask interactively. The help text lists `--permission-prompts none`: "anything that would prompt is denied automatically; the permission mode still decides everything else". bearcub always passes `none`, so a tool that needs approval is denied and the turn goes on. It never waits for an answer that bearcub cannot give.
 - No `--permission-mode` is passed on the first start, so the user's configured mode applies.
-- The shift+tab cycle only uses values listed in `--permission-mode` help (`acceptEdits`, `plan`, `manual`). `bypassPermissions`, `dontAsk` and `auto` are never offered or passed by bear. A test checks the start options the cycle and the restarts build.
+- The shift+tab cycle only uses values listed in `--permission-mode` help (`acceptEdits`, `plan`, `manual`). `bypassPermissions`, `dontAsk` and `auto` are never offered or passed by bearcub. A test checks the start options the cycle and the restarts build.
 - `--permission-prompt-tool` is not in the help and is not used. The waiting badge never shows for claude panes.
 - `--allow-dangerously-skip-permissions` and `--dangerously-skip-permissions` are not used.
 - The workspace trust dialog is skipped in `-p` mode (help text). Only run the pane in directories you trust.
@@ -52,7 +52,7 @@ Known gaps:
 - `esc` is SIGINT to the process group. If claude exits on it, the pane shows an error for that turn.
 - No `control_request` interrupt or permission answering.
 - Subagent output (`parent_tool_use_id`) is not separated; `--forward-subagent-text` is off.
-- The mode cycle restart takes the time of one process start. Session state beyond `--resume` is not restored by bear.
+- The mode cycle restart takes the time of one process start. Session state beyond `--resume` is not restored by bearcub.
 - Slash commands are not offered: the init event decoded by `internal/claudejson` carries no command list, so there is no completion popup. `@file` text goes as typed (claude resolves it). `--model` choice and MCP options are not offered in the UI.
 
 ## Resume last session (M8)

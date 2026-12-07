@@ -9,7 +9,7 @@ import (
 
 	"golang.org/x/sys/unix"
 
-	"github.com/1xxalexx1/bear/internal/acp"
+	"github.com/1xxalexx1/bearcub/internal/acp"
 )
 
 // openPaths runs the body once with the kernel's openat2 and once with each

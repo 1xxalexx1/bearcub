@@ -11,10 +11,10 @@ import (
 
 	tea "github.com/charmbracelet/bubbletea"
 
-	"github.com/1xxalexx1/bear/internal/agents"
-	"github.com/1xxalexx1/bear/internal/claudejson"
-	"github.com/1xxalexx1/bear/internal/pty"
-	"github.com/1xxalexx1/bear/internal/secrets"
+	"github.com/1xxalexx1/bearcub/internal/agents"
+	"github.com/1xxalexx1/bearcub/internal/claudejson"
+	"github.com/1xxalexx1/bearcub/internal/pty"
+	"github.com/1xxalexx1/bearcub/internal/secrets"
 )
 
 // msgsOf runs cmd and returns its messages. A batch runs each of its commands,

@@ -8,7 +8,7 @@ import (
 	"github.com/charmbracelet/lipgloss"
 	"github.com/charmbracelet/x/ansi"
 
-	"github.com/1xxalexx1/bear/internal/layout"
+	"github.com/1xxalexx1/bearcub/internal/layout"
 )
 
 // box is one pane as drawn: its rect (border included), the text on its top

@@ -12,10 +12,10 @@ import (
 	"github.com/charmbracelet/lipgloss"
 	"github.com/charmbracelet/x/ansi"
 
-	"github.com/1xxalexx1/bear/internal/chat"
-	"github.com/1xxalexx1/bear/internal/mdlite"
-	"github.com/1xxalexx1/bear/internal/sanitize"
-	"github.com/1xxalexx1/bear/internal/textdiff"
+	"github.com/1xxalexx1/bearcub/internal/chat"
+	"github.com/1xxalexx1/bearcub/internal/mdlite"
+	"github.com/1xxalexx1/bearcub/internal/sanitize"
+	"github.com/1xxalexx1/bearcub/internal/textdiff"
 )
 
 var spinnerFrames = []string{"⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "⠏"}

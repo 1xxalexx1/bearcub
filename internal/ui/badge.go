@@ -89,7 +89,7 @@ func (m Model) working() bool {
 }
 
 // armTick starts the PTY tick if a PTY pane is working and no tick is pending.
-// The tick stops itself once no pane is working, so an idle bear does not
+// The tick stops itself once no pane is working, so an idle bearcub does not
 // wake up.
 func (m *Model) armTick() tea.Cmd {
 	if m.ticking || !m.working() {

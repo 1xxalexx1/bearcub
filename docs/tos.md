@@ -5,15 +5,15 @@ Researched 2026-11-29. Not legal advice. Re-check when a vendor changes terms.
 ## Verdict
 
 Running the **unmodified** official CLIs as child processes, with the user
-signed in through the CLI's own login and bear never touching tokens or
+signed in through the CLI's own login and bearcub never touching tokens or
 calling APIs, is the pattern vendors allow. What gets people banned is
 extracting subscription OAuth tokens and using them from a third-party
-harness (the OpenClaw pattern). bear must never do that.
+harness (the OpenClaw pattern). bearcub must never do that.
 
 ## API keys
 
 The user's own API keys (OpenCode Zen/Go, OpenRouter, ...) are the route
-vendors point third-party tools to, so presets are fine. bear still never
+vendors point third-party tools to, so presets are fine. bearcub still never
 makes the API call itself; it passes the key to the agent CLI's environment.
 Keep usage within each key provider's own terms (no reselling/sharing keys).
 
@@ -31,7 +31,7 @@ From https://code.claude.com/docs/en/legal-and-compliance :
 - "The Claude Code binary must not be modified."
 - Products using the Agent SDK should use API-key auth. Feb 2026 reporting
   quotes Anthropic saying subscription OAuth in other tools "including the
-  Agent SDK" violates the Consumer Terms. => bear uses the `claude` binary,
+  Agent SDK" violates the Consumer Terms. => bearcub uses the `claude` binary,
   not the SDK.
 - Plan limits assume "ordinary, individual usage".
 - Preinstalling/running Claude Code in your products needs Commercial Terms.
@@ -81,4 +81,4 @@ From https://geminicli.com/docs/resources/tos-privacy :
 
 ## Auto-resume on usage limits
 
-`features/auto-resume.md`. Opt-in per pane (`[resume] enabled`, or `ctrl-a R`). When an agent reports a limit and a reset time is known, bear waits for it, then types the configured message (default `continue`) into the agent's own unmodified CLI on the user's own session, once per reset. Bear does not bypass or work around a limit, does not switch accounts, keys or presets to get past it, does not call any model API, and does not read credentials. Relaunching an exited agent uses only its own resume flag (`--continue`). Repeated attempts are capped (`max_attempts`) and backed off.
+`features/auto-resume.md`. Opt-in per pane (`[resume] enabled`, or `ctrl-a R`). When an agent reports a limit and a reset time is known, bearcub waits for it, then types the configured message (default `continue`) into the agent's own unmodified CLI on the user's own session, once per reset. Bearcub does not bypass or work around a limit, does not switch accounts, keys or presets to get past it, does not call any model API, and does not read credentials. Relaunching an exited agent uses only its own resume flag (`--continue`). Repeated attempts are capped (`max_attempts`) and backed off.

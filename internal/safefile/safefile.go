@@ -1,4 +1,4 @@
-// Package safefile reads the small config files bear owns (config.toml,
+// Package safefile reads the small config files bearcub owns (config.toml,
 // presets.toml, workspace and layout files, the canonical store). A symlink is
 // followed to its target, which must be a regular file of at most 1 MiB.
 //

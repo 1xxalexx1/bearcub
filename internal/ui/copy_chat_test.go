@@ -11,7 +11,7 @@ import (
 
 	tea "github.com/charmbracelet/bubbletea"
 
-	"github.com/1xxalexx1/bear/internal/chat"
+	"github.com/1xxalexx1/bearcub/internal/chat"
 )
 
 // chatFixture is a model whose focused pane is a chat pane holding items.

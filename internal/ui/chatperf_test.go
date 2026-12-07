@@ -15,7 +15,7 @@ import (
 
 	tea "github.com/charmbracelet/bubbletea"
 
-	"github.com/1xxalexx1/bear/internal/chat"
+	"github.com/1xxalexx1/bearcub/internal/chat"
 )
 
 // The chat stream harness. A fake ACP agent (fakeACP, over the real acp.Client)
@@ -23,7 +23,7 @@ import (
 // real chat pane. The loop below calls Update and then View for every message,
 // as Bubble Tea does, and counts both.
 //
-// Set BEAR_CHAT_PERF=1 to run TestChatStreamPerf at full size and log numbers
+// Set BEARCUB_CHAT_PERF=1 to run TestChatStreamPerf at full size and log numbers
 // (see docs/features/acp-chat.md). The default is a quick run that only checks
 // the reply arrives whole.
 
@@ -217,16 +217,16 @@ func TestChatStreamDrainsWholeReply(t *testing.T) {
 }
 
 // TestChatStreamPerf is the full measurement: 1000 exchanges (2000 messages) of
-// history, then a 200KB reply in 4000 chunks. It runs only with BEAR_CHAT_PERF=1.
+// history, then a 200KB reply in 4000 chunks. It runs only with BEARCUB_CHAT_PERF=1.
 func TestChatStreamPerf(t *testing.T) {
-	if os.Getenv("BEAR_CHAT_PERF") == "" {
-		t.Skip("set BEAR_CHAT_PERF=1 to measure the full stream")
+	if os.Getenv("BEARCUB_CHAT_PERF") == "" {
+		t.Skip("set BEARCUB_CHAT_PERF=1 to measure the full stream")
 	}
 	exchanges := 1000
-	if v := os.Getenv("BEAR_CHAT_PERF_EXCHANGES"); v != "" {
+	if v := os.Getenv("BEARCUB_CHAT_PERF_EXCHANGES"); v != "" {
 		n, err := strconv.Atoi(v)
 		if err != nil || n < 0 {
-			t.Fatalf("BEAR_CHAT_PERF_EXCHANGES=%q is not a count", v)
+			t.Fatalf("BEARCUB_CHAT_PERF_EXCHANGES=%q is not a count", v)
 		}
 		exchanges = n
 	}

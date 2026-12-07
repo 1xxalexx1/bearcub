@@ -10,9 +10,9 @@ import (
 
 	tea "github.com/charmbracelet/bubbletea"
 
-	"github.com/1xxalexx1/bear/internal/layout"
-	"github.com/1xxalexx1/bear/internal/sanitize"
-	"github.com/1xxalexx1/bear/internal/workspace"
+	"github.com/1xxalexx1/bearcub/internal/layout"
+	"github.com/1xxalexx1/bearcub/internal/sanitize"
+	"github.com/1xxalexx1/bearcub/internal/workspace"
 )
 
 // isDirPath reports whether p is an existing directory.
@@ -77,7 +77,7 @@ func (m Model) WithWorkspace(file, cwd string, restore *workspace.Workspace) Mod
 		t := &tab{name: wt.Name, dir: wt.Dir}
 		if t.dir != "" && !isDirPath(t.dir) {
 			// The directory was removed since the save: the tab starts in the
-			// directory bear started in.
+			// directory bearcub started in.
 			gone = append(gone, t.dir)
 			t.dir = ""
 		}

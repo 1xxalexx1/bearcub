@@ -13,20 +13,20 @@ import (
 
 	tea "github.com/charmbracelet/bubbletea"
 
-	"github.com/1xxalexx1/bear/internal/agents"
-	"github.com/1xxalexx1/bear/internal/presets"
-	"github.com/1xxalexx1/bear/internal/pty"
-	"github.com/1xxalexx1/bear/internal/secrets"
-	"github.com/1xxalexx1/bear/internal/workspace"
+	"github.com/1xxalexx1/bearcub/internal/agents"
+	"github.com/1xxalexx1/bearcub/internal/presets"
+	"github.com/1xxalexx1/bearcub/internal/pty"
+	"github.com/1xxalexx1/bearcub/internal/secrets"
+	"github.com/1xxalexx1/bearcub/internal/workspace"
 )
 
 // canaryKey is a fake key. No test output, View, notice or file may contain it.
 const canaryKey = "sk-or-v1-CANARY-7f3a9c2e1b0d"
 
-// fakeAgentScript is a stand-in agent. It reports whether $BEAR_TEST_KEY is
+// fakeAgentScript is a stand-in agent. It reports whether $BEARCUB_TEST_KEY is
 // set (never its value) and its arguments, then waits. It is put on PATH.
 const fakeAgentScript = `#!/bin/sh
-if [ -n "$BEAR_TEST_KEY" ]; then echo "KEY=set"; else echo "KEY=unset"; fi
+if [ -n "$BEARCUB_TEST_KEY" ]; then echo "KEY=set"; else echo "KEY=unset"; fi
 echo "ARGS=$*"
 sleep 30
 `
@@ -110,7 +110,7 @@ func TestPresetRowsOnlyForFoundAgents(t *testing.T) {
 		{Name: "opencode", Binary: "opencode"}, // not installed
 	}
 	ps := []presets.Preset{
-		{Name: "hermes-or", Agent: "hermes", KeyEnv: "BEAR_TEST_KEY", Key: presets.KeyKeyring},
+		{Name: "hermes-or", Agent: "hermes", KeyEnv: "BEARCUB_TEST_KEY", Key: presets.KeyKeyring},
 		{Name: "openrouter", Agent: "opencode", KeyEnv: "OPENROUTER_API_KEY", Key: presets.KeyKeyring},
 	}
 	m := presetModel(t, list, ps, secrets.NewMemory(), []string{"PATH=" + os.Getenv("PATH")})
@@ -125,8 +125,8 @@ func TestPresetRowsOnlyForFoundAgents(t *testing.T) {
 
 func TestPresetRowsNeedPresetsLoaded(t *testing.T) {
 	m := presetModel(t, []agents.Agent{hermesAgent("/bin/true")}, nil, secrets.NewMemory(), nil)
-	m.presets = []presets.Preset{{Name: "p1", Agent: "hermes", KeyEnv: "BEAR_TEST_KEY", Key: presets.KeyKeyring}}
-	next, _ := m.Update(presetsLoadedMsg{list: []presets.Preset{{Name: "p2", Agent: "hermes", KeyEnv: "BEAR_TEST_KEY", Key: presets.KeyKeyring}}})
+	m.presets = []presets.Preset{{Name: "p1", Agent: "hermes", KeyEnv: "BEARCUB_TEST_KEY", Key: presets.KeyKeyring}}
+	next, _ := m.Update(presetsLoadedMsg{list: []presets.Preset{{Name: "p2", Agent: "hermes", KeyEnv: "BEARCUB_TEST_KEY", Key: presets.KeyKeyring}}})
 	m = next.(Model)
 	if !m.presetsReady || len(m.presets) != 1 || m.presets[0].Name != "p2" {
 		t.Fatalf("presets not stored: ready=%v %+v", m.presetsReady, m.presets)
@@ -151,7 +151,7 @@ func TestPresetLaunchGivesChildTheKeyAndNoLeak(t *testing.T) {
 	if err := store.Set("hermes-or", canaryKey); err != nil {
 		t.Fatal(err)
 	}
-	ps := []presets.Preset{{Name: "hermes-or", Agent: "hermes", KeyEnv: "BEAR_TEST_KEY", Key: presets.KeyKeyring, Args: []string{"--yolo"}}}
+	ps := []presets.Preset{{Name: "hermes-or", Agent: "hermes", KeyEnv: "BEARCUB_TEST_KEY", Key: presets.KeyKeyring, Args: []string{"--yolo"}}}
 	m := presetModel(t, []agents.Agent{hermesAgent(path)}, ps, store, []string{"PATH=" + os.Getenv("PATH"), "HOME=" + t.TempDir()})
 
 	// Capture the environment the PTY start receives, then run the real start.
@@ -171,10 +171,10 @@ func TestPresetLaunchGivesChildTheKeyAndNoLeak(t *testing.T) {
 			msg.session.Stop(time.Second)
 		}
 	})
-	if !hasEnv(gotEnv, "BEAR_TEST_KEY") {
+	if !hasEnv(gotEnv, "BEARCUB_TEST_KEY") {
 		t.Fatal("child environment has no key")
 	}
-	if !envHas(gotEnv, "BEAR_TEST_KEY="+canaryKey) {
+	if !envHas(gotEnv, "BEARCUB_TEST_KEY="+canaryKey) {
 		t.Fatal("child environment does not carry the stored key")
 	}
 	if len(gotArgs) != 1 || gotArgs[0] != "--yolo" {
@@ -218,7 +218,7 @@ func TestPresetLaunchGivesChildTheKeyAndNoLeak(t *testing.T) {
 
 func TestPresetMissingKeyShowsHowToSet(t *testing.T) {
 	path := writeFakeAgent(t, "hermes")
-	ps := []presets.Preset{{Name: "hermes-or", Agent: "hermes", KeyEnv: "BEAR_TEST_KEY", Key: presets.KeyKeyring}}
+	ps := []presets.Preset{{Name: "hermes-or", Agent: "hermes", KeyEnv: "BEARCUB_TEST_KEY", Key: presets.KeyKeyring}}
 	m := presetModel(t, []agents.Agent{hermesAgent(path)}, ps, secrets.NewMemory(), []string{"PATH=" + os.Getenv("PATH")})
 	m = selectPreset(t, m, "hermes-or")
 	m, msg := startPreset(t, m)
@@ -226,7 +226,7 @@ func TestPresetMissingKeyShowsHowToSet(t *testing.T) {
 		t.Fatal("missing key must fail the launch")
 	}
 	m = applyStarted(t, m, msg)
-	want := "preset hermes-or: key not set — run `bear key set hermes-or`"
+	want := "preset hermes-or: key not set — run `bearcub key set hermes-or`"
 	if !strings.Contains(m.View(), want) {
 		t.Fatalf("view does not show %q:\n%s", want, m.View())
 	}
@@ -237,7 +237,7 @@ func TestPresetMissingKeyShowsHowToSet(t *testing.T) {
 
 func TestPresetKeyringUnavailableIsReported(t *testing.T) {
 	path := writeFakeAgent(t, "hermes")
-	ps := []presets.Preset{{Name: "hermes-or", Agent: "hermes", KeyEnv: "BEAR_TEST_KEY", Key: presets.KeyKeyring}}
+	ps := []presets.Preset{{Name: "hermes-or", Agent: "hermes", KeyEnv: "BEARCUB_TEST_KEY", Key: presets.KeyKeyring}}
 	m := presetModel(t, []agents.Agent{hermesAgent(path)}, ps, keyStoreError{}, []string{"PATH=" + os.Getenv("PATH")})
 	m = selectPreset(t, m, "hermes-or")
 	m, msg := startPreset(t, m)
@@ -249,20 +249,20 @@ func TestPresetKeyringUnavailableIsReported(t *testing.T) {
 
 func TestPresetEnvKeyMissingNamesVariable(t *testing.T) {
 	path := writeFakeAgent(t, "hermes")
-	ps := []presets.Preset{{Name: "hermes-env", Agent: "hermes", KeyEnv: "BEAR_TEST_KEY", Key: "env:BEAR_TEST_MISSING_KEY"}}
+	ps := []presets.Preset{{Name: "hermes-env", Agent: "hermes", KeyEnv: "BEARCUB_TEST_KEY", Key: "env:BEARCUB_TEST_MISSING_KEY"}}
 	m := presetModel(t, []agents.Agent{hermesAgent(path)}, ps, secrets.NewMemory(), []string{"PATH=" + os.Getenv("PATH")})
 	m = selectPreset(t, m, "hermes-env")
 	m, msg := startPreset(t, m)
 	m = applyStarted(t, m, msg)
-	if !strings.Contains(m.View(), "preset hermes-env: key not set — export BEAR_TEST_MISSING_KEY") {
+	if !strings.Contains(m.View(), "preset hermes-env: key not set — export BEARCUB_TEST_MISSING_KEY") {
 		t.Fatalf("env key error not shown:\n%s", m.View())
 	}
 }
 
 func TestPresetEnvKeyFromEnvironment(t *testing.T) {
 	path := writeFakeAgent(t, "hermes")
-	ps := []presets.Preset{{Name: "hermes-env", Agent: "hermes", KeyEnv: "BEAR_TEST_KEY", Key: "env:BEAR_TEST_SRC"}}
-	environ := []string{"PATH=" + os.Getenv("PATH"), "BEAR_TEST_SRC=" + canaryKey}
+	ps := []presets.Preset{{Name: "hermes-env", Agent: "hermes", KeyEnv: "BEARCUB_TEST_KEY", Key: "env:BEARCUB_TEST_SRC"}}
+	environ := []string{"PATH=" + os.Getenv("PATH"), "BEARCUB_TEST_SRC=" + canaryKey}
 	m := presetModel(t, []agents.Agent{hermesAgent(path)}, ps, secrets.NewMemory(), environ)
 	var gotEnv []string
 	m.startPTY = func(p, dir string, args []string, env []string, cols, rows int) (*pty.Session, error) {
@@ -279,7 +279,7 @@ func TestPresetEnvKeyFromEnvironment(t *testing.T) {
 			msg.session.Stop(time.Second)
 		}
 	})
-	if !envHas(gotEnv, "BEAR_TEST_KEY="+canaryKey) {
+	if !envHas(gotEnv, "BEARCUB_TEST_KEY="+canaryKey) {
 		t.Fatal("env: key was not passed to the child")
 	}
 }
@@ -309,7 +309,7 @@ func TestPresetPaneRelaunchesWithKeyFromRestore(t *testing.T) {
 	if m.tabs[0].panes[0].want == nil {
 		t.Fatal("pane must wait for presets.toml before relaunching")
 	}
-	next, cmd := m.Update(presetsLoadedMsg{list: []presets.Preset{{Name: "hermes-or", Agent: "hermes", KeyEnv: "BEAR_TEST_KEY", Key: presets.KeyKeyring}}})
+	next, cmd := m.Update(presetsLoadedMsg{list: []presets.Preset{{Name: "hermes-or", Agent: "hermes", KeyEnv: "BEARCUB_TEST_KEY", Key: presets.KeyKeyring}}})
 	m = next.(Model)
 	if cmd == nil {
 		t.Fatal("loading presets must relaunch the waiting pane")
@@ -327,7 +327,7 @@ func TestPresetPaneRelaunchesWithKeyFromRestore(t *testing.T) {
 			msg.session.Stop(time.Second)
 		}
 	})
-	if !envHas(gotEnv, "BEAR_TEST_KEY="+canaryKey) {
+	if !envHas(gotEnv, "BEARCUB_TEST_KEY="+canaryKey) {
 		t.Fatal("restored preset pane did not get its key again")
 	}
 }
@@ -346,7 +346,7 @@ func TestPresetRestoreWithoutItsPresetIsAPickerNotice(t *testing.T) {
 
 func TestPresetPaletteEntryLaunchesInNewSplit(t *testing.T) {
 	path := writeFakeAgent(t, "hermes")
-	ps := []presets.Preset{{Name: "hermes-or", Agent: "hermes", KeyEnv: "BEAR_TEST_KEY", Key: presets.KeyKeyring}}
+	ps := []presets.Preset{{Name: "hermes-or", Agent: "hermes", KeyEnv: "BEARCUB_TEST_KEY", Key: presets.KeyKeyring}}
 	m := presetModel(t, []agents.Agent{hermesAgent(path)}, ps, secrets.NewMemory(), []string{"PATH=" + os.Getenv("PATH")})
 	m = openPaletteWith(t, m, "launch hermes with preset hermes-or")
 	items := paletteItems(m)

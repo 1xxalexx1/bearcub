@@ -21,11 +21,11 @@ import (
 
 	tea "github.com/charmbracelet/bubbletea"
 
-	"github.com/1xxalexx1/bear/internal/agentconfig"
-	"github.com/1xxalexx1/bear/internal/canon"
-	"github.com/1xxalexx1/bear/internal/configwrite"
-	"github.com/1xxalexx1/bear/internal/layout"
-	"github.com/1xxalexx1/bear/internal/sanitize"
+	"github.com/1xxalexx1/bearcub/internal/agentconfig"
+	"github.com/1xxalexx1/bearcub/internal/canon"
+	"github.com/1xxalexx1/bearcub/internal/configwrite"
+	"github.com/1xxalexx1/bearcub/internal/layout"
+	"github.com/1xxalexx1/bearcub/internal/sanitize"
 )
 
 // configEnv is the paths the pane works on. Tests point it at t.TempDir();
@@ -34,7 +34,7 @@ import (
 type configEnv struct {
 	Home      string // absolute home directory
 	Project   string // absolute project directory (Claude's .mcp.json), may be empty
-	CanonRoot string // canonical store, normally $XDG_CONFIG_HOME/bear
+	CanonRoot string // canonical store, normally $XDG_CONFIG_HOME/bearcub
 }
 
 // Tree groups. The group ids of prompts, skills and MCP are the profile keys.
@@ -1055,14 +1055,14 @@ func (m Model) configTreeKey(i int, key string) (tea.Model, tea.Cmd) {
 	switch key {
 	case "i":
 		if c.has {
-			c.setNotice("a store exists; to replace it run bear config import --force in a terminal", false)
+			c.setNotice("a store exists; to replace it run bearcub config import --force in a terminal", false)
 			return m, nil
 		}
 		c.busy = "reading home files"
 		return m, cfgStageCmd(id, c.env, false)
 	case "P":
 		if c.has {
-			c.setNotice("a store exists; to replace it run bear config import --force in a terminal", false)
+			c.setNotice("a store exists; to replace it run bearcub config import --force in a terminal", false)
 			return m, nil
 		}
 		c.busy = "listing project files"

@@ -6,7 +6,7 @@ import (
 	"encoding/json"
 	"testing"
 
-	"github.com/1xxalexx1/bear/internal/acp"
+	"github.com/1xxalexx1/bearcub/internal/acp"
 )
 
 func upd(u acp.Update) acp.SessionUpdate {

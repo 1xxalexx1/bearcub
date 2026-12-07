@@ -243,7 +243,7 @@ func TestAttentionNoticeDoesNotHideQuestion(t *testing.T) {
 	m = prefixed(t, m, 'q')
 	m.notice = "notify: no desktop notifier on PATH (notify-send)"
 	lines := strings.Split(checkFrame(t, m, 80, 24), "\n")
-	if last := ansi.Strip(lines[len(lines)-1]); !strings.Contains(last, "quit bear and stop 1 agent") {
+	if last := ansi.Strip(lines[len(lines)-1]); !strings.Contains(last, "quit bearcub and stop 1 agent") {
 		t.Fatalf("status line hides the question: %q", last)
 	}
 	m, _ = press(t, m, keyRune('n'))

@@ -5,8 +5,8 @@ import (
 	"io"
 	"strings"
 
-	"github.com/1xxalexx1/bear/internal/canon"
-	"github.com/1xxalexx1/bear/internal/sanitize"
+	"github.com/1xxalexx1/bearcub/internal/canon"
+	"github.com/1xxalexx1/bearcub/internal/sanitize"
 )
 
 // cmdTrust makes MCP servers of unknown origin user-scoped. Every name is
@@ -25,7 +25,7 @@ func cmdTrust(args []string, env Env) int {
 		return exitError
 	}
 	if len(pos) == 0 && !*all {
-		return fail(env, "trust takes one or more MCP server names, or --all (see bear config show)")
+		return fail(env, "trust takes one or more MCP server names, or --all (see bearcub config show)")
 	}
 	store, err := requireStore(env)
 	if err != nil {
@@ -55,7 +55,7 @@ func cmdTrust(args []string, env Env) int {
 		}
 	}
 	if len(missing) > 0 {
-		return fail(env, "no MCP server named %s (see bear config show)", canon.QuoteList(sanitizeNames(missing)))
+		return fail(env, "no MCP server named %s (see bearcub config show)", canon.QuoteList(sanitizeNames(missing)))
 	}
 	if len(project) > 0 {
 		return fail(env, "MCP server %s is project-scoped; trust does not apply to it (allow_global in mcp.toml is the opt-in)", canon.QuoteList(sanitizeNames(project)))
@@ -98,7 +98,7 @@ func cmdTrust(args []string, env Env) int {
 	for _, m := range trusted {
 		fmt.Fprintf(w, "trusted %s (source: %s)\n", m.Name, sanitize.Short(m.Source, 80))
 	}
-	fmt.Fprintln(w, "Run bear config plan to see where it would be written.")
+	fmt.Fprintln(w, "Run bearcub config plan to see where it would be written.")
 	return exitOK
 }
 
@@ -113,7 +113,7 @@ func sanitizeNames(names []string) []string {
 
 // trustReceivers names the agent profiles that would receive the server once
 // it is trusted. Only the global targets take user-scope MCP servers (Claude
-// keeps its user-scope servers in ~/.claude.json, which bear does not write,
+// keeps its user-scope servers in ~/.claude.json, which bearcub does not write,
 // and Hermes writes none), so only codex and vibe are checked.
 func trustReceivers(s canon.Store, name string) []string {
 	var out []string

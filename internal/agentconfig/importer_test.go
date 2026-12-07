@@ -397,7 +397,7 @@ func TestSkillTreeCopiesFilesAndSkipsJunk(t *testing.T) {
 		testHome + "/.claude/skills/tool/__pycache__/x.pyc":   "pyc",
 		testHome + "/.claude/skills/tool/node_modules/m/i.js": "js",
 		testHome + "/.claude/skills/tool/token.txt":           "sk-live-0123456789abcdef",
-		testHome + "/.claude/skills/tool/.bear-managed":       "marker",
+		testHome + "/.claude/skills/tool/.bearcub-managed":    "marker",
 	})
 	s := one(t, imp, "claude")
 	if len(s.Skills) != 1 {
@@ -416,7 +416,7 @@ func TestSkillTreeCopiesFilesAndSkipsJunk(t *testing.T) {
 	if string(files["assets/blob.bin"]) != bin {
 		t.Errorf("binary file not byte-exact")
 	}
-	if !hasWarning(s, "token.txt") || !hasWarning(s, ".bear-managed") {
+	if !hasWarning(s, "token.txt") || !hasWarning(s, ".bearcub-managed") {
 		t.Errorf("expected warnings for denylisted and reserved names: %v", s.Warnings)
 	}
 	for _, w := range s.Warnings {

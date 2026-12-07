@@ -10,7 +10,7 @@ import (
 	tomledit "github.com/npikall/toml-edit"
 	"github.com/npikall/toml-edit/eval"
 
-	"github.com/1xxalexx1/bear/internal/sanitize"
+	"github.com/1xxalexx1/bearcub/internal/sanitize"
 )
 
 // importJSONMCP reads a .mcp.json file ({"mcpServers": {...}}). Only the

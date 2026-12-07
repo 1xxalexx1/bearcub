@@ -1,9 +1,9 @@
-// Package configcli is the `bear config` command line. It drives the
+// Package configcli is the `bearcub config` command line. It drives the
 // backend packages (agentconfig, canon, configwrite) and prints results. It
 // does not read or write anything itself beyond what those packages do, and
 // it never prints file contents from denylisted paths or env var values.
 //
-// The entrypoint is Run; cmd/bear is expected to dispatch `bear config ...`
+// The entrypoint is Run; cmd/bearcub is expected to dispatch `bearcub config ...`
 // to it.
 package configcli
 
@@ -18,8 +18,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/1xxalexx1/bear/internal/canon"
-	"github.com/1xxalexx1/bear/internal/configwrite"
+	"github.com/1xxalexx1/bearcub/internal/canon"
+	"github.com/1xxalexx1/bearcub/internal/configwrite"
 )
 
 // Exit codes. Plan and drift use 2 for "changes pending" so scripts can tell
@@ -41,7 +41,7 @@ type Env struct {
 	// ProjectDir is the project root for project-scope files (Claude's
 	// .mcp.json). May be empty.
 	ProjectDir string
-	// CanonRoot is the canonical store, normally $XDG_CONFIG_HOME/bear.
+	// CanonRoot is the canonical store, normally $XDG_CONFIG_HOME/bearcub.
 	CanonRoot string
 	// Now is the clock. configwrite.Apply stamps its own backups, so this is
 	// currently unused and kept for callers that need a stable clock.
@@ -55,7 +55,7 @@ type Env struct {
 	in *bufio.Reader
 }
 
-const usageText = `usage: bear config <command> [args]
+const usageText = `usage: bearcub config <command> [args]
 
   import [--agents claude,codex,vibe,hermes] [--project] [--yes] [--force] [--verbose]
         Read existing agent config into the canonical store. Home files only,
@@ -77,7 +77,7 @@ const usageText = `usage: bear config <command> [args]
         List backups.
   restore <timestamp> [--yes] [--force]
         Put a backup back. A file changed since the apply is refused;
-        --force puts back only the lines bear wrote, if they are still there.
+        --force puts back only the lines bearcub wrote, if they are still there.
   drift [agent...]
         Report whether each agent's managed config differs from the store.
         Exit 0: in sync. Exit 2: drift. Exit 1: error.
@@ -94,8 +94,8 @@ Agents: claude, codex, vibe, hermes. With no agent names, plan, apply and
 drift use all of them.
 `
 
-// Run executes one `bear config` command. args are the words after
-// `bear config`. It returns the process exit code.
+// Run executes one `bearcub config` command. args are the words after
+// `bearcub config`. It returns the process exit code.
 func Run(ctx context.Context, args []string, env Env) int {
 	env = normalize(env)
 	if len(args) == 0 {
@@ -123,7 +123,7 @@ func Run(ctx context.Context, args []string, env Env) int {
 	case "trust":
 		code = cmdTrust(rest, env)
 	default:
-		fmt.Fprintf(env.Stderr, "bear config: unknown command %q\n\n%s", cmd, usageText)
+		fmt.Fprintf(env.Stderr, "bearcub config: unknown command %q\n\n%s", cmd, usageText)
 		return exitError
 	}
 	return code
@@ -148,7 +148,7 @@ func normalize(env Env) Env {
 
 // newFlagSet makes a FlagSet whose errors go to Stderr and never exit.
 func newFlagSet(name string, env Env) *flag.FlagSet {
-	fs := flag.NewFlagSet("bear config "+name, flag.ContinueOnError)
+	fs := flag.NewFlagSet("bearcub config "+name, flag.ContinueOnError)
 	fs.SetOutput(env.Stderr)
 	return fs
 }
@@ -199,14 +199,14 @@ func loadStore(env Env) (canon.Store, bool, error) {
 }
 
 // requireStore fails with a hint when there is nothing to plan against.
-// Planning against an empty store would mean "remove everything bear owns".
+// Planning against an empty store would mean "remove everything bearcub owns".
 func requireStore(env Env) (canon.Store, error) {
 	s, empty, err := loadStore(env)
 	if err != nil {
 		return canon.Store{}, err
 	}
 	if empty {
-		return canon.Store{}, fmt.Errorf("no canonical store in %s; run `bear config import` first", env.CanonRoot)
+		return canon.Store{}, fmt.Errorf("no canonical store in %s; run `bearcub config import` first", env.CanonRoot)
 	}
 	return s, nil
 }
@@ -272,7 +272,7 @@ func confirm(env Env, question string) bool {
 }
 
 func fail(env Env, format string, a ...any) int {
-	fmt.Fprintf(env.Stderr, "bear config: "+format+"\n", a...)
+	fmt.Fprintf(env.Stderr, "bearcub config: "+format+"\n", a...)
 	return exitError
 }
 

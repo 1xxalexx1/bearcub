@@ -1,5 +1,5 @@
-// Package canon is the canonical bear config store under
-// $XDG_CONFIG_HOME/bear (default ~/.config/bear): shared prompts, skills,
+// Package canon is the canonical bearcub config store under
+// $XDG_CONFIG_HOME/bearcub (default ~/.config/bearcub): shared prompts, skills,
 // the MCP server list, and per-agent profiles that pick from them.
 //
 // The store holds no secrets. MCP servers record env variable NAMES only.
@@ -15,7 +15,7 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/1xxalexx1/bear/internal/agentconfig"
+	"github.com/1xxalexx1/bearcub/internal/agentconfig"
 )
 
 // Canonical file and directory names.
@@ -76,7 +76,7 @@ type MCPServer struct {
 	// missing scope means ScopeUser (hand-written means trusted). In an older
 	// store a missing scope means ScopeUnknown: it was written before scopes
 	// existed, so nothing says where it came from. An unknown server is never
-	// written to a global target until `bear config trust` makes it user.
+	// written to a global target until `bearcub config trust` makes it user.
 	Scope string
 	// AllowGlobal is the explicit opt-in that lets a project-scoped server
 	// reach global targets (~/.codex, ~/.vibe). Only mcp.toml sets it.
@@ -323,14 +323,14 @@ func (s Store) Empty() bool {
 	return len(s.Prompts) == 0 && len(s.Skills) == 0 && len(s.MCP) == 0 && len(s.Profiles) == 0
 }
 
-// DefaultRoot is the canonical store for home: $XDG_CONFIG_HOME/bear when
-// XDG_CONFIG_HOME is absolute, else ~/.config/bear. An empty home gives "".
+// DefaultRoot is the canonical store for home: $XDG_CONFIG_HOME/bearcub when
+// XDG_CONFIG_HOME is absolute, else ~/.config/bearcub. An empty home gives "".
 func DefaultRoot(home string) string {
 	if base := os.Getenv("XDG_CONFIG_HOME"); filepath.IsAbs(base) {
-		return filepath.Join(base, "bear")
+		return filepath.Join(base, "bearcub")
 	}
 	if home == "" {
 		return ""
 	}
-	return filepath.Join(home, ".config", "bear")
+	return filepath.Join(home, ".config", "bearcub")
 }

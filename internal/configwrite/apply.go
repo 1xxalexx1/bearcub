@@ -16,9 +16,9 @@ import (
 	tomledit "github.com/npikall/toml-edit"
 	"github.com/npikall/toml-edit/eval"
 
-	"github.com/1xxalexx1/bear/internal/agentconfig"
-	"github.com/1xxalexx1/bear/internal/canon"
-	"github.com/1xxalexx1/bear/internal/textdiff"
+	"github.com/1xxalexx1/bearcub/internal/agentconfig"
+	"github.com/1xxalexx1/bearcub/internal/canon"
+	"github.com/1xxalexx1/bearcub/internal/textdiff"
 )
 
 const manifestName = "manifest.toml"
@@ -95,7 +95,7 @@ func stateOf(data []byte, exists bool) string {
 // nothing was written). Before any file is touched, a reverse patch of each
 // update is stored under backupRoot/<timestamp>/<agent>/, with the digests
 // Restore checks. No copy of the whole file is kept, so credentials outside
-// bear's regions never reach a backup. Each file is replaced atomically and
+// bearcub's regions never reach a backup. Each file is replaced atomically and
 // keeps its mode. A failure part-way rolls back exactly what was written.
 //
 // Apply holds <parent of backupRoot>/.apply.lock while it checks the plan,
@@ -147,7 +147,7 @@ func Apply(changes []Change, backupRoot string) (string, error) {
 		return "", errors.New("configwrite: empty backup root")
 	}
 	// Backups are created with MkdirAll, which follows symlinks. The backup
-	// root is bear's own directory, so it must not be one.
+	// root is bearcub's own directory, so it must not be one.
 	if err := checkBackupRoot(backupRoot); err != nil {
 		return "", err
 	}
@@ -281,7 +281,7 @@ func buildManifest(work []Change, ts string) (manifest, map[string][]byte, error
 			return manifest{}, nil, fmt.Errorf("%s: %w", label(c), err)
 		}
 		if patchHoldsSecret(hs) {
-			return manifest{}, nil, fmt.Errorf("configwrite: refusing to apply: %s would write or replace a line that holds secret-shaped text; bear does not write secrets into its own sections (the text is not shown)", label(c))
+			return manifest{}, nil, fmt.Errorf("configwrite: refusing to apply: %s would write or replace a line that holds secret-shaped text; bearcub does not write secrets into its own sections (the text is not shown)", label(c))
 		}
 		if existed {
 			rel := filepath.ToSlash(filepath.Join(c.Agent, c.BackupRel)) + patchSuffix
@@ -319,7 +319,7 @@ func acquireApplyLock(backupRoot string) (func(), error) {
 		}
 		if time.Now().After(deadline) {
 			_ = fh.Close()
-			return nil, fmt.Errorf("configwrite: another bear apply is running; gave up after %s", lockWait)
+			return nil, fmt.Errorf("configwrite: another bearcub apply is running; gave up after %s", lockWait)
 		}
 		time.Sleep(25 * time.Millisecond)
 	}
@@ -458,9 +458,9 @@ func Restore(backupRoot, timestamp string) error {
 
 // RestoreForce is Restore. Without force, a file is restored only if it still
 // holds exactly what the apply wrote. With force, a file is restored by
-// reversing bear's lines alone, and only if each of them still sits at the
+// reversing bearcub's lines alone, and only if each of them still sits at the
 // offset it had. Files the apply created are removed only while they hold
-// what bear wrote, with or without force.
+// what bearcub wrote, with or without force.
 //
 // Every file is checked before anything is written. If any check fails,
 // nothing is restored and the error names each file that refused.
@@ -558,21 +558,21 @@ func restoreStepFor(dir string, format int, e manifestEntry, ts string, force bo
 
 	if !e.Existed {
 		// The apply created this file. It goes only while it still holds
-		// exactly what bear wrote.
+		// exactly what bearcub wrote.
 		if !exists {
 			return restoreStep{}, false, nil
 		}
 		if stateOf(cur, true) != e.Post {
-			return restoreStep{}, false, fmt.Errorf("%s was created by bear and has changed since; it is left in place", e.Path)
+			return restoreStep{}, false, fmt.Errorf("%s was created by bearcub and has changed since; it is left in place", e.Path)
 		}
 		return restoreStep{kind: stepRemove, path: e.Path}, true, nil
 	}
 
 	if !force && stateOf(cur, exists) != e.Post {
-		return restoreStep{}, false, fmt.Errorf("%s changed since backup %s was made, so nothing was restored; to put back only bear's lines, run restore with --force", e.Path, ts)
+		return restoreStep{}, false, fmt.Errorf("%s changed since backup %s was made, so nothing was restored; to put back only bearcub's lines, run restore with --force", e.Path, ts)
 	}
 	if force && e.Post == "" && exists {
-		return restoreStep{}, false, fmt.Errorf("%s was removed by bear and has been created again; it is left in place", e.Path)
+		return restoreStep{}, false, fmt.Errorf("%s was removed by bearcub and has been created again; it is left in place", e.Path)
 	}
 	hs, err := readBackupPatch(dir, e.Patch)
 	if err != nil {
@@ -584,7 +584,7 @@ func restoreStepFor(dir string, format int, e manifestEntry, ts string, force bo
 	}
 	res, err := applyReverse(lines, hs)
 	if err != nil {
-		return restoreStep{}, false, fmt.Errorf("%s: %v; its bear lines have moved, so restore it by hand", e.Path, err)
+		return restoreStep{}, false, fmt.Errorf("%s: %v; its bearcub lines have moved, so restore it by hand", e.Path, err)
 	}
 	out := []byte(strings.Join(res, ""))
 	if !force && digest(out) != e.Pre {

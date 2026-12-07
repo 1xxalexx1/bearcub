@@ -42,14 +42,14 @@ func TestSubsetForcedKeepsUntrustedEntry(t *testing.T) {
 		if len(merged.Kept) != 1 || merged.Kept[0] != "evil" {
 			t.Fatalf("%s: Kept = %v", scope, merged.Kept)
 		}
-		want := "evil: kept as unknown (an existing untrusted entry; run bear config trust evil)"
+		want := "evil: kept as unknown (an existing untrusted entry; run bearcub config trust evil)"
 		if scope == ScopeProject {
 			want = "evil: kept as project (from /old/store; a project server is never written to a global config unless allow_global = true is set on it in mcp.toml)"
 		}
 		if !strings.Contains(strings.Join(ImportPreview(merged, []string{"codex"}), "\n"), want) {
 			t.Fatalf("%s: no preview line %q", scope, want)
 		}
-		if scope == ScopeProject && strings.Contains(want, "bear config trust") {
+		if scope == ScopeProject && strings.Contains(want, "bearcub config trust") {
 			t.Fatal("a project line names trust")
 		}
 		if got := merged.Profiles["codex"].MCP; len(got) != 1 || got[0] != "evil" {

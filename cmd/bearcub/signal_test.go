@@ -17,7 +17,7 @@ import (
 
 	"github.com/creack/pty"
 
-	"github.com/1xxalexx1/bear/internal/workspace"
+	"github.com/1xxalexx1/bearcub/internal/workspace"
 )
 
 // syncBuf collects the pty output; the reader goroutine writes and the test polls.
@@ -38,10 +38,10 @@ func (s *syncBuf) String() string {
 	return s.b.String()
 }
 
-// buildBear builds the bear binary into a temp dir of the test.
+// buildBear builds the bearcub binary into a temp dir of the test.
 func buildBear(t *testing.T) string {
 	t.Helper()
-	bin := filepath.Join(t.TempDir(), "bear")
+	bin := filepath.Join(t.TempDir(), "bearcub")
 	out, err := exec.Command("go", "build", "-o", bin, ".").CombinedOutput()
 	if err != nil {
 		t.Fatalf("go build: %v: %s", err, out)
@@ -71,18 +71,18 @@ echo $$ > "$FAKE_PID_FILE"
 exec sleep 600
 `
 
-// startBear runs the built bear under a pty with a fake hermes on PATH and
+// startBear runs the built bearcub under a pty with a fake hermes on PATH and
 // temp HOME and XDG dirs. It waits until the fake agent has started and
-// returns the bear command, the pty master, the output and the agent's PID.
+// returns the bearcub command, the pty master, the output and the agent's PID.
 func startBear(t *testing.T) (*exec.Cmd, func(), *syncBuf, int, string) {
 	t.Helper()
 	return startBearWith(t, "", fakeHermes)
 }
 
 // startBearWith is startBear with the fake agent's script body given. When
-// prelude is not empty, bear is started by "/bin/sh -c '<prelude>; exec bear'",
-// so the prelude (for example `trap "" HUP`) sets the signal dispositions bear
-// inherits. The PID returned is bear's: the shell execs it.
+// prelude is not empty, bearcub is started by "/bin/sh -c '<prelude>; exec bearcub'",
+// so the prelude (for example `trap "" HUP`) sets the signal dispositions bearcub
+// inherits. The PID returned is bearcub's: the shell execs it.
 func startBearWith(t *testing.T, prelude, agentBody string) (*exec.Cmd, func(), *syncBuf, int, string) {
 	t.Helper()
 	bin := buildBear(t)
@@ -100,8 +100,8 @@ func startBearWith(t *testing.T, prelude, agentBody string) (*exec.Cmd, func(), 
 	if err := os.WriteFile(filepath.Join(fakebin, "hermes"), []byte(agentBody), 0o755); err != nil {
 		t.Fatal(err)
 	}
-	// The saved file is keyed by the directory bear runs in; use the same
-	// spelling bear reports for it.
+	// The saved file is keyed by the directory bearcub runs in; use the same
+	// spelling bearcub reports for it.
 	work, err := filepath.EvalSymlinks(work)
 	if err != nil {
 		t.Fatal(err)
@@ -144,7 +144,7 @@ func startBearWith(t *testing.T, prelude, agentBody string) (*exec.Cmd, func(), 
 	t.Cleanup(func() {
 		closeMaster()
 		if cmd.ProcessState == nil {
-			_ = cmd.Process.Kill() // only the bear process this test started
+			_ = cmd.Process.Kill() // only the bearcub process this test started
 		}
 	})
 
@@ -178,7 +178,7 @@ func waitFor(t *testing.T, d time.Duration, what string, cond func() bool) {
 	}
 }
 
-// waitExit waits for bear to exit and returns its exit code.
+// waitExit waits for bearcub to exit and returns its exit code.
 
 func waitExit(t *testing.T, cmd *exec.Cmd) int {
 	t.Helper()
@@ -187,7 +187,7 @@ func waitExit(t *testing.T, cmd *exec.Cmd) int {
 	select {
 	case <-done:
 	case <-time.After(20 * time.Second):
-		t.Fatal("bear did not exit")
+		t.Fatal("bearcub did not exit")
 	}
 	return cmd.ProcessState.ExitCode()
 }
@@ -242,7 +242,7 @@ func TestSigtermSavesLayoutStopsAgentAndExits143(t *testing.T) {
 func TestSighupSavesLayoutStopsAgentAndExits129(t *testing.T) {
 	cmd, closeMaster, out, pid, work := startBear(t)
 	// Closing the pty master hangs up the terminal: the kernel sends SIGHUP
-	// to bear, the session leader.
+	// to bearcub, the session leader.
 	closeMaster()
 	if code := waitExit(t, cmd); code != 129 {
 		t.Fatalf("exit code = %d, want 129 (128+SIGHUP); output tail %q", code, tail(out.String()))
@@ -300,7 +300,7 @@ func TestSigintAloneStaysAnInterrupt(t *testing.T) {
 }
 
 // TestSighupIgnoredByParentSurvives: a parent that ignores SIGHUP (nohup, or
-// `trap "" HUP`) passes that on to bear. bear must not un-ignore it: a
+// `trap "" HUP`) passes that on to bearcub. bearcub must not un-ignore it: a
 // hangup leaves it running, and only the later SIGTERM ends it.
 func TestSighupIgnoredByParentSurvives(t *testing.T) {
 	cmd, closeMaster, out, pid, _ := startBearWith(t, `trap "" HUP`, fakeHermes)
@@ -312,7 +312,7 @@ func TestSighupIgnoredByParentSurvives(t *testing.T) {
 	go func() { _ = cmd.Wait(); close(exited) }()
 	select {
 	case <-exited:
-		t.Fatalf("bear exited on SIGHUP although its parent ignores it; output tail %q", tail(out.String()))
+		t.Fatalf("bearcub exited on SIGHUP although its parent ignores it; output tail %q", tail(out.String()))
 	case <-time.After(1500 * time.Millisecond):
 	}
 	if err := cmd.Process.Signal(syscall.SIGTERM); err != nil {
@@ -321,7 +321,7 @@ func TestSighupIgnoredByParentSurvives(t *testing.T) {
 	select {
 	case <-exited:
 	case <-time.After(20 * time.Second):
-		t.Fatal("bear did not exit on SIGTERM")
+		t.Fatal("bearcub did not exit on SIGTERM")
 	}
 	if code := cmd.ProcessState.ExitCode(); code != 143 {
 		t.Fatalf("exit code = %d, want 143 (128+SIGTERM)", code)

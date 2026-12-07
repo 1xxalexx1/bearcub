@@ -7,7 +7,7 @@ import (
 
 	tea "github.com/charmbracelet/bubbletea"
 
-	"github.com/1xxalexx1/bear/internal/layout"
+	"github.com/1xxalexx1/bearcub/internal/layout"
 )
 
 // moveTab swaps the active tab with its neighbour d (-1 or +1) in the tab

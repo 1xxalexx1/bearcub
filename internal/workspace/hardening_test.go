@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/1xxalexx1/bear/internal/safefile"
+	"github.com/1xxalexx1/bearcub/internal/safefile"
 )
 
 // hasControl reports whether s holds ESC, BEL, a C1 control (U+009B CSI among

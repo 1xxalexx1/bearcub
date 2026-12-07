@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/1xxalexx1/bear/internal/sanitize"
+	"github.com/1xxalexx1/bearcub/internal/sanitize"
 )
 
 // OriginUnknown is how a server with no recorded source and unknown scope is
@@ -66,13 +66,13 @@ func ImportPreview(s Store, agents []string) []string {
 }
 
 // keptLine says why an untrusted entry was kept in place of a fresh copy. A
-// project server cannot be trusted by bear config trust, so its line names
+// project server cannot be trusted by bearcub config trust, so its line names
 // the allow_global switch instead. When the dropped fresh copy had a different
 // definition, origin is "home" or "project" and the line says it was not
 // imported.
 func keptLine(name string, m MCPServer, origin string) string {
 	short := sanitize.Short(name, 64)
-	line := fmt.Sprintf("  %s: kept as unknown (an existing untrusted entry; run bear config trust %s)", short, short)
+	line := fmt.Sprintf("  %s: kept as unknown (an existing untrusted entry; run bearcub config trust %s)", short, short)
 	if m.IsProject() {
 		line = fmt.Sprintf("  %s: kept as project (from %s; a project server is never written to a global config unless allow_global = true is set on it in mcp.toml)",
 			short, sanitize.Short(m.Source, previewMax))

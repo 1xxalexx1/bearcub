@@ -8,9 +8,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/1xxalexx1/bear/internal/layout"
-	"github.com/1xxalexx1/bear/internal/layouts"
-	"github.com/1xxalexx1/bear/internal/workspace"
+	"github.com/1xxalexx1/bearcub/internal/layout"
+	"github.com/1xxalexx1/bearcub/internal/layouts"
+	"github.com/1xxalexx1/bearcub/internal/workspace"
 )
 
 // stackTabs returns n tabs of one picker each.

@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/1xxalexx1/bear/internal/resume"
+	"github.com/1xxalexx1/bearcub/internal/resume"
 )
 
 // BenchmarkOutputChunkBilling is one 32 KiB output update of short lines into a

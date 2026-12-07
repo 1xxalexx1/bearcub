@@ -13,11 +13,11 @@ import (
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/charmbracelet/x/ansi"
 
-	"github.com/1xxalexx1/bear/internal/agents"
-	"github.com/1xxalexx1/bear/internal/notify"
-	"github.com/1xxalexx1/bear/internal/pty"
-	"github.com/1xxalexx1/bear/internal/resume"
-	"github.com/1xxalexx1/bear/internal/workspace"
+	"github.com/1xxalexx1/bearcub/internal/agents"
+	"github.com/1xxalexx1/bearcub/internal/notify"
+	"github.com/1xxalexx1/bearcub/internal/pty"
+	"github.com/1xxalexx1/bearcub/internal/resume"
+	"github.com/1xxalexx1/bearcub/internal/workspace"
 )
 
 // TestMain keeps the tests away from the user's real config.toml.
@@ -827,7 +827,7 @@ func TestResumeFiredNotifiesResumedWithMessage(t *testing.T) {
 	m = next.(Model)
 	collect(cmd)
 	title, body := notifiedBody(t, *calls)
-	if title != "bear: resumed" || !strings.HasPrefix(body, "claude in ") || !strings.HasSuffix(body, `: sent "continue"`) {
+	if title != "bearcub: resumed" || !strings.HasPrefix(body, "claude in ") || !strings.HasSuffix(body, `: sent "continue"`) {
 		t.Fatalf("notification = %q / %q", title, body)
 	}
 }
@@ -878,7 +878,7 @@ func TestResumeGiveUpNotifiesGaveUp(t *testing.T) {
 		}
 	}
 	title, body := notifiedBody(t, *calls)
-	if title != "bear: gave_up" || !strings.HasSuffix(body, ": auto-resume gave up after 2 attempts") {
+	if title != "bearcub: gave_up" || !strings.HasSuffix(body, ": auto-resume gave up after 2 attempts") {
 		t.Fatalf("notification = %q / %q", title, body)
 	}
 }
@@ -895,7 +895,7 @@ func TestSpendCapNotifiesOnceAsGaveUp(t *testing.T) {
 	m, cmd := rawNotify(t, m, strings.Repeat("\r\n", 8)+"You've hit your monthly spend limit\r\n")
 	collect(cmd)
 	title, body := notifiedBody(t, *calls)
-	if title != "bear: gave_up" || !strings.HasSuffix(body, ": spend cap, not resumed") {
+	if title != "bearcub: gave_up" || !strings.HasSuffix(body, ": spend cap, not resumed") {
 		t.Fatalf("notification = %q / %q", title, body)
 	}
 }
@@ -959,7 +959,7 @@ func claudeScreen(extra int) string {
 		"│ >                                │\r\n" +
 		"╰──────────────────────────────────╯\r\n" +
 		"? for shortcuts\r\n" +
-		"Sonnet · bear · 12% context"
+		"Sonnet · bearcub · 12% context"
 }
 
 // A Claude-like screen arms: with 4 lines of output between the limit line and
@@ -1159,7 +1159,7 @@ func pushOutOfStatus(t *testing.T, m Model, now *time.Time) Model {
 func claudeFrame(text string) []string {
 	lines := []string{"banner", "banner", "banner", "banner"}
 	lines = append(lines, strings.Split(text, "\n")...)
-	return append(lines, "", "╭──────────────╮", "│ >            │", "╰──────────────╯", "? for shortcuts", "Sonnet · bear")
+	return append(lines, "", "╭──────────────╮", "│ >            │", "╰──────────────╯", "? for shortcuts", "Sonnet · bearcub")
 }
 
 // redraw writes a frame the way Ink does: from the home position, each line
@@ -1198,7 +1198,7 @@ func fireOnce(t *testing.T, m Model, s *scheduled, now *time.Time) Model {
 
 // The row-shift redraw is the agent's own repaint: the same limit copy moves by a
 // row, or a ghost copy is left above it. After the resume fired, neither may arm
-// again, or bear types the message into a live agent once per redraw.
+// again, or bearcub types the message into a live agent once per redraw.
 func TestRowShiftRedrawAfterFireArmsNothing(t *testing.T) {
 	cfg := resume.Defaults()
 	cfg.Enabled = true

@@ -36,7 +36,7 @@ func TestApplyFailsFastWhileLockHeld(t *testing.T) {
 
 	start := time.Now()
 	_, err = Apply(cs, f.backup)
-	if err == nil || !strings.Contains(err.Error(), "another bear apply is running") {
+	if err == nil || !strings.Contains(err.Error(), "another bearcub apply is running") {
 		t.Fatalf("Apply under a held lock: %v", err)
 	}
 	if time.Since(start) > 5*time.Second {

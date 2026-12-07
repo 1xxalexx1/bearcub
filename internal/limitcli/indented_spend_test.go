@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/1xxalexx1/bear/internal/resume"
+	"github.com/1xxalexx1/bearcub/internal/resume"
 )
 
 // A billing line whose logical line starts with spaces, or sits inside a box

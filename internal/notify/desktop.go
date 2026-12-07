@@ -21,7 +21,7 @@ const osaScript = "on run argv\n" +
 type Backend int
 
 const (
-	BackendNotifySend Backend = iota + 1 // notify-send -a bear TITLE BODY
+	BackendNotifySend Backend = iota + 1 // notify-send -a bearcub TITLE BODY
 	BackendOSAScript                     // osascript -e SCRIPT TITLE BODY (macOS)
 )
 

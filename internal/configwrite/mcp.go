@@ -13,8 +13,8 @@ import (
 	tomledit "github.com/npikall/toml-edit"
 	"github.com/npikall/toml-edit/eval"
 
-	"github.com/1xxalexx1/bear/internal/agentconfig"
-	"github.com/1xxalexx1/bear/internal/canon"
+	"github.com/1xxalexx1/bearcub/internal/agentconfig"
+	"github.com/1xxalexx1/bearcub/internal/canon"
 )
 
 // ownedFile is the ownership record for one agent, under the canonical
@@ -31,7 +31,7 @@ func ownedFile(canonRoot, agent string) string {
 // global target: see globalMCP. For Claude's project .mcp.json, only the
 // servers imported from that same project are written.
 func planMCP(agent string, res canon.Resolved, store canon.Store, home, project string) ([]Change, error) {
-	// An empty desired list still runs for codex and claude: servers bear
+	// An empty desired list still runs for codex and claude: servers bearcub
 	// owns and that were dropped from the profile must be removed.
 	switch agent {
 	case "codex":
@@ -81,7 +81,7 @@ func globalMCP(agent string, res canon.Resolved, target string) (canon.Resolved,
 			out = append(out, conflict(agent, target, fmt.Sprintf("MCP server %s: relative command %q refused for a global target", m.Name, m.Command)))
 			continue
 		case m.IsUnknown():
-			out = append(out, unsupported(agent, fmt.Sprintf("MCP server %s: scope unknown (not trusted): not written to a global config; run bear config trust %s to review and trust it", m.Name, m.Name)))
+			out = append(out, unsupported(agent, fmt.Sprintf("MCP server %s: scope unknown (not trusted): not written to a global config; run bearcub config trust %s to review and trust it", m.Name, m.Name)))
 			continue
 		case m.IsProject() && !m.AllowGlobal:
 			out = append(out, unsupported(agent, fmt.Sprintf("MCP server %s from %s (project) not written: project-scope servers never go to a global config (set allow_global = true in mcp.toml to opt in)", m.Name, m.Source)))
@@ -104,7 +104,7 @@ func ownProjectMCP(res canon.Resolved, project string) (canon.Resolved, []Change
 	var out []Change
 	for _, m := range res.MCP {
 		if m.IsUnknown() {
-			out = append(out, unsupported("claude", fmt.Sprintf("MCP server %s: scope unknown (not trusted): not written to a project file; run bear config trust %s to review and trust it", m.Name, m.Name)))
+			out = append(out, unsupported("claude", fmt.Sprintf("MCP server %s: scope unknown (not trusted): not written to a project file; run bearcub config trust %s to review and trust it", m.Name, m.Name)))
 			continue
 		}
 		if m.IsProject() {
@@ -137,7 +137,7 @@ type mcpClass struct {
 const adoptOwned = "adopt existing identical MCP server"
 
 // classify decides what to do for each desired server. An existing entry with
-// the same name is a conflict unless bear recorded it, or it is identical to
+// the same name is a conflict unless bearcub recorded it, or it is identical to
 // the canonical server (same shape, env by names), in which case it is adopted:
 // recorded as owned, never edited. Owned servers that are no longer desired
 // are removed, unless keep says they stay in place: then they are neither
@@ -151,7 +151,7 @@ func classify(desired []canon.MCPServer, owned map[string]bool, exists func(stri
 	for _, s := range sorted {
 		if s.Redacted {
 			// Writing it back would put "<redacted>" into the agent's config.
-			// An entry bear already wrote is kept as it is, never removed.
+			// An entry bearcub already wrote is kept as it is, never removed.
 			c.unsupported = append(c.unsupported, s.Name+": server has redacted secrets in args; manage it in the agent's own config")
 			if owned[s.Name] {
 				want[s.Name] = true
@@ -189,8 +189,8 @@ func classify(desired []canon.MCPServer, owned map[string]bool, exists func(stri
 }
 
 // keepFunc says which owned entries stay in place for one agent's target. Two
-// cases keep them, and neither removes anything bear wrote:
-//   - the profile has no mcp key: bear manages no MCP for the agent now, but
+// cases keep them, and neither removes anything bearcub wrote:
+//   - the profile has no mcp key: bearcub manages no MCP for the agent now, but
 //     the user has not said to remove its entries (mcp = [] does that);
 //   - the server is not trusted: its scope is unknown, or (global targets only)
 //     it is project-scoped without allow_global.
@@ -219,7 +219,7 @@ func keptNotes(agent string, c mcpClass, store canon.Store) []Change {
 		return nil
 	}
 	if p, ok := store.Profiles[agent]; ok && p.MCP == nil {
-		return []Change{unsupported(agent, fmt.Sprintf("profiles/%s.toml has no mcp key: bear's entries are kept; set mcp = [] to remove them", agent))}
+		return []Change{unsupported(agent, fmt.Sprintf("profiles/%s.toml has no mcp key: bearcub's entries are kept; set mcp = [] to remove them", agent))}
 	}
 	var unk, pj []string
 	for _, n := range c.kept {
@@ -265,12 +265,12 @@ func (c mcpClass) ownedText(agent string) string {
 	if len(c.adopt) > 0 {
 		return adoptOwned
 	}
-	return "ownership record for " + agent + " MCP entries (bear state)"
+	return "ownership record for " + agent + " MCP entries (bearcub state)"
 }
 
 func sortedMapKeysBool(m map[string]bool) []string { return sortedMapKeys(m) }
 
-// readOwned returns the server names bear recorded for target. A record
+// readOwned returns the server names bearcub recorded for target. A record
 // written for a different target (another project) counts as empty.
 func readOwned(canonRoot, agent, target string) (map[string]bool, error) {
 	out := map[string]bool{}
@@ -421,7 +421,7 @@ func planCodexMCP(res canon.Resolved, store canon.Store, home string) ([]Change,
 		out = append(out, *oc)
 	}
 	for _, n := range c.conflicts {
-		out = append(out, conflict(agent, path, "mcp server "+n+" exists and is not managed by bear"))
+		out = append(out, conflict(agent, path, "mcp server "+n+" exists and is not managed by bearcub"))
 	}
 	for _, u := range c.unsupported {
 		out = append(out, unsupported(agent, "mcp "+u))
@@ -462,12 +462,12 @@ func codexDesired(s canon.MCPServer) map[string]any {
 	return m
 }
 
-// codexManagedKeys are the keys of a Codex server table that bear sets. Any
+// codexManagedKeys are the keys of a Codex server table that bearcub sets. Any
 // other key in the table (http_headers, bearer_token_env_var, enabled, env,
 // ...) was added by the user and is kept by mergeCodex.
 var codexManagedKeys = []string{"command", "args", "url", "env_vars"}
 
-// mergeCodex updates an existing [mcp_servers.<name>] table that bear owns.
+// mergeCodex updates an existing [mcp_servers.<name>] table that bearcub owns.
 // Managed keys are set to the canonical values, or removed when the canonical
 // server does not have them (a stdio server that became http loses command,
 // args and env_vars). Every other key is left as the user wrote it.
@@ -536,7 +536,7 @@ func canonShape(s canon.MCPServer) mcpShape {
 }
 
 // entryShape reads one existing server (a Codex table or a Claude object).
-// Keys bear does not model make the entry not identical, so a server with
+// Keys bearcub does not model make the entry not identical, so a server with
 // extra settings (enabled, cwd, headers, ...) is never adopted. extra lists the
 // format's own keys beyond command, args, url and env.
 func entryShape(m map[string]any, extra ...string) (mcpShape, bool) {
@@ -737,7 +737,7 @@ func planClaudeMCP(res canon.Resolved, store canon.Store, project string) ([]Cha
 		out = append(out, *oc)
 	}
 	for _, n := range c.conflicts {
-		out = append(out, conflict(agent, path, "mcp server "+n+" exists and is not managed by bear"))
+		out = append(out, conflict(agent, path, "mcp server "+n+" exists and is not managed by bearcub"))
 	}
 	for _, u := range c.unsupported {
 		out = append(out, unsupported(agent, "mcp "+u))
@@ -746,13 +746,13 @@ func planClaudeMCP(res canon.Resolved, store canon.Store, project string) ([]Cha
 	return out, nil
 }
 
-// claudeManagedKeys are the keys of a .mcp.json server that bear sets. Other
+// claudeManagedKeys are the keys of a .mcp.json server that bearcub sets. Other
 // keys (headers, oauth, ...) were added by the user and are kept.
 var claudeManagedKeys = []string{"type", "command", "args", "url"}
 
 // mergeClaudeEntry returns the .mcp.json entry for s. An existing entry (raw,
-// nil when absent) keeps every key bear does not manage. Managed keys are set
-// to the canonical values or removed. In env, bear manages only two kinds of
+// nil when absent) keeps every key bearcub does not manage. Managed keys are set
+// to the canonical values or removed. In env, bearcub manages only two kinds of
 // entry: one whose value is exactly its own "${NAME}" reference (the form
 // claudeDesired writes), which is dropped when the canonical server no longer
 // asks for it, and one that is absent, which is written. Any other value under
@@ -795,8 +795,8 @@ func mergeClaudeEntry(raw json.RawMessage, s canon.MCPServer) (json.RawMessage, 
 		}
 	}
 	for k, v := range wantEnv {
-		// A value that is not bear's own "${NAME}" reference is the user's
-		// literal, even under a name bear wants. It is kept as it is.
+		// A value that is not bearcub's own "${NAME}" reference is the user's
+		// literal, even under a name bearcub wants. It is kept as it is.
 		if cur, ok := env[k]; ok && string(cur) != `"${`+k+`}"` {
 			continue
 		}

@@ -1,15 +1,15 @@
-# bear — spec
+# bearcub — spec
 
 A terminal UI that unifies the coding agents already installed on the machine
 (Claude Code, Codex, Mistral Vibe, Gemini/Antigravity, OpenCode, Hermes, ...)
 behind one nicer interface, with one place to manage their system prompts,
 skills and MCP servers, and herdr-style multi-pane layouts.
 
-bear is a **front-end and config manager, not an agent**. It never talks to a
+bearcub is a **front-end and config manager, not an agent**. It never talks to a
 model provider itself. Every model request is made by the real, unmodified
 vendor CLI running as a child process under the user's own login.
 
-Working name: `bear` (a gathering of agents). Rename freely.
+Working name: `bearcub` (a gathering of agents). Rename freely.
 
 ## 1. Goals
 
@@ -22,14 +22,14 @@ Working name: `bear` (a gathering of agents). Rename freely.
 5. API-key presets (OpenCode Zen, OpenCode Go, OpenRouter for now) so an
    agent can be launched against a pay-per-use/API provider in one keypress.
 6. Zero ToS exposure: no subscription credential handling, no direct API
-   calls from bear, no modified binaries.
+   calls from bearcub, no modified binaries.
 
 ## 2. Non-goals
 
-- Not a model router, proxy, or API client. bear may hold user-supplied API
+- Not a model router, proxy, or API client. bearcub may hold user-supplied API
   keys (see §4.4) but only ever hands them to an agent CLI; it never makes a
   model request itself.
-- Not a replacement agent loop. bear does not implement tools, edits, or
+- Not a replacement agent loop. bearcub does not implement tools, edits, or
   permissions logic — the underlying agent does.
 - Not hosted / multi-user. Local, personal, single-user.
 - No bundling or redistributing vendor CLIs. The user installs them.
@@ -38,7 +38,7 @@ Working name: `bear` (a gathering of agents). Rename freely.
 ## 3. ToS constraints (hard rules)
 
 Researched 2026-11-29. See `docs/tos.md` for quotes and sources. Summary of
-what keeps bear compliant:
+what keeps bearcub compliant:
 
 | Rule | Why |
 |---|---|
@@ -46,17 +46,17 @@ what keeps bear compliant:
 | Never read, copy, store, refresh, or forward OAuth tokens / session files | Anthropic: developers "may not collect, store, or intermediate Claude.ai credentials or session tokens". Google: using CLI OAuth from third-party software is a violation. |
 | Login always happens inside the vendor CLI's own flow | Anthropic: "sign-in ... must complete through Anthropic's own flow." |
 | Never call provider HTTP APIs directly, never use vendor SDKs with subscription auth | That is exactly the "third-party harness" pattern that got OpenClaw users blocked/banned. |
-| API keys (user's own, from the provider's console) are fine, but only passed to an agent CLI via env/config | API-key auth is the route vendors point third-party tools to. bear still never calls the API itself. |
+| API keys (user's own, from the provider's console) are fine, but only passed to an agent CLI via env/config | API-key auth is the route vendors point third-party tools to. bearcub still never calls the API itself. |
 | No Claude Agent SDK / ACP adapters built on it for subscription use | Anthropic's Feb 2026 wording names the Agent SDK as not permitted with consumer OAuth outside their products. Use the `claude` binary itself. |
 | Personal, ordinary, individual usage; no reselling, no hosted service | Subscription limits assume "ordinary, individual usage". Commercial distribution with Claude Code preinstalled needs Commercial Terms. |
-| Don't use vendor names/logos as bear's branding | Trademark / Anthropic's naming guidance. |
+| Don't use vendor names/logos as bearcub's branding | Trademark / Anthropic's naming guidance. |
 
 Anything that would break one of these rules is out of scope, full stop.
 
 ## 4. Architecture
 
 ```
-┌─────────────────────── bear (Go, Bubble Tea) ────────────────────────┐
+┌─────────────────────── bearcub (Go, Bubble Tea) ────────────────────────┐
 │  UI layer: workspaces → tabs → panes, chat view, config manager        │
 │  ─────────────────────────────────────────────────────────────────────│
 │  Session layer: one Session per pane, backend-agnostic event stream    │
@@ -68,7 +68,7 @@ Anything that would break one of these rules is out of scope, full stop.
 │                 (claude -p --output-format stream-json,                │
 │                  codex app-server / codex exec --json)                 │
 │  ─────────────────────────────────────────────────────────────────────│
-│  Config layer: canonical store (~/.config/bear) → per-agent writers  │
+│  Config layer: canonical store (~/.config/bearcub) → per-agent writers  │
 └────────────────────────────────────────────────────────────────────────┘
           │ spawns (child processes, user's own env & login)
           ▼
@@ -77,12 +77,12 @@ Anything that would break one of these rules is out of scope, full stop.
 
 ### 4.1 Transports
 
-- **PTY (universal fallback).** Every agent works on day one: bear embeds a
+- **PTY (universal fallback).** Every agent works on day one: bearcub embeds a
   terminal emulator (see §6 candidates; `creack/pty` for spawn) and
   renders the agent's real TUI inside a pane. This is the herdr mode.
 - **ACP (preferred for "nicer UI").** Agent Client Protocol over stdio, using
   only the vendor's own official ACP entrypoint (e.g. Mistral's `vibe-acp`).
-  bear renders messages, tool calls, diffs, and permission prompts itself.
+  bearcub renders messages, tool calls, diffs, and permission prompts itself.
   This is how Vibe gets a better face.
 - **Native structured mode.** For agents without first-party ACP, use their
   official machine-readable mode (`claude -p --output-format stream-json
@@ -109,11 +109,11 @@ Workspace (a project dir) ─┬─ Tab ─┬─ Pane: Session(agent=vibe, tran
 
 ### 4.3 Config manager
 
-Canonical store under `~/.config/bear/`:
+Canonical store under `~/.config/bearcub/`:
 
 ```
-~/.config/bear/
-  config.toml            # bear settings, keybinds, theme, enabled agents
+~/.config/bearcub/
+  config.toml            # bearcub settings, keybinds, theme, enabled agents
   prompts/               # shared instruction fragments (markdown)
   skills/<name>/SKILL.md # canonical skills
   mcp.toml               # canonical MCP server list
@@ -135,10 +135,10 @@ Rules for writers:
 - **Never touch auth fields or credential files.** Writers only edit the
   sections they own.
 - Show a diff and require confirmation before writing.
-- Back up the original file first; support `bear config restore`.
+- Back up the original file first; support `bearcub config restore`.
 - Import mode: read existing per-agent config into the canonical store so the
   user doesn't start from zero.
-- Drift detection: show when an agent's native config was edited outside bear.
+- Drift detection: show when an agent's native config was edited outside bearcub.
 
 ### 4.4 API-key provider presets
 
@@ -160,16 +160,16 @@ Key handling rules:
   keyring library in §6), keyed by preset name. Alternative: the preset references
   an env var the user already exports (`key = "env:OPENROUTER_API_KEY"`).
 - Keys never go into `config.toml`, the canonical config store, logs, crash
-  reports, or any agent's native config file written by bear. They exist
+  reports, or any agent's native config file written by bearcub. They exist
   only in the child process environment.
 - UI masks keys (`sk-or-…a1b2`) and offers set / replace / delete / test.
   "Test" means launching the CLI and checking it starts authenticated, not
-  bear calling the API.
-- Presets are data (`~/.config/bear/presets.toml`), so adding a provider
+  bearcub calling the API.
+- Presets are data (`~/.config/bearcub/presets.toml`), so adding a provider
   later is a new entry, not new code, unless the CLI needs a special flag.
 
 ```toml
-# ~/.config/bear/presets.toml
+# ~/.config/bearcub/presets.toml
 [[preset]]
 name = "openrouter"
 agent = "opencode"

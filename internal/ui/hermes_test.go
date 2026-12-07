@@ -9,8 +9,8 @@ import (
 
 	tea "github.com/charmbracelet/bubbletea"
 
-	"github.com/1xxalexx1/bear/internal/agents"
-	"github.com/1xxalexx1/bear/internal/resume"
+	"github.com/1xxalexx1/bearcub/internal/agents"
+	"github.com/1xxalexx1/bearcub/internal/resume"
 )
 
 // hermesModel is a model whose only agent is hermes with an ACP entrypoint,
@@ -61,7 +61,7 @@ func TestHermesPickerRowIsChatACP(t *testing.T) {
 	}
 }
 
-// The open-chat flow is initialize and session/new only. bear never calls
+// The open-chat flow is initialize and session/new only. bearcub never calls
 // authenticate: login happens inside the vendor CLI (AGENTS.md rule 5).
 func TestOpenHermesChatNeverAuthenticates(t *testing.T) {
 	f := newFakeACP(t, false)

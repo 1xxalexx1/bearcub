@@ -13,10 +13,10 @@ import (
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/charmbracelet/x/ansi"
 
-	"github.com/1xxalexx1/bear/internal/agents"
-	"github.com/1xxalexx1/bear/internal/presets"
-	"github.com/1xxalexx1/bear/internal/pty"
-	"github.com/1xxalexx1/bear/internal/secrets"
+	"github.com/1xxalexx1/bearcub/internal/agents"
+	"github.com/1xxalexx1/bearcub/internal/presets"
+	"github.com/1xxalexx1/bearcub/internal/pty"
+	"github.com/1xxalexx1/bearcub/internal/secrets"
 )
 
 // pickyStore is an in-memory store whose reads fail for one preset, as a
@@ -102,10 +102,10 @@ func pickerFixture(t *testing.T, store secrets.Store) Model {
 	path := writeFakeAgent(t, "hermes")
 	list := []agents.Agent{hermesAgent(path)}
 	ps := []presets.Preset{
-		{Name: "hermes-kr", Agent: "hermes", KeyEnv: "BEAR_TEST_KEY", Key: presets.KeyKeyring},
-		{Name: "hermes-empty", Agent: "hermes", KeyEnv: "BEAR_TEST_EMPTY", Key: presets.KeyKeyring, Model: "vendor/model-x"},
-		{Name: "hermes-env", Agent: "hermes", KeyEnv: "BEAR_FAKE_KEY", Key: "env:BEAR_FAKE_KEY",
-			Env: map[string]string{"BEAR_FAKE_BASE": "https://example.invalid/v1"}},
+		{Name: "hermes-kr", Agent: "hermes", KeyEnv: "BEARCUB_TEST_KEY", Key: presets.KeyKeyring},
+		{Name: "hermes-empty", Agent: "hermes", KeyEnv: "BEARCUB_TEST_EMPTY", Key: presets.KeyKeyring, Model: "vendor/model-x"},
+		{Name: "hermes-env", Agent: "hermes", KeyEnv: "BEARCUB_FAKE_KEY", Key: "env:BEARCUB_FAKE_KEY",
+			Env: map[string]string{"BEARCUB_FAKE_BASE": "https://example.invalid/v1"}},
 		{Name: "vibe-kr", Agent: "vibe", KeyEnv: "VIBE_KEY", Key: presets.KeyKeyring},
 	}
 	m := presetModel(t, list, ps, store, []string{"PATH=" + os.Getenv("PATH"), "HOME=" + t.TempDir()})
@@ -128,8 +128,8 @@ func TestPresetsPaneListsEachStatus(t *testing.T) {
 		"hermes-empty  agent hermes (found)",
 		"key keyring · missing",
 		"model vendor/model-x",
-		"key env:BEAR_FAKE_KEY · env BEAR_FAKE_KEY unset",
-		"env BEAR_FAKE_BASE",
+		"key env:BEARCUB_FAKE_KEY · env BEARCUB_FAKE_KEY unset",
+		"env BEARCUB_FAKE_BASE",
 		"vibe-kr  agent vibe (not found)",
 		"key keyring · keyring unavailable",
 	} {
@@ -250,7 +250,7 @@ func TestPresetsSetIsRefusedForEnvPresets(t *testing.T) {
 	if s.mode != presetsList {
 		t.Fatal("s opened the input for an env preset")
 	}
-	if !strings.Contains(s.notice, "export BEAR_FAKE_KEY") {
+	if !strings.Contains(s.notice, "export BEARCUB_FAKE_KEY") {
 		t.Fatalf("notice %q", s.notice)
 	}
 }
@@ -306,7 +306,7 @@ func TestPresetsTestReportsLengthOnly(t *testing.T) {
 	m, cmd := press(t, m, tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'t'}})
 	m = feedPresets(t, m, cmd)
 
-	want := "ok: BEAR_TEST_KEY would be set (" + strconv.Itoa(len(canaryKey)) + " chars)"
+	want := "ok: BEARCUB_TEST_KEY would be set (" + strconv.Itoa(len(canaryKey)) + " chars)"
 	s := presetsPaneOf(t, m)
 	if s.notice != want {
 		t.Fatalf("notice %q, want %q", s.notice, want)
@@ -320,7 +320,7 @@ func TestPresetsTestNamesTheMissingKey(t *testing.T) {
 	m, cmd := press(t, m, tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'t'}})
 	m = feedPresets(t, m, cmd)
 	s := presetsPaneOf(t, m)
-	if s.notice != "preset hermes-env: key not set — export BEAR_FAKE_KEY" {
+	if s.notice != "preset hermes-env: key not set — export BEARCUB_FAKE_KEY" {
 		t.Fatalf("notice %q", s.notice)
 	}
 }
@@ -350,7 +350,7 @@ func TestPresetsLaunchReusesPresetLaunch(t *testing.T) {
 	}
 	// Run the launch: the start command resolves the key itself.
 	runLaunch(t, cmd)
-	if !envHas(gotEnv, "BEAR_TEST_KEY="+canaryKey) {
+	if !envHas(gotEnv, "BEARCUB_TEST_KEY="+canaryKey) {
 		t.Fatal("launch did not pass the stored key to the child environment")
 	}
 	if strings.Join(gotArgs, " ") != "--yolo" {
@@ -391,7 +391,7 @@ func TestPresetsLaunchNeedsTheAgent(t *testing.T) {
 func TestPresetsReloadReadsTheFile(t *testing.T) {
 	dir := t.TempDir()
 	path := filepath.Join(dir, "presets.toml")
-	toml := "[[preset]]\nname = \"fresh\"\nagent = \"hermes\"\nkey_env = \"BEAR_TEST_KEY\"\nkey = \"keyring\"\n"
+	toml := "[[preset]]\nname = \"fresh\"\nagent = \"hermes\"\nkey_env = \"BEARCUB_TEST_KEY\"\nkey = \"keyring\"\n"
 	if err := os.WriteFile(path, []byte(toml), 0o600); err != nil {
 		t.Fatal(err)
 	}

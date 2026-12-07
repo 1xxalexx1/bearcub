@@ -9,10 +9,10 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/1xxalexx1/bear/internal/agentconfig"
-	"github.com/1xxalexx1/bear/internal/canon"
-	"github.com/1xxalexx1/bear/internal/configwrite"
-	"github.com/1xxalexx1/bear/internal/sanitize"
+	"github.com/1xxalexx1/bearcub/internal/agentconfig"
+	"github.com/1xxalexx1/bearcub/internal/canon"
+	"github.com/1xxalexx1/bearcub/internal/configwrite"
+	"github.com/1xxalexx1/bearcub/internal/sanitize"
 )
 
 // cmdImport is the staged import: read, show what would be saved, then save on
@@ -189,7 +189,7 @@ func printUnknownNotice(w io.Writer, s canon.Store) {
 	}
 	fmt.Fprintf(w, "Not trusted yet: %d MCP server(s) of unknown origin (the store was written before scopes were recorded): %s\n",
 		len(names), strings.Join(names, ", "))
-	fmt.Fprintf(w, "They are not written to any global config. Review and trust each with: bear config trust <name>\n\n")
+	fmt.Fprintf(w, "They are not written to any global config. Review and trust each with: bearcub config trust <name>\n\n")
 }
 
 func cmdShow(args []string, env Env) int {
@@ -233,7 +233,7 @@ func showStore(env Env, verbose bool) int {
 	w := env.Stdout
 	fmt.Fprintf(w, "Canonical store: %s\n", env.CanonRoot)
 	if empty {
-		fmt.Fprintln(w, "  (empty: run `bear config import` first)")
+		fmt.Fprintln(w, "  (empty: run `bearcub config import` first)")
 		return exitOK
 	}
 	fmt.Fprintf(w, "\nPrompts (%d):\n", len(s.Prompts))
@@ -276,7 +276,7 @@ func showAgent(env Env, agent string) int {
 		return fail(env, "%v", err)
 	}
 	if empty {
-		return fail(env, "no canonical store in %s; run `bear config import` first", env.CanonRoot)
+		return fail(env, "no canonical store in %s; run `bearcub config import` first", env.CanonRoot)
 	}
 	r, err := s.Resolve(agent)
 	if err != nil {
@@ -387,7 +387,7 @@ func cmdApply(args []string, env Env) int {
 	fmt.Fprintf(env.Stdout, "Applied %d changes.\n", len(act))
 	if ts != "" {
 		fmt.Fprintf(env.Stdout, "Backup timestamp: %s\n", ts)
-		fmt.Fprintf(env.Stdout, "Restore with: bear config restore %s\n", ts)
+		fmt.Fprintf(env.Stdout, "Restore with: bearcub config restore %s\n", ts)
 	}
 	return exitOK
 }
@@ -396,7 +396,7 @@ func cmdRestore(args []string, env Env) int {
 	fs := newFlagSet("restore", env)
 	list := fs.Bool("list", false, "list backups")
 	yes := fs.Bool("yes", false, "restore without asking")
-	force := fs.Bool("force", false, "restore only bear's lines in files changed since the apply, if they are still where bear put them")
+	force := fs.Bool("force", false, "restore only bearcub's lines in files changed since the apply, if they are still where bearcub put them")
 	pos, err := parseArgs(fs, args)
 	if err != nil {
 		return exitError
@@ -428,7 +428,7 @@ func cmdRestore(args []string, env Env) int {
 	fmt.Fprintf(env.Stdout, "Backup %s covers: %s\n", ts, strings.Join(configwrite.BackupAgents(dir), ", "))
 	question := "Restore this backup? Files it saved are overwritten with their original bytes."
 	if *force {
-		question = "Restore this backup with --force? Only the lines bear wrote are reversed; your other edits are kept."
+		question = "Restore this backup with --force? Only the lines bearcub wrote are reversed; your other edits are kept."
 	}
 	if !*yes && !confirm(env, question) {
 		fmt.Fprintln(env.Stdout, "Aborted. Nothing written.")

@@ -10,9 +10,9 @@ import (
 
 	tea "github.com/charmbracelet/bubbletea"
 
-	"github.com/1xxalexx1/bear/internal/acp"
-	"github.com/1xxalexx1/bear/internal/agents"
-	"github.com/1xxalexx1/bear/internal/sanitize"
+	"github.com/1xxalexx1/bearcub/internal/acp"
+	"github.com/1xxalexx1/bearcub/internal/agents"
+	"github.com/1xxalexx1/bearcub/internal/sanitize"
 )
 
 func TestRedactPatterns(t *testing.T) {
@@ -32,7 +32,7 @@ func TestRedactPatterns(t *testing.T) {
 
 // TestChatStderrTokenIsNotShown is the regression test for a child that prints
 // an API key to stderr and exits 1. Before the fix the stderr tail showed the
-// key in the transcript. The child is a real process, with no bear-injected
+// key in the transcript. The child is a real process, with no bearcub-injected
 // env, so the key is only what the child itself prints.
 func TestChatStderrTokenIsNotShown(t *testing.T) {
 	const key = "sk-test-AbCdEf0123456789XyZ"

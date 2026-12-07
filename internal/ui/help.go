@@ -19,9 +19,9 @@ import (
 	"github.com/charmbracelet/lipgloss"
 	"github.com/charmbracelet/x/ansi"
 
-	"github.com/1xxalexx1/bear/internal/resume"
-	"github.com/1xxalexx1/bear/internal/safefile"
-	"github.com/1xxalexx1/bear/internal/sanitize"
+	"github.com/1xxalexx1/bearcub/internal/resume"
+	"github.com/1xxalexx1/bearcub/internal/safefile"
+	"github.com/1xxalexx1/bearcub/internal/sanitize"
 )
 
 // keyBinding is one line of the help: the keys and what they do.
@@ -204,7 +204,7 @@ func helpContent(m Model) []string {
 		}
 	}
 
-	group("Config (~/.config/bear/config.toml, or XDG_CONFIG_HOME)", helpConfigRows(m))
+	group("Config (~/.config/bearcub/config.toml, or XDG_CONFIG_HOME)", helpConfigRows(m))
 
 	group(expandPrefix("Prefix keys ({prefix}, then the key)", name), expandBindings(prefixBindings, name))
 
@@ -288,7 +288,7 @@ func helpContent(m Model) []string {
 		{"click a tab label", "switch to that tab"},
 		{"wheel", "scroll a chat or a picker"},
 		{"wheel / click in a PTY", "forwarded only when the agent asked for mouse input"},
-		{"shift + drag", "select text in the terminal (bypasses bear's mouse)"},
+		{"shift + drag", "select text in the terminal (bypasses bearcub's mouse)"},
 	})
 
 	var cmds []keyBinding
@@ -422,7 +422,7 @@ func overlayHelp(frame []string, m Model, w, h int) []string {
 		out[i] = strings.Repeat(" ", w)
 	}
 	if h >= 2 {
-		out[0] = padCells(m.theme.Head.Render(" bear · key bindings"), w)
+		out[0] = padCells(m.theme.Head.Render(" bearcub · key bindings"), w)
 	}
 	body := helpContent(m)
 	rows := max(0, h-2)

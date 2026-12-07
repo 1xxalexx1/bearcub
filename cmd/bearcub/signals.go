@@ -9,7 +9,7 @@ import (
 
 	tea "github.com/charmbracelet/bubbletea"
 
-	"github.com/1xxalexx1/bear/internal/ui"
+	"github.com/1xxalexx1/bearcub/internal/ui"
 )
 
 // forwardSignals hands the process signals to the program until stop is
@@ -19,7 +19,7 @@ import (
 // quit has begun, a SIGINT is a second term signal: it is sent as
 // ui.TermMsg{SIGINT}, which saves at once and exits 130.
 //
-// SIGHUP is only caught when it is not ignored when bear starts. signal.Notify
+// SIGHUP is only caught when it is not ignored when bearcub starts. signal.Notify
 // would otherwise undo an ignore set by the parent (nohup, `trap "" HUP`).
 func forwardSignals(p *tea.Program) (stop func()) {
 	want := []os.Signal{syscall.SIGINT, syscall.SIGTERM}

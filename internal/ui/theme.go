@@ -12,12 +12,12 @@ import (
 	tomledit "github.com/npikall/toml-edit"
 	"github.com/npikall/toml-edit/eval"
 
-	"github.com/1xxalexx1/bear/internal/mdlite"
-	"github.com/1xxalexx1/bear/internal/resume"
-	"github.com/1xxalexx1/bear/internal/safefile"
+	"github.com/1xxalexx1/bearcub/internal/mdlite"
+	"github.com/1xxalexx1/bearcub/internal/resume"
+	"github.com/1xxalexx1/bearcub/internal/safefile"
 )
 
-// Theme is every style bear draws its own chrome with: borders, tabs,
+// Theme is every style bearcub draws its own chrome with: borders, tabs,
 // badges, the picker, chat panes, the palette and the status line. Rendering
 // reads the theme from the model; it holds no state of its own. Agent output
 // in PTY panes keeps the colours the agent chose.
@@ -53,7 +53,7 @@ const (
 // themeNames lists the built-in themes in palette order.
 var themeNames = []string{themeDefault, themeLight, themeMono}
 
-// DefaultTheme is the look bear has always had: 256-colour, for dark terminals.
+// DefaultTheme is the look bearcub has always had: 256-colour, for dark terminals.
 func DefaultTheme() Theme {
 	fg := func(c string) lipgloss.Style { return lipgloss.NewStyle().Foreground(lipgloss.Color(c)) }
 	bold := func(c string) lipgloss.Style { return fg(c).Bold(true) }

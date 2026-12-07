@@ -8,11 +8,11 @@ import (
 
 	tea "github.com/charmbracelet/bubbletea"
 
-	"github.com/1xxalexx1/bear/internal/pty"
+	"github.com/1xxalexx1/bearcub/internal/pty"
 )
 
 // ptyStartFunc starts an agent binary with args on a PTY, in directory dir
-// (cmd.Dir; empty means bear's own). env is the child's full environment;
+// (cmd.Dir; empty means bearcub's own). env is the child's full environment;
 // nil inherits the user's. Tests replace it to check the arguments,
 // directory and environment without running a real agent.
 type ptyStartFunc func(path, dir string, args []string, env []string, cols, rows int) (*pty.Session, error)

@@ -60,7 +60,7 @@ func TestPrintVersionAndDispatch(t *testing.T) {
 			t.Fatalf("%v: code %d, handled %v", args, code, handled)
 		}
 		s := out.String()
-		if !strings.HasPrefix(s, "bear ") || !strings.Contains(s, "\ngo "+runtime.Version()+"\n") {
+		if !strings.HasPrefix(s, "bearcub ") || !strings.Contains(s, "\ngo "+runtime.Version()+"\n") {
 			t.Fatalf("%v printed %q", args, s)
 		}
 	}
@@ -69,7 +69,7 @@ func TestPrintVersionAndDispatch(t *testing.T) {
 func TestHelpListsVersion(t *testing.T) {
 	var out, errw bytes.Buffer
 	dispatch([]string{"--help"}, strings.NewReader(""), &out, &errw)
-	if !strings.Contains(out.String(), "--version") || !strings.Contains(out.String(), "bear version") {
+	if !strings.Contains(out.String(), "--version") || !strings.Contains(out.String(), "bearcub version") {
 		t.Fatalf("help lacks version:\n%s", out.String())
 	}
 }

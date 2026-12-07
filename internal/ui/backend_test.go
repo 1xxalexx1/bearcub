@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/1xxalexx1/bear/internal/acp"
+	"github.com/1xxalexx1/bearcub/internal/acp"
 )
 
 // eventsClient is a chatClient whose events the test feeds. Close ends the

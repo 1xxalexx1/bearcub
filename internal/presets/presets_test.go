@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/1xxalexx1/bear/internal/secrets"
+	"github.com/1xxalexx1/bearcub/internal/secrets"
 )
 
 // canary is a fake key. Tests assert it never appears in any output.
@@ -100,7 +100,7 @@ func TestDefaultPathRespectsXDG(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if want := filepath.Join(xdg, "bear", "presets.toml"); got != want {
+	if want := filepath.Join(xdg, "bearcub", "presets.toml"); got != want {
 		t.Fatalf("got %s, want %s", got, want)
 	}
 }
@@ -114,7 +114,7 @@ func TestDefaultPathFallsBackToHome(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		if want := filepath.Join(home, ".config", "bear", "presets.toml"); got != want {
+		if want := filepath.Join(home, ".config", "bearcub", "presets.toml"); got != want {
 			t.Fatalf("XDG=%q: got %s, want %s", xdg, got, want)
 		}
 	}

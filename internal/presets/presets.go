@@ -1,5 +1,5 @@
 // Package presets loads API-key provider presets (SPEC.md §4.4) from
-// ~/.config/bear/presets.toml and builds the child-process environment for
+// ~/.config/bearcub/presets.toml and builds the child-process environment for
 // them. It never calls a model API, and presets never carry a secret value:
 // a key is either in the OS keyring (key = "keyring") or in an env var the
 // user already exports (key = "env:VARNAME").
@@ -16,8 +16,8 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/1xxalexx1/bear/internal/safefile"
-	"github.com/1xxalexx1/bear/internal/sanitize"
+	"github.com/1xxalexx1/bearcub/internal/safefile"
+	"github.com/1xxalexx1/bearcub/internal/sanitize"
 )
 
 // KeyKeyring is the Key value for a secret stored in the OS keyring.
@@ -79,8 +79,8 @@ func Defaults() []Preset {
 	}
 }
 
-// DefaultPath returns $XDG_CONFIG_HOME/bear/presets.toml, or
-// ~/.config/bear/presets.toml when XDG_CONFIG_HOME is unset or not absolute.
+// DefaultPath returns $XDG_CONFIG_HOME/bearcub/presets.toml, or
+// ~/.config/bearcub/presets.toml when XDG_CONFIG_HOME is unset or not absolute.
 func DefaultPath() (string, error) {
 	base := os.Getenv("XDG_CONFIG_HOME")
 	if !filepath.IsAbs(base) {
@@ -90,7 +90,7 @@ func DefaultPath() (string, error) {
 		}
 		base = filepath.Join(home, ".config")
 	}
-	return filepath.Join(base, "bear", "presets.toml"), nil
+	return filepath.Join(base, "bearcub", "presets.toml"), nil
 }
 
 // Refusals from safefile.ReadFile, kept under their old names for callers.
@@ -246,7 +246,7 @@ var secretNameParts = []string{"KEY", "TOKEN", "SECRET", "PASSWORD", "AUTH", "CR
 
 // bearerValueRe flags any "Bearer <value>" in a preset value. Redact only
 // masks Bearer values that look like tokens, but a preset value is config that
-// bear writes, so any Bearer credential is refused here.
+// bearcub writes, so any Bearer credential is refused here.
 var bearerValueRe = regexp.MustCompile(`Bearer\s+\S+`)
 
 // keyLikeRunRe matches a run of 32 or more key characters: letters, digits, '_',

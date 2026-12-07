@@ -12,7 +12,7 @@ package ui
 // injects a secret, mask that exact value too, by building a replacer at
 // launch and keeping only the replacer in the pane.
 
-import "github.com/1xxalexx1/bear/internal/sanitize"
+import "github.com/1xxalexx1/bearcub/internal/sanitize"
 
 // redactPatterns replaces every token-shaped string in s.
 func redactPatterns(s string) string { return sanitize.Redact(s) }

@@ -9,8 +9,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/1xxalexx1/bear/internal/layouts"
-	"github.com/1xxalexx1/bear/internal/workspace"
+	"github.com/1xxalexx1/bearcub/internal/layouts"
+	"github.com/1xxalexx1/bearcub/internal/workspace"
 )
 
 // saveTwoTabLayout writes a layout called pair with a PTY pane and a chat.
@@ -88,7 +88,7 @@ func TestLayoutHelpExitsZero(t *testing.T) {
 	isolateConfig(t)
 	var out, errw bytes.Buffer
 	code, handled := dispatch([]string{"layout", "help"}, strings.NewReader(""), &out, &errw)
-	if !handled || code != 0 || !strings.Contains(out.String(), "bear layout list") {
+	if !handled || code != 0 || !strings.Contains(out.String(), "bearcub layout list") {
 		t.Fatalf("layout help = %d, handled %v, out %q", code, handled, out.String())
 	}
 }

@@ -11,7 +11,7 @@ import (
 	tomledit "github.com/npikall/toml-edit"
 	"github.com/npikall/toml-edit/eval"
 
-	"github.com/1xxalexx1/bear/internal/canon"
+	"github.com/1xxalexx1/bearcub/internal/canon"
 )
 
 // Vibe keeps MCP servers in ~/.vibe/config.toml as an array of tables
@@ -19,9 +19,9 @@ import (
 // that array (see planMCP), so this writer does not use the TOML library for
 // the write. Instead:
 //
-//   - bear owns one text region, between the vibeBegin and vibeEnd comment
+//   - bearcub owns one text region, between the vibeBegin and vibeEnd comment
 //     lines. A missing region is appended at the end of the file. Its body
-//     holds one [[mcp_servers]] block per owned server, written by bear.
+//     holds one [[mcp_servers]] block per owned server, written by bearcub.
 //   - Everything outside the region is kept byte for byte.
 //   - Every new file is parsed, and the entries outside the region must be
 //     the same as before (compared as parsed values, not text). If they are
@@ -33,11 +33,11 @@ import (
 // dropped but its text stays in the file.
 const (
 	vibeMCPHeader = "[[mcp_servers]]"
-	vibeBegin     = "# bear:begin mcp"
-	vibeEnd       = "# bear:end mcp"
+	vibeBegin     = "# bearcub:begin mcp"
+	vibeEnd       = "# bearcub:end mcp"
 )
 
-// vibeRegion holds the byte offsets of bear's region in a config file:
+// vibeRegion holds the byte offsets of bearcub's region in a config file:
 // [start, bodyStart) is the begin line, [bodyStart, bodyEnd) the body and
 // [bodyEnd, end) the end line.
 type vibeRegion struct {
@@ -50,7 +50,7 @@ type vibeEntry struct {
 	table map[string]any
 }
 
-// findVibeRegion locates bear's region. It returns found false when the file
+// findVibeRegion locates bearcub's region. It returns found false when the file
 // has no markers. Unpaired or repeated markers are an error.
 func findVibeRegion(src string) (vibeRegion, bool, error) {
 	var r vibeRegion
@@ -76,7 +76,7 @@ func findVibeRegion(src string) (vibeRegion, bool, error) {
 		return vibeRegion{}, false, nil
 	}
 	if begins != 1 || ends != 1 || r.start >= r.end || r.bodyStart > r.bodyEnd {
-		return vibeRegion{}, false, errors.New("bear MCP markers are unpaired or repeated; not touched")
+		return vibeRegion{}, false, errors.New("bearcub MCP markers are unpaired or repeated; not touched")
 	}
 	return r, true, nil
 }
@@ -163,7 +163,7 @@ func vibeParts(src string) (map[string]any, []vibeEntry, error) {
 	return rest, ents, nil
 }
 
-// vibeUnowned is vibeParts minus the entries that sit in bear's region: the
+// vibeUnowned is vibeParts minus the entries that sit in bearcub's region: the
 // region body's parsed entries are taken out of the whole-file entries, one
 // match each. The region's own text is not removed from the file.
 func vibeUnowned(src string) (map[string]any, []vibeEntry, error) {
@@ -203,7 +203,7 @@ func vibeUnowned(src string) (map[string]any, []vibeEntry, error) {
 // blocks: its body parses with no other keys, and removing it from the file
 // leaves every other key and every other entry unchanged.
 func checkVibeRegion(src string, reg vibeRegion) error {
-	errInside := errors.New("bear markers found inside a value; edit config.toml by hand")
+	errInside := errors.New("bearcub markers found inside a value; edit config.toml by hand")
 	body := src[reg.bodyStart:reg.bodyEnd]
 	outside := src[:reg.start] + src[reg.end:]
 	bodyRest, bodyEnts, err := vibeParts(body)
@@ -267,7 +267,7 @@ func splitVibeBlocks(body string) ([]string, error) {
 			}
 			started = true
 		} else if !started && trimmed != "" {
-			return nil, errors.New("unexpected text inside bear's MCP region; not touched")
+			return nil, errors.New("unexpected text inside bearcub's MCP region; not touched")
 		}
 		cur.WriteString(line)
 	}
@@ -431,10 +431,10 @@ func planVibeMCP(res canon.Resolved, store canon.Store, home string) ([]Change, 
 		for _, ch := range chunks {
 			ents, err := vibeEntries(ch)
 			if err != nil || len(ents) != 1 || ents[0].name == "" {
-				return nil, fmt.Errorf("configwrite: %s: bear's MCP region is damaged; not touched", path)
+				return nil, fmt.Errorf("configwrite: %s: bearcub's MCP region is damaged; not touched", path)
 			}
 			if _, dup := regionText[ents[0].name]; dup {
-				return nil, fmt.Errorf("configwrite: %s: bear's MCP region repeats %q; not touched", path, ents[0].name)
+				return nil, fmt.Errorf("configwrite: %s: bearcub's MCP region repeats %q; not touched", path, ents[0].name)
 			}
 			regionText[ents[0].name] = ch
 		}
@@ -456,7 +456,7 @@ func planVibeMCP(res canon.Resolved, store canon.Store, home string) ([]Change, 
 	c := classify(res.MCP, owned, present, identical, vibeSupport, keepFunc(store, agent, true))
 
 	// A server already adopted (outside the region) is not written again. If
-	// it no longer matches the canonical server, that is a conflict: bear
+	// it no longer matches the canonical server, that is a conflict: bearcub
 	// will not edit text it does not own.
 	var toWrite []canon.MCPServer
 	var changedAdopted []string
@@ -471,7 +471,7 @@ func planVibeMCP(res canon.Resolved, store canon.Store, home string) ([]Change, 
 	}
 
 	// Final region content: new blocks, kept blocks (owned, not removed), and
-	// nothing else. A region block that bear does not own is a conflict.
+	// nothing else. A region block that bearcub does not own is a conflict.
 	final := map[string]string{}
 	for _, s := range toWrite {
 		b, err := vibeBlock(s)
@@ -499,7 +499,7 @@ func planVibeMCP(res canon.Resolved, store canon.Store, home string) ([]Change, 
 			// Owned but no longer wanted: dropped with the region body.
 		default:
 			// Not recorded as owned: a conflict. Its text is kept, so the
-			// plan does not silently remove what bear does not know about.
+			// plan does not silently remove what bearcub does not know about.
 			stray = append(stray, name)
 			final[name] = text
 		}
@@ -515,13 +515,13 @@ func planVibeMCP(res canon.Resolved, store canon.Store, home string) ([]Change, 
 
 	var out []Change
 	for _, n := range stray {
-		out = append(out, conflict(agent, path, "mcp server "+n+" is inside bear's MCP region but not recorded as owned"))
+		out = append(out, conflict(agent, path, "mcp server "+n+" is inside bearcub's MCP region but not recorded as owned"))
 	}
 	for _, n := range changedAdopted {
-		out = append(out, conflict(agent, path, "mcp server "+n+" was adopted but has changed since; bear does not edit it"))
+		out = append(out, conflict(agent, path, "mcp server "+n+" was adopted but has changed since; bearcub does not edit it"))
 	}
 	for _, n := range c.conflicts {
-		out = append(out, conflict(agent, path, "mcp server "+n+" exists and is not managed by bear"))
+		out = append(out, conflict(agent, path, "mcp server "+n+" exists and is not managed by bearcub"))
 	}
 
 	next, err := vibeNext(src, reg, hasRegion, newBody.String(), len(names) > 0)
@@ -564,7 +564,7 @@ func planVibeMCP(res canon.Resolved, store canon.Store, home string) ([]Change, 
 	return out, nil
 }
 
-// vibeNext returns the file text with bear's region set to body. An empty
+// vibeNext returns the file text with bearcub's region set to body. An empty
 // body removes the region. A new region is appended after one newline.
 func vibeNext(src string, reg vibeRegion, hasRegion bool, body string, keep bool) (string, error) {
 	switch {
@@ -572,7 +572,7 @@ func vibeNext(src string, reg vibeRegion, hasRegion bool, body string, keep bool
 		return src, nil
 	case !keep:
 		prefix, suffix := src[:reg.start], src[reg.end:]
-		// A region appended by bear sits at the end of the file, after the
+		// A region appended by bearcub sits at the end of the file, after the
 		// one newline that vibeNext added before it. Take that newline back.
 		if suffix == "" && strings.HasSuffix(prefix, "\n") {
 			prefix = prefix[:len(prefix)-1]
@@ -589,9 +589,9 @@ func vibeNext(src string, reg vibeRegion, hasRegion bool, body string, keep bool
 	}
 }
 
-// verifyVibe checks next against orig. What bear does not own must match:
+// verifyVibe checks next against orig. What bearcub does not own must match:
 // every top-level key except mcp_servers, and every mcp_servers entry outside
-// bear's region, compared as parsed values. The region of next must hold
+// bearcub's region, compared as parsed values. The region of next must hold
 // exactly the planned names. Only the region's entries are set aside, and they
 // are taken from the parse, so text edits anywhere else are caught.
 func verifyVibe(orig, next string, names []string) error {
@@ -607,7 +607,7 @@ func verifyVibe(orig, next string, names []string) error {
 		return err
 	}
 	if !reflect.DeepEqual(restBefore, restAfter) || !sameVibeEntries(entsBefore, entsAfter) {
-		return errors.New("the change would alter an entry outside bear's region")
+		return errors.New("the change would alter an entry outside bearcub's region")
 	}
 	reg, hasRegion, err := findVibeRegion(next)
 	if err != nil {

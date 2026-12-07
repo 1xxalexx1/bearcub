@@ -11,9 +11,9 @@ import (
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/charmbracelet/x/ansi"
 
-	"github.com/1xxalexx1/bear/internal/agents"
-	"github.com/1xxalexx1/bear/internal/pty"
-	"github.com/1xxalexx1/bear/internal/resume"
+	"github.com/1xxalexx1/bearcub/internal/agents"
+	"github.com/1xxalexx1/bearcub/internal/pty"
+	"github.com/1xxalexx1/bearcub/internal/resume"
 )
 
 // kindsOf is the kind of every history event, oldest first.
@@ -233,7 +233,7 @@ func TestEachPTYDecisionRecordsItsEvents(t *testing.T) {
 				return tick(m, s)
 			},
 			want:   []string{"detected", "scheduled", "skipped"},
-			detail: "bear is quitting",
+			detail: "bearcub is quitting",
 		},
 		{
 			name: "exited agent relaunched with its resume flag",
@@ -508,7 +508,7 @@ func TestResumeLogOverlayExactAt100x30(t *testing.T) {
 		t.Fatalf("frame has %d lines, want 30", len(lines))
 	}
 	want := []string{
-		" bear · auto-resume history",
+		" bearcub · auto-resume history",
 		`15:01:05  tab 1 · claude  fired  sent "continue" (attempt 1/5)`,
 		`12:00:00  tab 1 · claude  scheduled  resumes 15:01:00 · attempt 1/5 · reset time parsed`,
 		`12:00:00  tab 1 · claude  detected  limit line "You've hit your limit · resets 3pm"`,

@@ -235,11 +235,11 @@ func TestLoadCustomMissingFileIsNoEntries(t *testing.T) {
 func TestNewDetectorAddsCustomSpecsAfterRegistry(t *testing.T) {
 	dir := t.TempDir()
 	t.Setenv("XDG_CONFIG_HOME", dir)
-	if err := os.MkdirAll(filepath.Join(dir, "bear"), 0o755); err != nil {
+	if err := os.MkdirAll(filepath.Join(dir, "bearcub"), 0o755); err != nil {
 		t.Fatal(err)
 	}
 	cfg := "[[agent]]\nname = \"aider\"\nbinary = \"/opt/aider\"\n[[agent]]\nname = \"claude\"\nbinary = \"x\"\n"
-	if err := os.WriteFile(filepath.Join(dir, "bear", "config.toml"), []byte(cfg), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(dir, "bearcub", "config.toml"), []byte(cfg), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	d := NewDetector()

@@ -8,10 +8,10 @@ import (
 	"io"
 	"os"
 
-	"github.com/1xxalexx1/bear/internal/layouts"
-	"github.com/1xxalexx1/bear/internal/sanitize"
-	"github.com/1xxalexx1/bear/internal/ui"
-	"github.com/1xxalexx1/bear/internal/workspace"
+	"github.com/1xxalexx1/bearcub/internal/layouts"
+	"github.com/1xxalexx1/bearcub/internal/sanitize"
+	"github.com/1xxalexx1/bearcub/internal/ui"
+	"github.com/1xxalexx1/bearcub/internal/workspace"
 )
 
 // printable is err's text as it is printed to the terminal. Errors can carry
@@ -21,15 +21,15 @@ func printable(err error) string {
 	return sanitize.Short(err.Error(), 400)
 }
 
-const layoutUsage = `usage: bear layout list
-       bear layout show NAME
-       bear layout delete NAME
-       bear --layout NAME        (start the TUI with that layout)
+const layoutUsage = `usage: bearcub layout list
+       bearcub layout show NAME
+       bearcub layout delete NAME
+       bearcub --layout NAME        (start the TUI with that layout)
 
-Named layouts live in $XDG_CONFIG_HOME/bear/layouts (default ~/.config/bear/layouts).
+Named layouts live in $XDG_CONFIG_HOME/bearcub/layouts (default ~/.config/bearcub/layouts).
 `
 
-// layoutMain runs `bear layout ...`. It never starts the TUI. Usage and
+// layoutMain runs `bearcub layout ...`. It never starts the TUI. Usage and
 // unknown-name errors exit 2; a failed file operation exits 1.
 func layoutMain(args []string, out, errw io.Writer) int {
 	if len(args) == 0 || args[0] == "help" || args[0] == "-h" || args[0] == "--help" {
@@ -44,11 +44,11 @@ func layoutMain(args []string, out, errw io.Writer) int {
 	switch cmd {
 	case "list":
 		if len(rest) != 0 {
-			return layoutUsageErr(errw, "bear layout list takes no arguments")
+			return layoutUsageErr(errw, "bearcub layout list takes no arguments")
 		}
 		names, err := layouts.List()
 		if err != nil {
-			fmt.Fprintln(errw, "bear layout:", err)
+			fmt.Fprintln(errw, "bearcub layout:", err)
 			return 1
 		}
 		if len(names) == 0 {
@@ -60,7 +60,7 @@ func layoutMain(args []string, out, errw io.Writer) int {
 		return 0
 	case "show", "delete":
 		if len(rest) != 1 {
-			return layoutUsageErr(errw, "usage: bear layout "+cmd+" NAME")
+			return layoutUsageErr(errw, "usage: bearcub layout "+cmd+" NAME")
 		}
 		name := rest[0]
 		if cmd == "show" {
@@ -90,7 +90,7 @@ func loadLayout(name string) ([]workspace.Tab, error) {
 
 // layoutUsageErr prints msg and the usage, and returns exit status 2.
 func layoutUsageErr(errw io.Writer, msg string) int {
-	fmt.Fprintln(errw, "bear layout:", msg)
+	fmt.Fprintln(errw, "bearcub layout:", msg)
 	fmt.Fprint(errw, layoutUsage)
 	return 2
 }
@@ -100,13 +100,13 @@ func layoutUsageErr(errw io.Writer, msg string) int {
 func layoutLoadErr(errw io.Writer, err error) int {
 	switch {
 	case errors.Is(err, layouts.ErrNotFound):
-		fmt.Fprintln(errw, "bear: no saved layout with that name (bear layout list shows them)")
+		fmt.Fprintln(errw, "bearcub: no saved layout with that name (bearcub layout list shows them)")
 		return 2
 	case errors.Is(err, layouts.ErrName):
-		fmt.Fprintln(errw, "bear:", printable(err))
+		fmt.Fprintln(errw, "bearcub:", printable(err))
 		return 2
 	}
-	fmt.Fprintln(errw, "bear:", printable(err))
+	fmt.Fprintln(errw, "bearcub:", printable(err))
 	return 1
 }
 
@@ -119,7 +119,7 @@ func startLayout(name string, fresh bool) ([]workspace.Tab, error) {
 	tabs, err := layouts.Load(name)
 	if err != nil {
 		if errors.Is(err, layouts.ErrNotFound) {
-			return nil, usageError{fmt.Errorf("no saved layout named %q (bear layout list shows them)", name)}
+			return nil, usageError{fmt.Errorf("no saved layout named %q (bearcub layout list shows them)", name)}
 		}
 		if errors.Is(err, layouts.ErrName) {
 			return nil, usageError{err}
@@ -158,7 +158,7 @@ func buildLayoutModel(d ui.Detector, cwd string, lay []workspace.Tab) (ui.Model,
 
 // reportStartErr prints a start-up error and returns the exit status for it.
 func reportStartErr(err error) int {
-	fmt.Fprintln(os.Stderr, "bear:", printable(err))
+	fmt.Fprintln(os.Stderr, "bearcub:", printable(err))
 	var ue usageError
 	if errors.As(err, &ue) {
 		return 2

@@ -160,7 +160,7 @@ func (m Model) handleHeldSend(msg heldSendMsg) (tea.Model, tea.Cmd) {
 	}
 	if m.quitting {
 		p.relaunchText = ""
-		m.logResume(p, evSkipped, "bear is quitting: queued relaunch message dropped")
+		m.logResume(p, evSkipped, "bearcub is quitting: queued relaunch message dropped")
 		return m, nil
 	}
 	if m.paused {

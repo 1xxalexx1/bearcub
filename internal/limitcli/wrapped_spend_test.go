@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/1xxalexx1/bear/internal/resume"
+	"github.com/1xxalexx1/bearcub/internal/resume"
 )
 
 // A spend line that a 28-column pane soft-wrapped, drawn in the status area

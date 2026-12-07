@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/1xxalexx1/bear/internal/agentconfig"
+	"github.com/1xxalexx1/bearcub/internal/agentconfig"
 )
 
 func sampleStore(root string) Store {
@@ -89,7 +89,7 @@ func TestResolveUnknownNameIsAnError(t *testing.T) {
 }
 
 func TestSaveLoadRoundTrip(t *testing.T) {
-	root := filepath.Join(t.TempDir(), "bear")
+	root := filepath.Join(t.TempDir(), "bearcub")
 	s := sampleStore(root)
 	if err := s.Save(root, SaveOptions{}); err != nil {
 		t.Fatalf("Save: %v", err)
@@ -116,7 +116,7 @@ func TestSaveLoadRoundTrip(t *testing.T) {
 }
 
 func TestSaveRefusesOverwriteUnlessAsked(t *testing.T) {
-	root := filepath.Join(t.TempDir(), "bear")
+	root := filepath.Join(t.TempDir(), "bearcub")
 	s := sampleStore(root)
 	if err := s.Save(root, SaveOptions{}); err != nil {
 		t.Fatal(err)
@@ -139,7 +139,7 @@ func TestSaveRefusesOverwriteUnlessAsked(t *testing.T) {
 }
 
 func TestSaveRefusesPartialWriteOnConflict(t *testing.T) {
-	root := filepath.Join(t.TempDir(), "bear")
+	root := filepath.Join(t.TempDir(), "bearcub")
 	s := sampleStore(root)
 	// A file deep in the set already exists: nothing else may be written.
 	if err := os.MkdirAll(filepath.Join(root, DirProfiles), 0o755); err != nil {
@@ -220,7 +220,7 @@ func TestFromSnapshotsImportsAndRenames(t *testing.T) {
 			Agent: "claude",
 			Instructions: []agentconfig.Instruction{
 				{Path: "/h/.claude/CLAUDE.md", Scope: agentconfig.ScopeUser,
-					Content: "mine\n" + BlockBegin + "\nold bear text\n" + BlockEnd + "\n"},
+					Content: "mine\n" + BlockBegin + "\nold bearcub text\n" + BlockEnd + "\n"},
 				{Path: "/p/CLAUDE.md", Scope: agentconfig.ScopeProject, Content: "repo rules\n"},
 			},
 			Skills: []agentconfig.Skill{

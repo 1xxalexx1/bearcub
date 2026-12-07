@@ -9,7 +9,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/1xxalexx1/bear/internal/sanitize"
+	"github.com/1xxalexx1/bearcub/internal/sanitize"
 )
 
 // blockKey identifies one content block of one API message.
@@ -256,7 +256,7 @@ func numberInt(n json.Number, key string, notes *[]error) int64 {
 	return int64(f)
 }
 
-// controlResponse is the answer bear gives to a control_request it cannot
+// controlResponse is the answer bearcub gives to a control_request it cannot
 // handle. The shape (response.subtype, response.request_id, response.error) is
 // what the stream-json control protocol uses as far as known; it is not yet
 // verified against a real CLI run (docs/features/claude-stream-json.md).
@@ -288,7 +288,7 @@ func controlReply(line []byte) ([]byte, bool) {
 	resp.Type = "control_response"
 	resp.Response.Subtype = "error"
 	resp.Response.RequestID = w.RequestID
-	resp.Response.Error = "bear does not handle control requests (subtype: " + req.Subtype + ")"
+	resp.Response.Error = "bearcub does not handle control requests (subtype: " + req.Subtype + ")"
 	b, err := json.Marshal(resp)
 	if err != nil {
 		return nil, false

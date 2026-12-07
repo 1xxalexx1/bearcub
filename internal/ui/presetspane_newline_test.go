@@ -5,7 +5,7 @@ package ui
 import (
 	"testing"
 
-	"github.com/1xxalexx1/bear/internal/secrets"
+	"github.com/1xxalexx1/bearcub/internal/secrets"
 	tea "github.com/charmbracelet/bubbletea"
 )
 

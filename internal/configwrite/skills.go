@@ -11,16 +11,16 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/1xxalexx1/bear/internal/agentconfig"
-	"github.com/1xxalexx1/bear/internal/canon"
+	"github.com/1xxalexx1/bearcub/internal/agentconfig"
+	"github.com/1xxalexx1/bearcub/internal/canon"
 )
 
 var errSymlinkInTree = errors.New("symlink inside managed tree")
 
-// planSkills plans the skill directories for agent. A skill directory bear
+// planSkills plans the skill directories for agent. A skill directory bearcub
 // owns has a MarkerName file. A same-named directory without the marker is a
 // conflict, and it is never modified or removed. Managed directories that are
-// no longer in the profile are removed, except for files bear did not write:
+// no longer in the profile are removed, except for files bearcub did not write:
 // those are reported as kept and stay where they are.
 func planSkills(agent string, res canon.Resolved, home string) ([]Change, error) {
 	root, ok := skillsDir(agent, home)
@@ -63,7 +63,7 @@ func planSkills(agent string, res canon.Resolved, home string) ([]Change, error)
 			continue
 		}
 		if junk := junkFiles(files); len(junk) > 0 {
-			out = append(out, conflict(agent, dir, "managed skill "+name+" holds files bear does not own (e.g. "+junk[0]+"); not removed"))
+			out = append(out, conflict(agent, dir, "managed skill "+name+" holds files bearcub does not own (e.g. "+junk[0]+"); not removed"))
 			continue
 		}
 		recorded, err := recordedFiles(files)
@@ -73,7 +73,7 @@ func planSkills(agent string, res canon.Resolved, home string) ([]Change, error)
 		owned := "skill " + name + " (no longer in profile)"
 		kept := false
 		for _, rel := range sortedMapKeys(files) {
-			// The marker is bear's by definition; every other file needs the record.
+			// The marker is bearcub's by definition; every other file needs the record.
 			if rel != MarkerName && !recorded[rel] {
 				kept = true
 				out = append(out, keptFile(agent, files[rel]))
@@ -86,7 +86,7 @@ func planSkills(agent string, res canon.Resolved, home string) ([]Change, error)
 			out = append(out, Change{Agent: agent, Path: files[rel], Kind: KindDelete, Old: old, Owned: owned})
 		}
 		if kept {
-			// A directory with a file bear did not write stays, with its
+			// A directory with a file bearcub did not write stays, with its
 			// files: removing it would leave the user's file alone anyway.
 			continue
 		}
@@ -98,13 +98,13 @@ func planSkills(agent string, res canon.Resolved, home string) ([]Change, error)
 	return out, nil
 }
 
-// keptFile reports a file in a managed skill directory that bear did not write.
+// keptFile reports a file in a managed skill directory that bearcub did not write.
 func keptFile(agent, p string) Change {
 	return Change{Agent: agent, Path: p, Kind: KindUnsupported,
 		Reason: "kept: " + filepath.Base(p) + " (not from the store)"}
 }
 
-// The marker lists the skill files bear wrote into its directory: one line
+// The marker lists the skill files bearcub wrote into its directory: one line
 // per file, "file " followed by the path as a Go-quoted string, so a name with
 // odd characters stays on one line. Plan rewrites it whenever the skill's
 // files change, and it goes with the directory. A marker in the older layout
@@ -114,7 +114,7 @@ const markerFilePrefix = "file "
 // markerText is the marker content for skill name holding the files rels.
 func markerText(name string, rels []string) []byte {
 	var b strings.Builder
-	fmt.Fprintf(&b, "managed by bear: skill %s\n", name)
+	fmt.Fprintf(&b, "managed by bearcub: skill %s\n", name)
 	for _, rel := range rels {
 		fmt.Fprintf(&b, "%s%s\n", markerFilePrefix, strconv.Quote(rel))
 	}
@@ -151,7 +151,7 @@ func recordedFiles(files map[string]string) (map[string]bool, error) {
 }
 
 // planSkill plans one canonical skill. Its marker is set to list every file
-// the skill will hold, so the next plan knows which of them bear wrote.
+// the skill will hold, so the next plan knows which of them bearcub wrote.
 func planSkill(agent, root string, sk canon.Skill) ([]Change, error) {
 	dir := filepath.Join(root, sk.Name)
 	want := map[string][]byte{}
@@ -194,9 +194,9 @@ func planSkill(agent, root string, sk canon.Skill) ([]Change, error) {
 	}
 
 	// A file that the store wants, but that the marker does not record, was
-	// not written by bear. It is never overwritten: it is a conflict, and the
+	// not written by bearcub. It is never overwritten: it is a conflict, and the
 	// rest of the skill is planned as usual. The marker then lists only the
-	// files bear keeps, so the skipped file stays unrecorded until the user
+	// files bearcub keeps, so the skipped file stays unrecorded until the user
 	// removes it.
 	var out []Change
 	skipped := map[string]bool{}
@@ -207,7 +207,7 @@ func planSkill(agent, root string, sk canon.Skill) ([]Change, error) {
 		if _, ok := files[rel]; ok && !recorded[rel] {
 			skipped[rel] = true
 			out = append(out, conflict(agent, filepath.Join(dir, filepath.FromSlash(rel)),
-				rel+" exists and was not written by bear; rename or remove it, or delete it to let bear write the store version"))
+				rel+" exists and was not written by bearcub; rename or remove it, or delete it to let bearcub write the store version"))
 			delete(want, rel)
 		}
 	}
@@ -254,7 +254,7 @@ func planSkill(agent, root string, sk canon.Skill) ([]Change, error) {
 	return out, nil
 }
 
-// managedDir reports whether dir carries bear's marker file.
+// managedDir reports whether dir carries bearcub's marker file.
 func managedDir(dir string) bool {
 	info, err := os.Lstat(filepath.Join(dir, MarkerName))
 	return err == nil && info.Mode().IsRegular()
@@ -301,12 +301,12 @@ func sortedMapKeys[V any](m map[string]V) []string {
 
 func sortedBytesKeys(m map[string][]byte) []string { return sortedMapKeys(m) }
 
-// adoptOrConflict handles a same-named directory that bear did not create.
-// When its file tree is byte-identical to the canonical skill, bear adopts it
-// by writing only the marker: the content is already what bear would write.
+// adoptOrConflict handles a same-named directory that bearcub did not create.
+// When its file tree is byte-identical to the canonical skill, bearcub adopts it
+// by writing only the marker: the content is already what bearcub would write.
 // Any other content stays a conflict and is never touched.
 func adoptOrConflict(agent, dir string, want map[string][]byte, owned string) ([]Change, error) {
-	reason := "skill directory exists and is not managed by bear (no " + MarkerName + ")"
+	reason := "skill directory exists and is not managed by bearcub (no " + MarkerName + ")"
 	files, _, err := walkTree(dir)
 	if err != nil {
 		return []Change{conflict(agent, dir, reason)}, nil

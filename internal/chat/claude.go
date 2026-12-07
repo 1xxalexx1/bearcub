@@ -5,8 +5,8 @@ package chat
 import (
 	"encoding/json"
 
-	"github.com/1xxalexx1/bear/internal/claudejson"
-	"github.com/1xxalexx1/bear/internal/sanitize"
+	"github.com/1xxalexx1/bearcub/internal/claudejson"
+	"github.com/1xxalexx1/bearcub/internal/sanitize"
 )
 
 // ApplyClaude changes the transcript for one claude stream-json event. Text,

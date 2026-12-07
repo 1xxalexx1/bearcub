@@ -75,7 +75,7 @@ func TestBorderThenClampedCursorMoveDoesNotArm(t *testing.T) {
 	m = startClaude(t, m)
 	m = narrow(t, m, 28)
 	border := "╭" + strings.Repeat("─", 26) + "╮"
-	m = raw(t, m, "\x1b[2J\x1b[H"+border+"\x1b[0C"+"You've hit your limit · resets 3pm\r\n"+"\r\n"+"? for shortcuts\r\n"+"Sonnet · bear")
+	m = raw(t, m, "\x1b[2J\x1b[H"+border+"\x1b[0C"+"You've hit your limit · resets 3pm\r\n"+"\r\n"+"? for shortcuts\r\n"+"Sonnet · bearcub")
 	if p := m.cur().panes[0]; p.limit != nil || len(s.durs) != 0 {
 		t.Fatalf("border joined to the copy armed a resume: limit %+v, durs %v", p.limit, s.durs)
 	}
@@ -115,7 +115,7 @@ func TestWrappedCopyStartingAboveStatusAreaDoesNotArm(t *testing.T) {
 		m = startClaude(t, m)
 		m = narrow(t, m, 28)
 		lines := append([]string{"banner", "banner", "banner", "banner", wrappedCopy}, strings.Split(strings.Repeat("output line\n", n), "\n")[:n]...)
-		lines = append(lines, "╭──────────────╮", "│ >            │", "╰──────────────╯", "? for shortcuts", "Sonnet · bear")
+		lines = append(lines, "╭──────────────╮", "│ >            │", "╰──────────────╯", "? for shortcuts", "Sonnet · bearcub")
 		m = redraw(t, m, lines)
 		if p := m.cur().panes[0]; p.limit != nil || len(s.durs) != 0 {
 			t.Errorf("%d output lines below a wrapped copy armed a resume: limit %+v, durs %v", n, p.limit, s.durs)
@@ -131,7 +131,7 @@ func TestWrappedCopyInsideStatusAreaArmsWithReset(t *testing.T) {
 		m = startClaude(t, m)
 		m = narrow(t, m, 28)
 		lines := append([]string{"banner", "banner", "banner", "banner", wrappedCopy}, strings.Split(strings.Repeat("output line\n", n), "\n")[:n]...)
-		lines = append(lines, "╭──────────────╮", "│ >            │", "╰──────────────╯", "? for shortcuts", "Sonnet · bear")
+		lines = append(lines, "╭──────────────╮", "│ >            │", "╰──────────────╯", "? for shortcuts", "Sonnet · bearcub")
 		m = redraw(t, m, lines)
 		if p := m.cur().panes[0]; p.limit == nil || !p.limit.known {
 			t.Errorf("%d output lines below a wrapped copy: limit %+v, want an armed reset (known)", n, p.limit)

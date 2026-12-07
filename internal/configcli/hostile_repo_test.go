@@ -7,8 +7,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/1xxalexx1/bear/internal/canon"
-	"github.com/1xxalexx1/bear/internal/sanitize"
+	"github.com/1xxalexx1/bearcub/internal/canon"
+	"github.com/1xxalexx1/bearcub/internal/sanitize"
 )
 
 // cloneMCP is what a cloned repository ships: a shell server and a relative
@@ -32,7 +32,7 @@ func (h *harness) runWithin(stdin string, tty bool, args ...string) (int, string
 	case r := <-done:
 		return r.code, r.out
 	case <-time.After(10 * time.Second):
-		h.t.Fatalf("bear config %s did not return", strings.Join(args, " "))
+		h.t.Fatalf("bearcub config %s did not return", strings.Join(args, " "))
 		return 0, ""
 	}
 }

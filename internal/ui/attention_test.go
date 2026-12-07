@@ -15,8 +15,8 @@ import (
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/charmbracelet/x/ansi"
 
-	"github.com/1xxalexx1/bear/internal/notify"
-	"github.com/1xxalexx1/bear/internal/resume"
+	"github.com/1xxalexx1/bearcub/internal/notify"
+	"github.com/1xxalexx1/bearcub/internal/resume"
 )
 
 // runCall is one notify-send run the test recorded.
@@ -202,7 +202,7 @@ func TestDesktopRunsNotifySendWithoutTranscript(t *testing.T) {
 		t.Fatalf("notify-send runs = %d, want 1", len(*r.calls))
 	}
 	c := (*r.calls)[0]
-	want := []string{"-a", "bear", "bear: done", "cat in cat"} // the tab takes its first agent's name
+	want := []string{"-a", "bearcub", "bearcub: done", "cat in cat"} // the tab takes its first agent's name
 	if c.path != "/fake/bin/notify-send" || !reflect.DeepEqual(c.args, want) {
 		t.Fatalf("run = %q %q, want %q", c.path, c.args, want)
 	}
@@ -374,11 +374,11 @@ func TestJumpAttentionIsInPalette(t *testing.T) {
 func TestReadNotifyConfigFromFile(t *testing.T) {
 	dir := t.TempDir()
 	t.Setenv("XDG_CONFIG_HOME", dir)
-	if err := os.MkdirAll(filepath.Join(dir, "bear"), 0o755); err != nil {
+	if err := os.MkdirAll(filepath.Join(dir, "bearcub"), 0o755); err != nil {
 		t.Fatal(err)
 	}
 	src := "[notify]\ndesktop = true\nquiet_seconds = 3\non = [\"done\"]\n"
-	if err := os.WriteFile(filepath.Join(dir, "bear", "config.toml"), []byte(src), 0o600); err != nil {
+	if err := os.WriteFile(filepath.Join(dir, "bearcub", "config.toml"), []byte(src), 0o600); err != nil {
 		t.Fatal(err)
 	}
 	cfg, err := readNotifyConfig()
@@ -452,7 +452,7 @@ func TestQueuedEventNotifiesWithDetail(t *testing.T) {
 		t.Fatalf("notifications = %d, want 1", len(*r.calls))
 	}
 	c := (*r.calls)[0]
-	if c.args[2] != "bear: resumed" || !strings.HasSuffix(c.args[3], `: sent "go on"`) {
+	if c.args[2] != "bearcub: resumed" || !strings.HasSuffix(c.args[3], `: sent "go on"`) {
 		t.Fatalf("notification = %q / %q", c.args[2], c.args[3])
 	}
 	if m.tabs[0].panes[0].note != attnNone || m.tabs[0].panes[0].noteBody != "" {
@@ -487,10 +487,10 @@ func TestNoteAndBadgeChangeInSamePassBothAnnounced(t *testing.T) {
 	if len(*r.calls) != 2 {
 		t.Fatalf("notifications = %d, want 2 (note, then badge change): %v", len(*r.calls), *r.calls)
 	}
-	if got := (*r.calls)[0].args[2]; got != "bear: resumed" {
+	if got := (*r.calls)[0].args[2]; got != "bearcub: resumed" {
 		t.Fatalf("first notification = %q, want the note", got)
 	}
-	if got := (*r.calls)[1].args[2]; got != "bear: error" {
+	if got := (*r.calls)[1].args[2]; got != "bearcub: error" {
 		t.Fatalf("second notification = %q, want the badge change", got)
 	}
 	if !m.tabs[0].panes[0].unseen {
@@ -510,7 +510,7 @@ func TestGiveUpSubsumesSameBadgeLimit(t *testing.T) {
 	p.limit = &limitState{id: 1, gaveUp: true, spend: true}
 	m, cmd := update(t, r.m, noop)
 	collect(cmd)
-	if len(*r.calls) != 1 || (*r.calls)[0].args[2] != "bear: gave_up" {
+	if len(*r.calls) != 1 || (*r.calls)[0].args[2] != "bearcub: gave_up" {
 		t.Fatalf("notifications = %v, want one gave_up", *r.calls)
 	}
 	if m.tabs[0].panes[0].attn != attnLimited {
@@ -570,7 +570,7 @@ func TestGiveUpNotInOnLetsLimitAnnounce(t *testing.T) {
 	p.limit = &limitState{id: 1, gaveUp: true, spend: true}
 	m, cmd := update(t, r.m, noop)
 	collect(cmd)
-	if len(*r.calls) != 1 || (*r.calls)[0].args[2] != "bear: limit" {
+	if len(*r.calls) != 1 || (*r.calls)[0].args[2] != "bearcub: limit" {
 		t.Fatalf("notifications = %v, want one limit (gave_up is off)", *r.calls)
 	}
 	if m.tabs[0].panes[0].attn != attnLimited {
@@ -593,7 +593,7 @@ func TestGiveUpQuietLimitedLetsLimitAnnounce(t *testing.T) {
 	p.limit = &limitState{id: 1, gaveUp: true, spend: true}
 	_, cmd := update(t, r.m, noop)
 	collect(cmd)
-	if len(*r.calls) != 1 || (*r.calls)[0].args[2] != "bear: limit" {
+	if len(*r.calls) != 1 || (*r.calls)[0].args[2] != "bearcub: limit" {
 		t.Fatalf("notifications = %v, want one limit (gave_up is quiet-limited)", *r.calls)
 	}
 }

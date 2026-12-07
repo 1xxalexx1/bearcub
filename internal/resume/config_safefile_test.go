@@ -11,7 +11,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/1xxalexx1/bear/internal/safefile"
+	"github.com/1xxalexx1/bearcub/internal/safefile"
 )
 
 // A config.toml that is a symlink to a regular file loads: dotfiles repos link

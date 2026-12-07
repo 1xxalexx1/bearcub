@@ -9,7 +9,7 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/1xxalexx1/bear/internal/sanitize"
+	"github.com/1xxalexx1/bearcub/internal/sanitize"
 )
 
 // bkToken is a fake token shape. It must never reach a backup directory.
@@ -48,7 +48,7 @@ func bkApply(t *testing.T, cs []Change, backup string) string {
 	return ts
 }
 
-// A codex config with a bearer token outside bear's regions: the backup must
+// A codex config with a bearer token outside bearcub's regions: the backup must
 // hold none of its bytes, and restore must still return the exact original.
 func TestBackupHoldsNoCredentialBytes(t *testing.T) {
 	if sanitize.Redact(bkToken) == bkToken {
@@ -93,13 +93,13 @@ func TestRestoreRefusesAfterUserEdit(t *testing.T) {
 	}
 }
 
-// --force puts back only bear's lines when they are still where bear put
+// --force puts back only bearcub's lines when they are still where bearcub put
 // them. The user's edit to a line outside them is kept.
 func TestRestoreForceReversesOnlyBeartLines(t *testing.T) {
 	f := newFixture(t)
 	p := f.put(".claude/CLAUDE.md", "claude original\n")
 	ts := bkApply(t, mustPlan(t, "claude", f.store(), f), f.backup)
-	// Same number of lines, so bear's block is still at its offsets.
+	// Same number of lines, so bearcub's block is still at its offsets.
 	text := strings.Replace(f.read(p), "claude original", "claude edited", 1)
 	if err := os.WriteFile(p, []byte(text), 0o644); err != nil {
 		t.Fatal(err)
@@ -112,7 +112,7 @@ func TestRestoreForceReversesOnlyBeartLines(t *testing.T) {
 	}
 }
 
-// --force refuses when the lines bear wrote have moved.
+// --force refuses when the lines bearcub wrote have moved.
 func TestRestoreForceRefusesWhenBeartLinesMoved(t *testing.T) {
 	f := newFixture(t)
 	p := f.put(".claude/CLAUDE.md", "claude original\n")
@@ -122,14 +122,14 @@ func TestRestoreForceRefusesWhenBeartLinesMoved(t *testing.T) {
 		t.Fatal(err)
 	}
 	if err := RestoreForce(f.backup, ts, true); err == nil {
-		t.Fatal("force must refuse when bear's lines are no longer at their offsets")
+		t.Fatal("force must refuse when bearcub's lines are no longer at their offsets")
 	}
 	if got := f.read(p); got != moved {
 		t.Fatalf("refused force restore changed the file: %q", got)
 	}
 }
 
-// Secret-shaped text in a line bear would write is refused before anything
+// Secret-shaped text in a line bearcub would write is refused before anything
 // is backed up or written. The error does not repeat the text.
 func TestApplyRefusesSecretInOwnedLines(t *testing.T) {
 	f := newFixture(t)
@@ -154,8 +154,8 @@ func TestApplyRefusesSecretInOwnedLines(t *testing.T) {
 	}
 }
 
-// A file bear creates is recorded as created. Restore removes it only while
-// it still holds what bear wrote.
+// A file bearcub creates is recorded as created. Restore removes it only while
+// it still holds what bearcub wrote.
 func TestCreatedFileRemovedOnlyIfUnchanged(t *testing.T) {
 	f := newFixture(t)
 	p := filepath.Join(f.home, ".claude", "CLAUDE.md")
@@ -170,7 +170,7 @@ func TestCreatedFileRemovedOnlyIfUnchanged(t *testing.T) {
 		t.Fatalf("created file changed by refused restore: %q", got)
 	}
 
-	// A fresh round on a removed file: bear creates it again and nothing
+	// A fresh round on a removed file: bearcub creates it again and nothing
 	// changes it, so the restore removes it.
 	if err := os.Remove(p); err != nil {
 		t.Fatal(err)

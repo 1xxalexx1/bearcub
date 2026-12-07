@@ -16,7 +16,7 @@ type Spec struct {
 	// ACPBinary is the agent's official ACP entrypoint on PATH, if it has one
 	// (vibe -> vibe-acp). When it is found, the picker offers a chat row.
 	ACPBinary string
-	// StreamJSON is true when the CLI has an official structured mode that bear
+	// StreamJSON is true when the CLI has an official structured mode that bearcub
 	// drives over stdio (claude -p --input-format stream-json). When the agent is
 	// found, the picker offers a stream-json chat row.
 	StreamJSON bool
@@ -33,7 +33,7 @@ type Spec struct {
 	Family string
 }
 
-// Registry is the static list of agents bear knows about.
+// Registry is the static list of agents bearcub knows about.
 var Registry = []Spec{
 	{Name: "claude", Binary: "claude", VersionArgs: []string{"--version"}, StreamJSON: true, ResumeArgs: []string{"--continue"}},
 	{Name: "codex", Binary: "codex", VersionArgs: []string{"--version"}},

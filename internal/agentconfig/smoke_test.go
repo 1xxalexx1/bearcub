@@ -8,10 +8,10 @@ import (
 )
 
 // TestSmokeRealHome runs the importer against the real home directory. It is
-// skipped unless BEAR_IMPORT_SMOKE=1. It logs counts only, never contents.
+// skipped unless BEARCUB_IMPORT_SMOKE=1. It logs counts only, never contents.
 func TestSmokeRealHome(t *testing.T) {
-	if os.Getenv("BEAR_IMPORT_SMOKE") != "1" {
-		t.Skip("set BEAR_IMPORT_SMOKE=1 to import from the real home directory")
+	if os.Getenv("BEARCUB_IMPORT_SMOKE") != "1" {
+		t.Skip("set BEARCUB_IMPORT_SMOKE=1 to import from the real home directory")
 	}
 	imp, err := New()
 	if err != nil {

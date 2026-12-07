@@ -6,8 +6,8 @@ import (
 	"errors"
 	"os"
 
-	"github.com/1xxalexx1/bear/internal/resume"
-	"github.com/1xxalexx1/bear/internal/safefile"
+	"github.com/1xxalexx1/bearcub/internal/resume"
+	"github.com/1xxalexx1/bearcub/internal/safefile"
 )
 
 // Scrollback settings. The history of a PTY pane keeps the lines that scroll

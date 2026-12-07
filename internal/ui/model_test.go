@@ -13,9 +13,9 @@ import (
 
 	tea "github.com/charmbracelet/bubbletea"
 
-	"github.com/1xxalexx1/bear/internal/agents"
-	"github.com/1xxalexx1/bear/internal/layout"
-	"github.com/1xxalexx1/bear/internal/pty"
+	"github.com/1xxalexx1/bearcub/internal/agents"
+	"github.com/1xxalexx1/bearcub/internal/layout"
+	"github.com/1xxalexx1/bearcub/internal/pty"
 )
 
 type stubDetector struct{ list []agents.Agent }
@@ -298,7 +298,7 @@ func TestEnterOnMissingAgentSetsNotice(t *testing.T) {
 	if next.cur().panes[0].kind != kindPicker || cmd != nil {
 		t.Fatalf("enter on a missing agent must not launch (kind=%v cmd=%v)", next.cur().panes[0].kind, cmd != nil)
 	}
-	want := "codex is not installed or not on PATH · bear doctor checks your setup"
+	want := "codex is not installed or not on PATH · bearcub doctor checks your setup"
 	if next.notice != want {
 		t.Fatalf("notice = %q, want %q", next.notice, want)
 	}

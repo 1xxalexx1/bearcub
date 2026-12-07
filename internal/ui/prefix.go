@@ -14,8 +14,8 @@ import (
 	"os"
 	"strings"
 
-	"github.com/1xxalexx1/bear/internal/resume"
-	"github.com/1xxalexx1/bear/internal/safefile"
+	"github.com/1xxalexx1/bearcub/internal/resume"
+	"github.com/1xxalexx1/bearcub/internal/safefile"
 )
 
 // defaultPrefixName is the prefix when config.toml does not set one.

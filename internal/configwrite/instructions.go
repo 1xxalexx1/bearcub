@@ -5,10 +5,10 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/1xxalexx1/bear/internal/canon"
+	"github.com/1xxalexx1/bearcub/internal/canon"
 )
 
-// planInstructions plans the bear block in the agent's instruction file.
+// planInstructions plans the bearcub block in the agent's instruction file.
 func planInstructions(agent, body, home string) ([]Change, error) {
 	p := instructionPath(agent, home)
 	old, exists, err := readTarget(p)
@@ -20,7 +20,7 @@ func planInstructions(agent, body, home string) ([]Change, error) {
 		return nil, fmt.Errorf("configwrite: %s: %w", agent, err)
 	}
 	// A file with text that is exactly the canonical body (trailing whitespace
-	// aside) and no bear block yet is moved: the text goes into the block
+	// aside) and no bearcub block yet is moved: the text goes into the block
 	// instead of being appended after itself. Otherwise it would appear twice.
 	if exists && !bytes.Equal(old, next) && strings.TrimSpace(body) != "" {
 		if _, _, found, ferr := canon.FindBlock(string(old)); ferr == nil && !found &&
@@ -65,7 +65,7 @@ func replaceBlock(src []byte, body string) ([]byte, error) {
 		return []byte(text[:start] + text[end:]), nil
 	}
 	if strings.Contains(body, canon.BlockBegin) || strings.Contains(body, canon.BlockEnd) {
-		return nil, fmt.Errorf("instruction text contains a bear marker")
+		return nil, fmt.Errorf("instruction text contains a bearcub marker")
 	}
 	if !strings.HasSuffix(body, "\n") {
 		body += "\n"

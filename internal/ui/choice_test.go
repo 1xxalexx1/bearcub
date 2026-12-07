@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/1xxalexx1/bear/internal/resume"
+	"github.com/1xxalexx1/bearcub/internal/resume"
 )
 
 // Screen shapes for choiceShown. The asking rows are prompt text seen in the

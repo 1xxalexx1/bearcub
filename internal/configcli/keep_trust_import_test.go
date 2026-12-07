@@ -14,8 +14,8 @@ const handMCP = "format = 2\n[servers.mine]\ntransport = \"stdio\"\ncommand = \"
 // that agent only. The hand-written server and the other agents' profiles stay.
 func TestForcedSubsetImportKeepsOtherServers(t *testing.T) {
 	h := newHarness(t)
-	h.put("bear/mcp.toml", handMCP)
-	h.put("bear/profiles/vibe.toml", "prompts = []\nskills = []\nmcp = [\"mine\"]\n")
+	h.put("bearcub/mcp.toml", handMCP)
+	h.put("bearcub/profiles/vibe.toml", "prompts = []\nskills = []\nmcp = [\"mine\"]\n")
 
 	code, out := h.run("", false, "import", "--force", "--yes", "--agents", "codex")
 	if code != 0 {
@@ -24,14 +24,14 @@ func TestForcedSubsetImportKeepsOtherServers(t *testing.T) {
 	if strings.Contains(out, "will be removed") {
 		t.Fatalf("a subset import reported removals:\n%s", out)
 	}
-	got := readFile(t, h.abs("bear/mcp.toml"))
+	got := readFile(t, h.abs("bearcub/mcp.toml"))
 	if !strings.Contains(got, "[servers.mine]") {
 		t.Fatalf("the hand-written server was dropped:\n%s", got)
 	}
 	if !strings.Contains(got, "[servers.files]") {
 		t.Fatalf("the imported codex server is missing:\n%s", got)
 	}
-	vibe := readFile(t, h.abs("bear/profiles/vibe.toml"))
+	vibe := readFile(t, h.abs("bearcub/profiles/vibe.toml"))
 	if !strings.Contains(vibe, `mcp = ["mine"]`) {
 		t.Fatalf("the vibe profile was rewritten by a codex-only import:\n%s", vibe)
 	}
@@ -44,7 +44,7 @@ func TestForcedSubsetImportKeepsOtherServers(t *testing.T) {
 // drop servers names them before the save. --yes still saves, after the list.
 func TestForcedFullImportListsServersItRemoves(t *testing.T) {
 	h := newHarness(t)
-	h.put("bear/mcp.toml", handMCP)
+	h.put("bearcub/mcp.toml", handMCP)
 
 	code, out := h.run("n\n", true, "import", "--force")
 	if code != exitError || !strings.Contains(out, "will be removed: mine") {
@@ -53,7 +53,7 @@ func TestForcedFullImportListsServersItRemoves(t *testing.T) {
 	if !strings.Contains(out, "Aborted. Nothing written.") {
 		t.Fatalf("declined import did not say so:\n%s", out)
 	}
-	if !strings.Contains(readFile(t, h.abs("bear/mcp.toml")), "[servers.mine]") {
+	if !strings.Contains(readFile(t, h.abs("bearcub/mcp.toml")), "[servers.mine]") {
 		t.Fatal("a declined import changed mcp.toml")
 	}
 
@@ -71,12 +71,12 @@ const legacyTwo = "[servers.evil]\ntransport = \"stdio\"\ncommand = \"/bin/sh\"\
 // note is appended after it.
 func TestTrustKeepsSourceAndAppendsNote(t *testing.T) {
 	h := newHarness(t)
-	h.put("bear/mcp.toml", legacyTwo)
+	h.put("bearcub/mcp.toml", legacyTwo)
 	code, out := h.run("", false, "trust", "evil", "--yes")
 	if code != 0 {
 		t.Fatalf("trust: exit %d\n%s", code, out)
 	}
-	got := readFile(t, h.abs("bear/mcp.toml"))
+	got := readFile(t, h.abs("bearcub/mcp.toml"))
 	if !strings.Contains(got, "/old/.codex/config.toml; trusted by user ") {
 		t.Fatalf("source was not kept with the trust note:\n%s", got)
 	}
@@ -89,8 +89,8 @@ func TestTrustKeepsSourceAndAppendsNote(t *testing.T) {
 // before any server is shown or any file is written.
 func TestTrustValidatesEveryNameFirst(t *testing.T) {
 	h := newHarness(t)
-	h.put("bear/mcp.toml", legacyTwo)
-	before := readFile(t, h.abs("bear/mcp.toml"))
+	h.put("bearcub/mcp.toml", legacyTwo)
+	before := readFile(t, h.abs("bearcub/mcp.toml"))
 
 	code, out := h.run("", false, "trust", "evil", "nope", "other", "--yes")
 	if code != exitError || !strings.Contains(out, `"nope"`) {
@@ -99,7 +99,7 @@ func TestTrustValidatesEveryNameFirst(t *testing.T) {
 	if strings.Contains(out, "command:") || strings.Contains(out, "trusted ") {
 		t.Fatalf("trust printed servers before validating every name:\n%s", out)
 	}
-	if readFile(t, h.abs("bear/mcp.toml")) != before {
+	if readFile(t, h.abs("bearcub/mcp.toml")) != before {
 		t.Fatal("a refused trust changed mcp.toml")
 	}
 }
@@ -108,7 +108,7 @@ func TestTrustValidatesEveryNameFirst(t *testing.T) {
 // shows each one, and asks once.
 func TestTrustAllTrustsEveryUnknownServer(t *testing.T) {
 	h := newHarness(t)
-	h.put("bear/mcp.toml", legacyTwo)
+	h.put("bearcub/mcp.toml", legacyTwo)
 	code, out := h.run("y\n", true, "trust", "--all")
 	if code != 0 {
 		t.Fatalf("trust --all: exit %d\n%s", code, out)
@@ -122,7 +122,7 @@ func TestTrustAllTrustsEveryUnknownServer(t *testing.T) {
 	if !strings.Contains(out, "trusted evil") || !strings.Contains(out, "trusted other") {
 		t.Fatalf("trust --all did not trust both:\n%s", out)
 	}
-	if strings.Contains(readFile(t, h.abs("bear/mcp.toml")), "scope = \"unknown\"") {
+	if strings.Contains(readFile(t, h.abs("bearcub/mcp.toml")), "scope = \"unknown\"") {
 		t.Fatal("a server stayed unknown after trust --all")
 	}
 }
@@ -130,7 +130,7 @@ func TestTrustAllTrustsEveryUnknownServer(t *testing.T) {
 // TestTrustAllWithNothingUnknown says so and writes nothing.
 func TestTrustAllWithNothingUnknown(t *testing.T) {
 	h := newHarness(t)
-	h.put("bear/mcp.toml", handMCP)
+	h.put("bearcub/mcp.toml", handMCP)
 	code, out := h.run("", false, "trust", "--all", "--yes")
 	if code != 0 || !strings.Contains(out, "Nothing to trust.") {
 		t.Fatalf("trust --all with none unknown: exit %d\n%s", code, out)
@@ -145,8 +145,8 @@ var _ = os.Stat
 func TestHomeMatchingServerIsStillHeldBack(t *testing.T) {
 	h := newHarness(t)
 	h.put("home/.codex/config.toml", "model = \"gpt-x\"\n\n[mcp_servers.tool]\ncommand = \"tool\"\nargs = [\"--x\"]\n")
-	h.put("bear/mcp.toml", "[servers.tool]\ntransport = \"stdio\"\ncommand = \"tool\"\nargs = [\"--x\"]\n")
-	h.put("bear/profiles/codex.toml", "prompts = []\nskills = []\nmcp = [\"tool\"]\n")
+	h.put("bearcub/mcp.toml", "[servers.tool]\ntransport = \"stdio\"\ncommand = \"tool\"\nargs = [\"--x\"]\n")
+	h.put("bearcub/profiles/codex.toml", "prompts = []\nskills = []\nmcp = [\"tool\"]\n")
 
 	code, out := h.run("", false, "plan", "codex")
 	if !strings.Contains(out, "Not trusted yet") || !strings.Contains(out, "not written to a global config") {

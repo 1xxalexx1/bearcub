@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/1xxalexx1/bear/internal/canon"
+	"github.com/1xxalexx1/bearcub/internal/canon"
 )
 
 // fixture is a fake home, project and canonical root, all under t.TempDir().
@@ -27,7 +27,7 @@ func newFixture(t *testing.T) fixture {
 		t:       t,
 		home:    filepath.Join(base, "home"),
 		project: filepath.Join(base, "project"),
-		root:    filepath.Join(base, "bear"),
+		root:    filepath.Join(base, "bearcub"),
 	}
 	f.backup = filepath.Join(f.root, canon.DirBackups)
 	for _, d := range []string{f.home, f.project} {
@@ -229,7 +229,7 @@ func TestCodexOwnedTableUpdateLeavesOtherSections(t *testing.T) {
 	f := newFixture(t)
 	p := f.put(".codex/config.toml", "[mcp_servers.files]\ncommand = \"old\"\n\n# notes on other\n[other]\nx = 1  # keep\n")
 	s := f.store()
-	// Seed the ownership record as if bear had written the entry before.
+	// Seed the ownership record as if bearcub had written the entry before.
 	// Without it the existing entry is a conflict, which is tested elsewhere.
 	seedOwned(t, f, "codex", p, []string{"files"})
 

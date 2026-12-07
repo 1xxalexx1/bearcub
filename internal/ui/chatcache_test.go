@@ -9,9 +9,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/1xxalexx1/bear/internal/acp"
-	"github.com/1xxalexx1/bear/internal/chat"
-	"github.com/1xxalexx1/bear/internal/mdlite"
+	"github.com/1xxalexx1/bearcub/internal/acp"
+	"github.com/1xxalexx1/bearcub/internal/chat"
+	"github.com/1xxalexx1/bearcub/internal/mdlite"
 )
 
 // refWindow is the window of a whole transcript as the pane cut it before

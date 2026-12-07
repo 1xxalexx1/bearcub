@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/1xxalexx1/bear/internal/canon"
+	"github.com/1xxalexx1/bearcub/internal/canon"
 )
 
 // A plan is a snapshot. A file edited between Plan and Apply (the user sat at
@@ -109,7 +109,7 @@ func TestApplyUnchangedPlanStillApplies(t *testing.T) {
 	}
 }
 
-// A marker pair inside a TOML value must not be taken for bear's region.
+// A marker pair inside a TOML value must not be taken for bearcub's region.
 
 func TestVibeMarkersInsideStringRefused(t *testing.T) {
 	f := newFixture(t)
@@ -119,7 +119,7 @@ func TestVibeMarkersInsideStringRefused(t *testing.T) {
 
 	if _, err := Plan("vibe", vibeOnly(f), f.home, f.project); err == nil {
 		t.Fatal("plan must be refused when markers sit inside a value")
-	} else if !strings.Contains(err.Error(), "bear markers found inside a value; edit config.toml by hand") {
+	} else if !strings.Contains(err.Error(), "bearcub markers found inside a value; edit config.toml by hand") {
 		t.Fatalf("wrong refusal: %v", err)
 	}
 	if f.read(p) != content {

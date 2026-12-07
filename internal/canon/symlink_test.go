@@ -11,7 +11,7 @@ import (
 func TestSaveRefusesSymlinkedParentBelowRoot(t *testing.T) {
 	base := t.TempDir()
 	outside := filepath.Join(base, "outside")
-	root := filepath.Join(base, "bear")
+	root := filepath.Join(base, "bearcub")
 	if err := os.MkdirAll(outside, 0o755); err != nil {
 		t.Fatal(err)
 	}
@@ -32,8 +32,8 @@ func TestSaveRefusesSymlinkedParentBelowRoot(t *testing.T) {
 
 func TestSymlinkedRootIsAllowed(t *testing.T) {
 	base := t.TempDir()
-	real := filepath.Join(base, "dotfiles-bear")
-	link := filepath.Join(base, "bear")
+	real := filepath.Join(base, "dotfiles-bearcub")
+	link := filepath.Join(base, "bearcub")
 	if err := os.MkdirAll(real, 0o755); err != nil {
 		t.Fatal(err)
 	}

@@ -14,9 +14,9 @@ import (
 
 	tea "github.com/charmbracelet/bubbletea"
 
-	"github.com/1xxalexx1/bear/internal/acp"
-	"github.com/1xxalexx1/bear/internal/chat"
-	"github.com/1xxalexx1/bear/internal/sanitize"
+	"github.com/1xxalexx1/bearcub/internal/acp"
+	"github.com/1xxalexx1/bearcub/internal/chat"
+	"github.com/1xxalexx1/bearcub/internal/sanitize"
 )
 
 // fixedNow is the clock the export tests use (local time).
@@ -47,19 +47,19 @@ func TestTranscriptDirHonoursAbsoluteXDGAndIgnoresRelative(t *testing.T) {
 	data := t.TempDir()
 	t.Setenv("XDG_DATA_HOME", data)
 	got, err := transcriptDir()
-	if err != nil || got != filepath.Join(data, "bear", "transcripts") {
+	if err != nil || got != filepath.Join(data, "bearcub", "transcripts") {
 		t.Fatalf("absolute XDG_DATA_HOME: %q, %v", got, err)
 	}
 
 	t.Setenv("XDG_DATA_HOME", "relative/share")
 	got, err = transcriptDir()
-	if err != nil || got != filepath.Join(home, ".local", "share", "bear", "transcripts") {
+	if err != nil || got != filepath.Join(home, ".local", "share", "bearcub", "transcripts") {
 		t.Fatalf("relative XDG_DATA_HOME should be ignored: %q, %v", got, err)
 	}
 
 	t.Setenv("XDG_DATA_HOME", "")
 	got, _ = transcriptDir()
-	if got != filepath.Join(home, ".local", "share", "bear", "transcripts") {
+	if got != filepath.Join(home, ".local", "share", "bearcub", "transcripts") {
 		t.Fatalf("unset XDG_DATA_HOME: %q", got)
 	}
 }
@@ -79,7 +79,7 @@ func TestTranscriptFileNameFormat(t *testing.T) {
 func TestTranscriptMarkdownStructure(t *testing.T) {
 	md := transcriptMarkdown("claude", "/work/dir", fixedNow, sampleTranscript())
 	for _, want := range []string{
-		"# bear chat transcript",
+		"# bearcub chat transcript",
 		"- Agent: claude",
 		"- Date: 2026-11-29 14:03:05",
 		"- Working directory: /work/dir",
@@ -196,7 +196,7 @@ func TestExportCommandWritesUnderXDGDataHome(t *testing.T) {
 	next, _ := m.Update(msg)
 	m = next.(Model)
 
-	want := filepath.Join(data, "bear", "transcripts", "claude-20261129-140305.md")
+	want := filepath.Join(data, "bearcub", "transcripts", "claude-20261129-140305.md")
 	// The notice shows the path through sanitize.ShortPath: the leaf file
 	// name is kept whatever the temp dir's length.
 	if !strings.HasPrefix(m.notice, "transcript written to ") || !strings.HasSuffix(m.notice, "/claude-20261129-140305.md") {

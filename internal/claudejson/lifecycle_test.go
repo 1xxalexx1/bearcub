@@ -82,7 +82,7 @@ func TestChildExitClosesEventStreamWhenGrandchildHoldsStdout(t *testing.T) {
 	}
 }
 
-// A control_request must be answered on stdin. bear handles no control
+// A control_request must be answered on stdin. bearcub handles no control
 // requests, so the answer is an error response with the same request_id.
 func TestControlRequestIsAnsweredWithError(t *testing.T) {
 	p := startFake(t, "control")

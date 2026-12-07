@@ -4,7 +4,7 @@ package ui
 
 // Resuming earlier sessions (M8). Three ways, each through the CLI's own flags:
 //   - PTY: "<agent> · resume last" runs the registry's ResumeArgs (for example
-//     claude --continue, hermes --continue). bear does not pick a session.
+//     claude --continue, hermes --continue). bearcub does not pick a session.
 //   - claude stream-json: "resume claude chat (last session)" starts claude with
 //     --continue (Options.Continue).
 //   - ACP: "resume <agent> chat…" asks the agent for its sessions in this
@@ -19,10 +19,10 @@ import (
 
 	tea "github.com/charmbracelet/bubbletea"
 
-	"github.com/1xxalexx1/bear/internal/acp"
-	"github.com/1xxalexx1/bear/internal/agents"
-	"github.com/1xxalexx1/bear/internal/layout"
-	"github.com/1xxalexx1/bear/internal/sanitize"
+	"github.com/1xxalexx1/bearcub/internal/acp"
+	"github.com/1xxalexx1/bearcub/internal/agents"
+	"github.com/1xxalexx1/bearcub/internal/layout"
+	"github.com/1xxalexx1/bearcub/internal/sanitize"
 )
 
 // sessionsListedMsg reports the sessions an ACP agent has in the working directory.

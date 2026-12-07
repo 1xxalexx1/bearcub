@@ -8,8 +8,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/1xxalexx1/bear/internal/agents"
-	"github.com/1xxalexx1/bear/internal/resume"
+	"github.com/1xxalexx1/bearcub/internal/agents"
+	"github.com/1xxalexx1/bearcub/internal/resume"
 )
 
 // now is the reference time of every test (passed as --now).
@@ -277,7 +277,7 @@ func TestUsageErrors(t *testing.T) {
 
 func TestHelpExitsZero(t *testing.T) {
 	code, out, _ := run(t, []string{"--help"}, "", resume.Defaults(), nil)
-	if code != exitOK || !strings.Contains(out, "usage: bear limit-check") {
+	if code != exitOK || !strings.Contains(out, "usage: bearcub limit-check") {
 		t.Fatalf("help: exit %d, %q", code, out)
 	}
 }

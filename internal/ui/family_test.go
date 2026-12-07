@@ -5,8 +5,8 @@ package ui
 import (
 	"testing"
 
-	"github.com/1xxalexx1/bear/internal/agents"
-	"github.com/1xxalexx1/bear/internal/resume"
+	"github.com/1xxalexx1/bearcub/internal/agents"
+	"github.com/1xxalexx1/bearcub/internal/resume"
 )
 
 // Item 5: the family an agent's limit rules are read by (resumeFamily). A built-in

@@ -17,16 +17,16 @@ import (
 
 	tea "github.com/charmbracelet/bubbletea"
 
-	"github.com/1xxalexx1/bear/internal/agents"
-	"github.com/1xxalexx1/bear/internal/canon"
-	"github.com/1xxalexx1/bear/internal/copymode"
-	"github.com/1xxalexx1/bear/internal/layout"
-	"github.com/1xxalexx1/bear/internal/notify"
-	"github.com/1xxalexx1/bear/internal/presets"
-	"github.com/1xxalexx1/bear/internal/pty"
-	"github.com/1xxalexx1/bear/internal/resume"
-	"github.com/1xxalexx1/bear/internal/sanitize"
-	"github.com/1xxalexx1/bear/internal/secrets"
+	"github.com/1xxalexx1/bearcub/internal/agents"
+	"github.com/1xxalexx1/bearcub/internal/canon"
+	"github.com/1xxalexx1/bearcub/internal/copymode"
+	"github.com/1xxalexx1/bearcub/internal/layout"
+	"github.com/1xxalexx1/bearcub/internal/notify"
+	"github.com/1xxalexx1/bearcub/internal/presets"
+	"github.com/1xxalexx1/bearcub/internal/pty"
+	"github.com/1xxalexx1/bearcub/internal/resume"
+	"github.com/1xxalexx1/bearcub/internal/sanitize"
+	"github.com/1xxalexx1/bearcub/internal/secrets"
 )
 
 // Detector is the subset of agents.Detector the UI needs.
@@ -40,7 +40,7 @@ type paneKind int
 const (
 	kindPicker  paneKind = iota // agent list; enter launches an agent here
 	kindSession                 // an agent on a PTY, running or exited
-	kindChat                    // an agent over ACP, rendered by bear
+	kindChat                    // an agent over ACP, rendered by bearcub
 	kindConfig                  // the config manager (config.go)
 	kindPresets                 // the API-key presets pane (presetspane.go)
 )
@@ -408,7 +408,7 @@ func (p pane) running() bool {
 type tab struct {
 	name string // "" means the default name, "tab N"
 	// dir is the directory new panes of the tab start in. "" means the
-	// directory bear started in (see Model.tabDir).
+	// directory bearcub started in (see Model.tabDir).
 	dir   string
 	root  *layout.Node
 	panes []pane
@@ -1351,9 +1351,9 @@ func (m *Model) launch(i int) tea.Cmd {
 func missingNotice(a agents.Agent) string {
 	reason := a.Reason
 	if reason == "" || reason == agents.ReasonNotFound {
-		return a.Name + " is not installed or not on PATH · bear doctor checks your setup"
+		return a.Name + " is not installed or not on PATH · bearcub doctor checks your setup"
 	}
-	return a.Name + ": " + reason + " · bear doctor checks your setup"
+	return a.Name + ": " + reason + " · bearcub doctor checks your setup"
 }
 
 // launchRow starts line r in pane i of tab ti: a PTY session or a chat. A tab

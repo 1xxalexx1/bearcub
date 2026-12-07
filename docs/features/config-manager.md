@@ -1,7 +1,7 @@
 # Config manager (TUI pane)
 Status: working (unit tests with fake HOME and XDG dirs; checked in tmux at 140x40 on the real home with a temporary canonical store: import, browse, plan for claude. Apply and restore were NOT run against the real home)
 
-What it does: a pane (`kindConfig`) that shows the canonical store as a tree and drives the same backend the `bear config` CLI uses: import, plan, apply, backups and restore, drift. Left column: Agents (claude, codex, vibe, hermes, with a drift badge), then Prompts, Skills and MCP with counts. Right column: details for the selected row, and per-agent checkboxes for a prompt, skill or MCP server.
+What it does: a pane (`kindConfig`) that shows the canonical store as a tree and drives the same backend the `bearcub config` CLI uses: import, plan, apply, backups and restore, drift. Left column: Agents (claude, codex, vibe, hermes, with a drift badge), then Prompts, Skills and MCP with counts. Right column: details for the selected row, and per-agent checkboxes for a prompt, skill or MCP server.
 
 How to open: `ctrl-a C` or the palette command `config manager`. If the focused pane is a picker it becomes the config pane. Any other pane is split first, so a running agent is never replaced. If there is no room, the notice says so.
 
@@ -48,12 +48,12 @@ Key files:
 - `internal/canon/import.go` (`Import`), `internal/canon/profile.go` (`SetInProfile`), `internal/configwrite/shared.go` (shared helpers used by `configcli` and the pane)
 
 Known gaps:
-- `x` writes the canonical profile (`profiles/<agent>.toml`) without a diff or a backup. It is bear's own store, not an agent's file; toggling again undoes it. This is a deliberate deviation from the writer rule in AGENTS.md, to be decided.
-- Import from a project `.mcp.json` leads to a conflict on the first apply for claude only when the file entry differs from the store (a different arg, extra key, ...): bear did not write it, so apply refuses (`configwrite` ownership rule). An identical entry is adopted on apply instead, with no edit to the file. Drop the server from claude's profile (`x` on its MCP row) to apply a differing one. Seven denylisted-name Claude skills conflict too (see `config-cli.md`).
-- Drift is true for an agent whose native file is not yet in bear's shape (before the first apply), by design: it compares with the store.
+- `x` writes the canonical profile (`profiles/<agent>.toml`) without a diff or a backup. It is bearcub's own store, not an agent's file; toggling again undoes it. This is a deliberate deviation from the writer rule in AGENTS.md, to be decided.
+- Import from a project `.mcp.json` leads to a conflict on the first apply for claude only when the file entry differs from the store (a different arg, extra key, ...): bearcub did not write it, so apply refuses (`configwrite` ownership rule). An identical entry is adopted on apply instead, with no edit to the file. Drop the server from claude's profile (`x` on its MCP row) to apply a differing one. Seven denylisted-name Claude skills conflict too (see `config-cli.md`).
+- Drift is true for an agent whose native file is not yet in bearcub's shape (before the first apply), by design: it compares with the store.
 - Apply and restore are covered by fake-home tests only, not run against the real home.
 - A server with redacted args (see `config-import.md`) shows a skip note in the plan and is not written. Edit that server in the agent's own config.
 - Text views (plan, import report, import preview, trust review) wrap long lines to the pane width and scroll by wrapped rows. A wrapped diff line repeats its `+`/`-` in dim on each continuation row. Tests: `TestConfigImportLongPathMCPSectionReachable` (230-character project path, 80 wide, heights 20 and 30), `TestConfigImportShowsMoreBelowAndYScrollsFirst`, and in `config_gate_test.go`: 30 servers at 120x40, 80x20 and 60x20 (every server paged through before the save), a resize narrower between presses, a 230-rune CJK and emoji path at 60x20, 80x24 and 120x40, tiny panes (40x5, 40x4, 40x3 refuse `y` and say so), an overlay open over the question (`y` does nothing, no page marked), and home/end.
 - Esc in the tree closes the pane to a picker; the store is not touched.
 - Hermes MCP, and Hermes and Vibe skills, are not written (backend gap); their plans show notes. Vibe MCP is written (see `config-write.md`).
-- The store cannot be imported over an existing one from the pane. Use `bear config import --force` in a terminal.
+- The store cannot be imported over an existing one from the pane. Use `bearcub config import --force` in a terminal.

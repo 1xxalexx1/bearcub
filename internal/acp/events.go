@@ -9,7 +9,7 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/1xxalexx1/bear/internal/sanitize"
+	"github.com/1xxalexx1/bearcub/internal/sanitize"
 )
 
 const (

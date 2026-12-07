@@ -10,8 +10,8 @@ import (
 	"github.com/charmbracelet/lipgloss"
 	"github.com/charmbracelet/x/ansi"
 
-	"github.com/1xxalexx1/bear/internal/agents"
-	"github.com/1xxalexx1/bear/internal/sanitize"
+	"github.com/1xxalexx1/bearcub/internal/agents"
+	"github.com/1xxalexx1/bearcub/internal/sanitize"
 )
 
 // Column widths for the agent table. The name column is at least colName
@@ -350,7 +350,7 @@ func fitLines(lines []string, w, h int) []string {
 
 // noAgentsHint is the picker's first-run text, shown above the list when no
 // agent was found on PATH.
-const noAgentsHint = "No coding agents found on PATH. Install one (claude, codex, vibe, opencode, hermes, gemini, …) or add your own with [[agent]] in config.toml. `bear doctor` checks your setup; r rescans."
+const noAgentsHint = "No coding agents found on PATH. Install one (claude, codex, vibe, opencode, hermes, gemini, …) or add your own with [[agent]] in config.toml. `bearcub doctor` checks your setup; r rescans."
 
 // anyFound reports whether detection found at least one agent.
 func anyFound(list []agents.Agent) bool {

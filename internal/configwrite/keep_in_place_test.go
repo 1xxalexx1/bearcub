@@ -5,17 +5,17 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/1xxalexx1/bear/internal/canon"
+	"github.com/1xxalexx1/bearcub/internal/canon"
 )
 
-// ctx7 is a server bear wrote in an earlier version. Its definition is the
+// ctx7 is a server bearcub wrote in an earlier version. Its definition is the
 // one the home config will hold after the first apply.
 func ctx7() canon.MCPServer {
 	return canon.MCPServer{Name: "ctx7", Transport: "stdio", Command: "npx",
 		Args: []string{"-y", "ctx7-server"}, Scope: canon.ScopeUser}
 }
 
-// writtenBy stores ctx7 as bear would have (user scope), applies it for
+// writtenBy stores ctx7 as bearcub would have (user scope), applies it for
 // agent, and returns the store. The caller then changes the store to what
 // an older format looks like.
 func writtenBy(t *testing.T, f fixture, agent string) canon.Store {
@@ -27,7 +27,7 @@ func writtenBy(t *testing.T, f fixture, agent string) canon.Store {
 	return s
 }
 
-// TestOwnedUnknownServerIsKeptNotRemoved is the migration repro: bear wrote
+// TestOwnedUnknownServerIsKeptNotRemoved is the migration repro: bearcub wrote
 // ctx7, the store becomes format 1 (scope unknown), and nothing removes or
 // rewrites the entry until the user trusts it.
 func TestOwnedUnknownServerIsKeptNotRemoved(t *testing.T) {
@@ -39,7 +39,7 @@ func TestOwnedUnknownServerIsKeptNotRemoved(t *testing.T) {
 			if agent == "vibe" {
 				cfg = f.home + "/.vibe/config.toml"
 			}
-			// The user has edited bear's entry since, so only the scope says
+			// The user has edited bearcub's entry since, so only the scope says
 			// what to do with it.
 			before := f.read(cfg)
 			if !strings.Contains(before, "ctx7-server") {
@@ -79,7 +79,7 @@ func TestOwnedUnknownServerIsKeptNotRemoved(t *testing.T) {
 
 // TestUnknownServerMatchingHomeConfigIsNotTrusted: an unknown server whose
 // definition exactly matches an entry in the home codex config is still not
-// trusted. Only `bear config trust` makes it user-scoped, so the plan holds it
+// trusted. Only `bearcub config trust` makes it user-scoped, so the plan holds it
 // back, and nothing is written to the home config.
 func TestUnknownServerMatchingHomeConfigIsNotTrusted(t *testing.T) {
 	f := newFixture(t)
@@ -104,7 +104,7 @@ func TestUnknownServerMatchingHomeConfigIsNotTrusted(t *testing.T) {
 }
 
 // TestProfileWithoutMCPKeyKeepsOwnedEntries: a profile file with no mcp key
-// means bear manages no MCP for the agent now. Its entries stay, with a note.
+// means bearcub manages no MCP for the agent now. Its entries stay, with a note.
 func TestProfileWithoutMCPKeyKeepsOwnedEntries(t *testing.T) {
 	f := newFixture(t)
 	s := writtenBy(t, f, "codex")
@@ -117,7 +117,7 @@ func TestProfileWithoutMCPKeyKeepsOwnedEntries(t *testing.T) {
 			t.Fatalf("a profile without an mcp key removed ctx7: %+v", c)
 		}
 	}
-	if !hasNote(cs, "profiles/codex.toml has no mcp key: bear's entries are kept; set mcp = [] to remove them", "") {
+	if !hasNote(cs, "profiles/codex.toml has no mcp key: bearcub's entries are kept; set mcp = [] to remove them", "") {
 		t.Fatalf("no missing-key note: %+v", cs)
 	}
 	mustApply(t, cs, f.backup)
@@ -127,7 +127,7 @@ func TestProfileWithoutMCPKeyKeepsOwnedEntries(t *testing.T) {
 }
 
 // TestExplicitEmptyMCPListRemovesOwnedEntries: mcp = [] is the user saying
-// "nothing", so the bear entry goes.
+// "nothing", so the bearcub entry goes.
 func TestExplicitEmptyMCPListRemovesOwnedEntries(t *testing.T) {
 	f := newFixture(t)
 	s := writtenBy(t, f, "codex")

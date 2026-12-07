@@ -5,15 +5,15 @@ package ui
 import (
 	tea "github.com/charmbracelet/bubbletea"
 
-	"github.com/1xxalexx1/bear/internal/layout"
-	"github.com/1xxalexx1/bear/internal/pty"
+	"github.com/1xxalexx1/bearcub/internal/layout"
+	"github.com/1xxalexx1/bearcub/internal/pty"
 )
 
 // mouseWheelLines is how many transcript lines one wheel notch scrolls a chat pane.
 const mouseWheelLines = 3
 
 // MouseOn reports whether mouse capture is wanted: the config `mouse` key, or
-// the palette toggle. The program enables it at start (see cmd/bear).
+// the palette toggle. The program enables it at start (see cmd/bearcub).
 func (m Model) MouseOn() bool { return m.mouse }
 
 // toggleMouse turns mouse capture on or off for this run. Off gives the
@@ -37,7 +37,7 @@ func (m Model) toggleMouse() (Model, tea.Cmd) {
 //
 // On the focused PTY pane, with the child in a mouse mode, an event inside the
 // pane's content goes to the child, in the child's coordinates. Everything
-// else is bear's: a left press focuses the pane under it (or switches tab on
+// else is bearcub's: a left press focuses the pane under it (or switches tab on
 // the tab bar), and the wheel scrolls a chat transcript or moves a picker's
 // cursor.
 func (m Model) handleMouse(msg tea.MouseMsg) (tea.Model, tea.Cmd) {

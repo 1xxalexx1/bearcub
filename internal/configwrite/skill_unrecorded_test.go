@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/1xxalexx1/bear/internal/canon"
+	"github.com/1xxalexx1/bearcub/internal/canon"
 )
 
 // Item 1: a file in a managed skill that the marker does not record must not
@@ -40,7 +40,7 @@ func TestSkillUnrecordedFileIsConflictNotOverwritten(t *testing.T) {
 	if conflict == nil {
 		t.Fatalf("no change for notes.md: %+v", cs)
 	}
-	want := "notes.md exists and was not written by bear; rename or remove it, or delete it to let bear write the store version"
+	want := "notes.md exists and was not written by bearcub; rename or remove it, or delete it to let bearcub write the store version"
 	if conflict.Reason != want {
 		t.Fatalf("reason = %q, want %q", conflict.Reason, want)
 	}
@@ -72,7 +72,7 @@ func TestSkillUnrecordedFileIsConflictNotOverwritten(t *testing.T) {
 		t.Fatal("second plan lost the conflict")
 	}
 
-	// Once the user removes the file, bear writes the store version.
+	// Once the user removes the file, bearcub writes the store version.
 	if err := os.Remove(notes); err != nil {
 		t.Fatal(err)
 	}

@@ -6,8 +6,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/1xxalexx1/bear/internal/acp"
-	"github.com/1xxalexx1/bear/internal/agents"
+	"github.com/1xxalexx1/bearcub/internal/acp"
+	"github.com/1xxalexx1/bearcub/internal/agents"
 )
 
 // probe is an agent-supplied label with an OSC 52 clipboard write, a bell and a line break.

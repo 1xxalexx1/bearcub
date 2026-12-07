@@ -14,7 +14,7 @@ import (
 	"github.com/charmbracelet/lipgloss"
 	"github.com/charmbracelet/x/ansi"
 
-	"github.com/1xxalexx1/bear/internal/canon"
+	"github.com/1xxalexx1/bearcub/internal/canon"
 )
 
 // cfgFixture is a fake home, project and XDG config dir, all under t.TempDir().
@@ -42,7 +42,7 @@ func newCfgFixture(t *testing.T) cfgFixture {
 	write(filepath.Join(home, ".claude", "skills", "beta", "SKILL.md"), "---\nname: beta\ndescription: second\n---\nBeta body\n")
 	write(filepath.Join(home, ".vibe", "AGENTS.md"), "Vibe notes\n")
 	write(filepath.Join(project, ".mcp.json"), `{"mcpServers": {"fs": {"command": "npx", "args": ["-y", "fs-server"], "env": {"TOKEN": "sekret-value"}}}}`+"\n")
-	return cfgFixture{home: home, project: project, root: filepath.Join(xdg, "bear")}
+	return cfgFixture{home: home, project: project, root: filepath.Join(xdg, "bearcub")}
 }
 
 // pump runs cmd and feeds every message it produces back into the model,
@@ -110,7 +110,7 @@ func cfgSelect(t *testing.T, m Model, group, name string) Model {
 
 // cfgDropFS takes the project MCP server fs out of claude's profile. Import
 // reads it from the project's .mcp.json, and Apply refuses to write a server
-// bear did not write, so the apply tests drop it first.
+// bearcub did not write, so the apply tests drop it first.
 func cfgDropFS(t *testing.T, m Model) Model {
 	t.Helper()
 	m = cfgSelect(t, m, canon.KindMCP, "fs")
@@ -247,7 +247,7 @@ func TestConfigPlanShowsDiffWithoutWriting(t *testing.T) {
 	if !strings.Contains(got, "conflict") {
 		t.Fatalf("project MCP server fs should show as a conflict before it is dropped:\n%s", got)
 	}
-	for _, want := range []string{"plan for claude, codex, vibe, hermes", "[claude] update", "bear:begin", "conflict"} {
+	for _, want := range []string{"plan for claude, codex, vibe, hermes", "[claude] update", "bearcub:begin", "conflict"} {
 		if !strings.Contains(got, want) {
 			t.Fatalf("plan view lacks %q:\n%s", want, got)
 		}
@@ -283,7 +283,7 @@ func TestConfigApplyNeedsY(t *testing.T) {
 	m = keyDo(t, m, keyRune('a'))
 	m = confirmYes(t, m)
 	data, _ := os.ReadFile(filepath.Join(f.home, ".claude", "CLAUDE.md"))
-	if !strings.Contains(string(data), "bear:begin") {
+	if !strings.Contains(string(data), "bearcub:begin") {
 		t.Fatalf("y did not apply:\n%s", data)
 	}
 	if got := plainView(m); !strings.Contains(got, "backup ") {

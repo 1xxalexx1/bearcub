@@ -1,13 +1,13 @@
-# Limit check (`bear limit-check`)
+# Limit check (`bearcub limit-check`)
 
 Status: working (unit and CLI table tests, a built-binary run on a sample screen). It reads text only. Nothing is launched and nothing is typed, so it is safe to run on a real agent's captured output. The limit wording it checks is the wording auto-resume checks, with the same UNVERIFIED status (see `auto-resume.md`).
 
-What it does: it runs bear's limit detection on text you give it and says what auto-resume would do with it. Use it to test a real limit screen, or the text of a message or error, before trusting a resume.
+What it does: it runs bearcub's limit detection on text you give it and says what auto-resume would do with it. Use it to test a real limit screen, or the text of a message or error, before trusting a resume.
 
 ## Usage
 
 ```
-bear limit-check --agent NAME [--mode pty|message|error] [--width N] [--now RFC3339] [--tz NAME] [--turn FILE] [--verbose] [--exit-code] [FILE]
+bearcub limit-check --agent NAME [--mode pty|message|error] [--width N] [--now RFC3339] [--tz NAME] [--turn FILE] [--verbose] [--exit-code] [FILE]
 ```
 
 - `--agent NAME`: a built-in agent (`claude`, `codex`, `vibe`, `hermes`, ...) or a custom `[[agent]]` name from `config.toml`. A custom agent is read by its family, as the UI reads it (`family = "..."`, or the built-in name its binary is called). Required. An unknown name is a usage error (exit 2).
@@ -24,23 +24,23 @@ A bare carriage return in the input returns to the start of its line, and the te
 Typical use with a live claude pane:
 
 ```
-tmux capture-pane -p -t <pane> | bear limit-check --agent claude
+tmux capture-pane -p -t <pane> | bearcub limit-check --agent claude
 ```
 
 A clock-only reset is read in the local zone, or in `--tz`. Here the screen says "resets 3pm" and `--now` is 13:00 UTC, which is 14:00 in Bratislava, so the reset is 15:00 there and the resume is a minute later:
 
 ```
-bear limit-check --agent claude --now 2026-11-30T13:00:00Z --tz Europe/Bratislava screen.txt
+bearcub limit-check --agent claude --now 2026-11-30T13:00:00Z --tz Europe/Bratislava screen.txt
 limit: would resume at 2026-11-30T15:01:00+01:00 (reset time from the text, plus 1m jitter)
 ```
 
 A chat message is checked against the rest of its turn with `--turn`:
 
 ```
-bear limit-check --agent hermes --mode message --turn turn.txt message.txt
+bearcub limit-check --agent hermes --mode message --turn turn.txt message.txt
 ```
 
-Config: the `[resume]` section and the `[[resume.pattern]]` entries of `$XDG_CONFIG_HOME/bear/config.toml` (or `~/.config/bear/config.toml`) apply, as they do in the UI. A config that does not parse is warned on stderr and the built-in rules are used, as the UI does. `enabled` is not needed: detection runs either way.
+Config: the `[resume]` section and the `[[resume.pattern]]` entries of `$XDG_CONFIG_HOME/bearcub/config.toml` (or `~/.config/bearcub/config.toml`) apply, as they do in the UI. A config that does not parse is warned on stderr and the built-in rules are used, as the UI does. `enabled` is not needed: detection runs either way.
 
 ## Modes
 
@@ -100,7 +100,7 @@ The verdict order follows `resumePTY`: the spend wall first, then the choice pro
 
 ## Key files
 
-- `cmd/bear/main.go`: dispatch (`limit-check`), the real config and `[[agent]]` entries; `cmd/bear/limitcheck_test.go`.
+- `cmd/bearcub/main.go`: dispatch (`limit-check`), the real config and `[[agent]]` entries; `cmd/bearcub/limitcheck_test.go`.
 - `internal/limitcli/limitcli.go`: arguments, family resolution, input cap, output writer. `analyze.go`: the three modes, verdicts and `--verbose`. Table tests in `limitcli_test.go`, fixtures in `testdata/`.
 - `internal/limitscreen/limitscreen.go`: scan window (`Scan`, which joins soft-wrapped rows), status area, `ChoiceShown`, `Hits`, `TailFrom`, `ResumeFamily`. Tests in `limitscreen_test.go`.
 - `internal/resume/detect.go`: `Hit.FromConfig`, `Rejections`, `FenceMask`, `MessageWindow`.

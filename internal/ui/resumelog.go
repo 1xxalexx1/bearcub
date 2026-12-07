@@ -20,8 +20,8 @@ import (
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/charmbracelet/x/ansi"
 
-	"github.com/1xxalexx1/bear/internal/resume"
-	"github.com/1xxalexx1/bear/internal/sanitize"
+	"github.com/1xxalexx1/bearcub/internal/resume"
+	"github.com/1xxalexx1/bearcub/internal/sanitize"
 )
 
 // resumeLogMax is how many events the history keeps; the oldest go first.
@@ -209,7 +209,7 @@ func overlayResumeLog(frame []string, m Model, w, h int) []string {
 		out[0] = padCells(frame[0], w)
 		return out
 	}
-	out[0] = padCells(m.theme.Head.Render(" bear · auto-resume history"), w)
+	out[0] = padCells(m.theme.Head.Render(" bearcub · auto-resume history"), w)
 	body := resumeLogLines(m, w)
 	rows := max(0, h-2)
 	start := min(m.resumeView.scroll, max(0, len(body)-rows))

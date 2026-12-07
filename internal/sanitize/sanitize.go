@@ -1,4 +1,4 @@
-// Package sanitize makes text from an agent safe to show in bear's chrome
+// Package sanitize makes text from an agent safe to show in bearcub's chrome
 // (titles, pane labels, names, menu rows, permission boxes, notify-send) and
 // masks token-shaped secrets before text is written to a file.
 //

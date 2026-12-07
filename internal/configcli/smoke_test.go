@@ -16,10 +16,10 @@ import (
 // plan path writes nothing. Only summary lines are logged: counts, change
 // kinds and file paths, never diff contents.
 //
-//	BEAR_CLI_SMOKE=1 go test -count=1 -run TestSmokeRealHome -v ./internal/configcli/
+//	BEARCUB_CLI_SMOKE=1 go test -count=1 -run TestSmokeRealHome -v ./internal/configcli/
 func TestSmokeRealHome(t *testing.T) {
-	if os.Getenv("BEAR_CLI_SMOKE") != "1" {
-		t.Skip("set BEAR_CLI_SMOKE=1 to run against the real home")
+	if os.Getenv("BEARCUB_CLI_SMOKE") != "1" {
+		t.Skip("set BEARCUB_CLI_SMOKE=1 to run against the real home")
 	}
 	home, err := os.UserHomeDir()
 	if err != nil {
@@ -33,7 +33,7 @@ func TestSmokeRealHome(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	canonRoot := filepath.Join(t.TempDir(), "bear")
+	canonRoot := filepath.Join(t.TempDir(), "bearcub")
 
 	run := func(args ...string) (int, string) {
 		var out, errb bytes.Buffer
@@ -69,7 +69,7 @@ func TestSmokeRealHome(t *testing.T) {
 		case strings.HasPrefix(l, "[") && strings.Contains(l, "note:"):
 			counts["note"]++
 			t.Log(l)
-		case strings.HasPrefix(l, "No changes") || strings.Contains(l, " change(s)") || strings.Contains(l, "conflict(s)") || strings.HasPrefix(l, "bear config:"):
+		case strings.HasPrefix(l, "No changes") || strings.Contains(l, " change(s)") || strings.Contains(l, "conflict(s)") || strings.HasPrefix(l, "bearcub config:"):
 			t.Log(l)
 		}
 	}

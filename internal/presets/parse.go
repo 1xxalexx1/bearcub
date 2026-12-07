@@ -184,7 +184,7 @@ func presetKeyLine(src string, n int, key string) int {
 // rejectSecretField returns ErrSecretInFile-based guidance for secret-looking keys.
 func rejectSecretField(k string) error {
 	if secretFieldNames[strings.ToLower(k)] {
-		return fmt.Errorf("field %q is not allowed: %w; use key = \"keyring\" (bear stores it) or key = \"env:VARNAME\"", k, ErrSecretInFile)
+		return fmt.Errorf("field %q is not allowed: %w; use key = \"keyring\" (bearcub stores it) or key = \"env:VARNAME\"", k, ErrSecretInFile)
 	}
 	return nil
 }

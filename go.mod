@@ -1,4 +1,4 @@
-module github.com/1xxalexx1/bear
+module github.com/1xxalexx1/bearcub
 
 go 1.27.0
 

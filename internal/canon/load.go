@@ -8,8 +8,8 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/1xxalexx1/bear/internal/agentconfig"
-	"github.com/1xxalexx1/bear/internal/safefile"
+	"github.com/1xxalexx1/bearcub/internal/agentconfig"
+	"github.com/1xxalexx1/bearcub/internal/safefile"
 	tomledit "github.com/npikall/toml-edit"
 	"github.com/npikall/toml-edit/eval"
 )
@@ -156,7 +156,7 @@ func (s *Store) loadMCP() error {
 			return fmt.Errorf("canon: %s: format must be a positive integer", FileMCP)
 		}
 		if n > FormatVersion {
-			return fmt.Errorf("canon: %s: format %d is newer than this bear reads (%d); upgrade bear", FileMCP, n, FormatVersion)
+			return fmt.Errorf("canon: %s: format %d is newer than this bearcub reads (%d); upgrade bearcub", FileMCP, n, FormatVersion)
 		}
 		format = int(n)
 	}

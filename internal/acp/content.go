@@ -7,7 +7,7 @@ import (
 	"fmt"
 )
 
-// Content block types bear sends in session/prompt.
+// Content block types bearcub sends in session/prompt.
 const (
 	BlockText         = "text"
 	BlockResourceLink = "resource_link"

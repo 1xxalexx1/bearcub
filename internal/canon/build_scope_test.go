@@ -88,7 +88,7 @@ func TestBuildGivesOtherAgentsEmptyProfiles(t *testing.T) {
 
 func TestBuildWritesNothing(t *testing.T) {
 	home, project := buildFixture(t)
-	root := filepath.Join(t.TempDir(), "bear")
+	root := filepath.Join(t.TempDir(), "bearcub")
 	if _, err := Build(context.Background(), home, project, []string{"claude"}); err != nil {
 		t.Fatal(err)
 	}
@@ -98,7 +98,7 @@ func TestBuildWritesNothing(t *testing.T) {
 }
 
 func TestMCPProvenanceRoundTrip(t *testing.T) {
-	root := filepath.Join(t.TempDir(), "bear")
+	root := filepath.Join(t.TempDir(), "bearcub")
 	s := Store{
 		Root: root,
 		MCP: map[string]MCPServer{
@@ -161,7 +161,7 @@ func TestFormatTwoMissingScopeIsUser(t *testing.T) {
 	}
 }
 
-// TestNewerFormatRefused: a store from a newer bear is not guessed at.
+// TestNewerFormatRefused: a store from a newer bearcub is not guessed at.
 func TestNewerFormatRefused(t *testing.T) {
 	root := t.TempDir()
 	if err := os.WriteFile(filepath.Join(root, FileMCP), []byte("format = 3\n"), 0o600); err != nil {

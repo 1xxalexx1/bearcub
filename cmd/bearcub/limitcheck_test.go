@@ -46,7 +46,7 @@ func TestDispatchLimitCheckUsage(t *testing.T) {
 }
 
 func TestUsageMentionsLimitCheck(t *testing.T) {
-	if !strings.Contains(usageText, "bear limit-check --agent NAME") {
+	if !strings.Contains(usageText, "bearcub limit-check --agent NAME") {
 		t.Fatalf("help text does not list limit-check:\n%s", usageText)
 	}
 }

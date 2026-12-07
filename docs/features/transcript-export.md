@@ -3,7 +3,7 @@ Status: working with unit tests (path rules, file name, Markdown structure, toke
 
 What it does: the palette entry `export chat transcript` (on a focused chat pane; no key) writes the pane's transcript as Markdown and shows the path in the status line: `transcript written to <path>`.
 
-Where: `$XDG_DATA_HOME/bear/transcripts/` when `XDG_DATA_HOME` is an absolute path, else `~/.local/share/bear/transcripts/`. A relative `XDG_DATA_HOME` is ignored. The directory is created with mode 0700 if missing.
+Where: `$XDG_DATA_HOME/bearcub/transcripts/` when `XDG_DATA_HOME` is an absolute path, else `~/.local/share/bearcub/transcripts/`. A relative `XDG_DATA_HOME` is ignored. The directory is created with mode 0700 if missing.
 
 File name: `<agent>-<YYYYmmdd-HHMMSS>.md` (local time, agent name reduced to letters, digits, `-` and `_`). A second export in the same second gets `-2`, `-3`, and so on; an existing file is never overwritten.
 

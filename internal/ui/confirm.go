@@ -15,9 +15,9 @@ import (
 
 	tea "github.com/charmbracelet/bubbletea"
 
-	"github.com/1xxalexx1/bear/internal/resume"
-	"github.com/1xxalexx1/bear/internal/safefile"
-	"github.com/1xxalexx1/bear/internal/sanitize"
+	"github.com/1xxalexx1/bearcub/internal/resume"
+	"github.com/1xxalexx1/bearcub/internal/safefile"
+	"github.com/1xxalexx1/bearcub/internal/sanitize"
 )
 
 // loadConfirmSetting reads confirm_quit and confirm_close. Tests replace it so
@@ -121,7 +121,7 @@ func restartQuestion(p pane) string {
 
 // quitQuestion is the quit prompt for live agents, of which working are busy.
 func quitQuestion(live, working int) string {
-	return fmt.Sprintf("quit bear and stop %d %s (%d working)? y/n", live, plural(live, "agent", "agents"), working)
+	return fmt.Sprintf("quit bearcub and stop %d %s (%d working)? y/n", live, plural(live, "agent", "agents"), working)
 }
 
 // tabQuestion is the close prompt for tab t, the tab at position i.

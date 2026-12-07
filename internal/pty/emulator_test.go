@@ -16,10 +16,10 @@ import (
 // status line. Nothing here is personal; the real capture has paths and ids.
 const hermesStatusFrame = "\x1b[?1049h\x1b[H\x1b[2J" +
 	"\x1b[1;1H Hermes body line" +
-	"\x1b[21;1H\x1b]1;✓\x07\x1b]2;✓ TITLE-MARKER · ~/coding/bear\x07" +
+	"\x1b[21;1H\x1b]1;✓\x07\x1b]2;✓ TITLE-MARKER · ~/coding/bearcub\x07" +
 	"\x1b[22;1H\x1b[38;5;109m ❯ Try \"how does the config loader work?\"\x1b[39m" +
 	"\x1b[23;1H\x1b[38;5;78m ─ ready │ sonnet 5.5 │ 0s │ voice off\x1b[39m" +
-	"\x1b[23;75H\x1b[38;5;60m─ ~/coding/bear (main)"
+	"\x1b[23;75H\x1b[38;5;60m─ ~/coding/bearcub (main)"
 
 func TestEmulatorOSCTitleWithUTF8ContinuationByte(t *testing.T) {
 	e := NewEmulator(100, 23)
@@ -52,7 +52,7 @@ func TestEmulatorOSCTitleWithUTF8ContinuationByte(t *testing.T) {
 	if !strings.HasPrefix(last, " ─ ready │ sonnet 5.5 │ 0s │ voice off") {
 		t.Errorf("status row = %q", last)
 	}
-	if !strings.HasSuffix(strings.TrimRight(last, " "), "─ ~/coding/bear (main)") {
+	if !strings.HasSuffix(strings.TrimRight(last, " "), "─ ~/coding/bearcub (main)") {
 		t.Errorf("status row lost its right side: %q", last)
 	}
 	if !strings.Contains(lines[21], ` ❯ Try "how does the config loader work?"`) {

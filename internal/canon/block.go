@@ -5,11 +5,11 @@ import (
 	"strings"
 )
 
-// The managed instruction block. bear owns only the text between these two
+// The managed instruction block. bearcub owns only the text between these two
 // marker lines inside an agent's instruction file.
 const (
-	BlockBegin = "<!-- bear:begin -->"
-	BlockEnd   = "<!-- bear:end -->"
+	BlockBegin = "<!-- bearcub:begin -->"
+	BlockEnd   = "<!-- bearcub:end -->"
 )
 
 // FindBlock locates the managed block in src. start is the offset of the
@@ -36,13 +36,13 @@ func FindBlock(src string) (start, end int, found bool, err error) {
 		return 0, 0, false, nil
 	}
 	if beginCount != 1 || endCount != 1 || endOff <= beginOff {
-		return 0, 0, false, fmt.Errorf("malformed bear block: want one %s followed by one %s", BlockBegin, BlockEnd)
+		return 0, 0, false, fmt.Errorf("malformed bearcub block: want one %s followed by one %s", BlockBegin, BlockEnd)
 	}
 	return beginOff, endOff, true, nil
 }
 
 // StripBlock removes the managed block from src, if one is present and well
-// formed. It is used when importing, so a bear block written by an earlier
+// formed. It is used when importing, so a bearcub block written by an earlier
 // apply does not come back as a prompt.
 func StripBlock(src string) string {
 	start, end, found, err := FindBlock(src)

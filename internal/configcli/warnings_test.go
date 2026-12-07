@@ -56,7 +56,7 @@ func TestImportGroupsDanglingLinksAndKeepsParseError(t *testing.T) {
 	if block != want {
 		t.Fatalf("golden mismatch\n--- got ---\n%s\n--- want ---\n%s", block, want)
 	}
-	if !strings.Contains(got, "Imported into <base>/bear\n  hermes  0 instruction(s)") {
+	if !strings.Contains(got, "Imported into <base>/bearcub\n  hermes  0 instruction(s)") {
 		t.Fatalf("no import report after the save:\n%s", got)
 	}
 }

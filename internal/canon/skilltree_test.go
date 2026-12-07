@@ -4,7 +4,7 @@ import (
 	"bytes"
 	"testing"
 
-	"github.com/1xxalexx1/bear/internal/agentconfig"
+	"github.com/1xxalexx1/bearcub/internal/agentconfig"
 )
 
 // TestSkillTreeRoundTripsBinaryBytes imports a skill with nested and binary
