@@ -321,6 +321,24 @@ func (p Plan) Render() string {
 	return b.String()
 }
 
+// addHarnessWarnings notes every step whose harness binary is not installed
+// (still valid as a fallback target: the run moves on to the next entry).
+func (p *Plan) addHarnessWarnings(missing map[string]bool) {
+	seen := map[string]bool{}
+	for _, s := range p.Steps {
+		if missing[s.Entry.Harness] && !seen[s.Entry.Harness] {
+			seen[s.Entry.Harness] = true
+			p.Warnings = append(p.Warnings, fmt.Sprintf("harness %q is not installed; a step using it cannot start and falls through to the next entry", s.Entry.Harness))
+		}
+	}
+	for _, e := range p.Subagent {
+		if missing[e.Harness] && !seen[e.Harness] {
+			seen[e.Harness] = true
+			p.Warnings = append(p.Warnings, fmt.Sprintf("harness %q is not installed", e.Harness))
+		}
+	}
+}
+
 // diffBase renders the base of the review diff: the recorded base, or the
 // placeholder before the run starts.
 func diffBase(base string) string {

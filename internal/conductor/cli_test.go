@@ -65,16 +65,6 @@ func allKnown() map[string]bool {
 	return known
 }
 
-// testHarnesses builds a Harnesses whose commands are the plain agent names.
-func testHarnesses(known, missing map[string]bool) Harnesses {
-	h := Harnesses{Known: known, Missing: missing, Command: map[string]Command{}, Family: map[string]string{}}
-	for name := range known {
-		h.Command[name] = Command{Binary: name}
-		h.Family[name] = name
-	}
-	return h
-}
-
 func TestRunShowMerged(t *testing.T) {
 	repo := newRepo(t)
 	env, out, errb := cliEnv(t, repo, allKnown(), nil)

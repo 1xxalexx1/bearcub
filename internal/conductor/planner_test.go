@@ -54,6 +54,16 @@ func TestResolveSpec(t *testing.T) {
 
 // planHarnesses is the example configuration's world: every harness known,
 // each started by its plain name.
+// testHarnesses builds a Harnesses whose commands are the plain agent names.
+func testHarnesses(known, missing map[string]bool) Harnesses {
+	h := Harnesses{Known: known, Missing: missing, Command: map[string]Command{}, Family: map[string]string{}}
+	for name := range known {
+		h.Command[name] = Command{Binary: name}
+		h.Family[name] = name
+	}
+	return h
+}
+
 var planHarnesses = Harnesses{
 	Known: map[string]bool{"claude": true, "codex": true, "vibe": true, "hermes": true},
 	Command: map[string]Command{
