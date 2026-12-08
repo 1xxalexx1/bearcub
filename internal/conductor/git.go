@@ -37,7 +37,9 @@ type Git interface {
 	// Root is the absolute path of the git work tree that holds dir.
 	Root(dir string) (string, error)
 	// Clean reports whether the work tree of dir has no uncommitted change
-	// and no untracked file (git status --porcelain is empty).
+	// to a tracked or staged file (git status --porcelain with untracked
+	// files dropped: a run creates untracked files under .bearcub, and they
+	// change nothing the run branch is cut from).
 	Clean(dir string) (bool, error)
 	// HeadRef is the checked-out branch of dir ("HEAD" when detached).
 	HeadRef(dir string) (string, error)
@@ -87,7 +89,7 @@ func (RealGit) Root(dir string) (string, error) {
 
 // Clean implements Git.
 func (RealGit) Clean(dir string) (bool, error) {
-	out, err := runGit(dir, "status", "--porcelain")
+	out, err := runGit(dir, "status", "--porcelain", "--untracked-files=no")
 	if err != nil {
 		return false, err
 	}

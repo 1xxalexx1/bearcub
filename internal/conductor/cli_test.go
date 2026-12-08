@@ -48,20 +48,31 @@ func cliEnv(t *testing.T, repo string, known, missing map[string]bool) (Env, *by
 		Cwd:      repo,
 		UserPath: filepath.Join(home, "conductor.toml"),
 		Git:      RealGit{},
-		Harnesses: func(context.Context) (map[string]bool, map[string]bool) {
-			return known, missing
+		Harnesses: func(context.Context) Harnesses {
+			return testHarnesses(known, missing)
 		},
 		Now: nil,
 	}
 	return env, &out, &errb
 }
 
+// allKnown lists every built-in name as known.
 func allKnown() map[string]bool {
 	known := map[string]bool{}
 	for _, s := range agents.Registry {
 		known[s.Name] = true
 	}
 	return known
+}
+
+// testHarnesses builds a Harnesses whose commands are the plain agent names.
+func testHarnesses(known, missing map[string]bool) Harnesses {
+	h := Harnesses{Known: known, Missing: missing, Command: map[string]Command{}, Family: map[string]string{}}
+	for name := range known {
+		h.Command[name] = Command{Binary: name}
+		h.Family[name] = name
+	}
+	return h
 }
 
 func TestRunShowMerged(t *testing.T) {
@@ -297,10 +308,246 @@ func TestRunSetupProjectFlag(t *testing.T) {
 }
 
 func TestDetectHarnesses(t *testing.T) {
-	known, _ := DetectHarnesses(context.Background())
+	h := DetectHarnesses(context.Background())
 	for _, s := range agents.Registry {
-		if !known[s.Name] {
+		if !h.Known[s.Name] {
 			t.Errorf("known lacks registry name %q", s.Name)
 		}
+		if _, ok := h.Command[s.Name]; !ok {
+			t.Errorf("command lacks registry name %q", s.Name)
+		}
+		if h.Family[s.Name] != s.Name {
+			t.Errorf("family of %q = %q", s.Name, h.Family[s.Name])
+		}
+	}
+}
+
+// fakeAgentScript is a fake coding-agent CLI: it logs the call, writes the
+// findings file its prompt names, and exits with FAKE_EXIT (default 0).
+const fakeAgentScript = `#!/bin/bash
+# One line per call: the agent name and every flag argument (the prompt, the
+# last argument, is left out so the log stays one line).
+echo "$(basename "$0") ${*:1:$(($#-1))}" >> "$FAKE_LOG"
+prompt="${!#}"
+out=$(printf '%s' "$prompt" | sed -n '/Markdown to:/,+2p' | sed -n 's/^  //p' | head -1)
+if [ -n "$out" ]; then printf 'findings\n' > "$out"; fi
+exit ${FAKE_EXIT:-0}
+`
+
+// fakeAgents writes one fake agent script per name into dir and returns dir.
+func fakeAgents(t *testing.T, dir string, names ...string) {
+	t.Helper()
+	if err := os.MkdirAll(dir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	for _, name := range names {
+		p := filepath.Join(dir, name)
+		if err := os.WriteFile(p, []byte(fakeAgentScript), 0o755); err != nil {
+			t.Fatal(err)
+		}
+	}
+}
+
+// pathEnv is an Env whose harnesses are the fake agents on PATH.
+func pathEnv(t *testing.T, repo, binDir string, names ...string) (Env, *bytes.Buffer, *bytes.Buffer) {
+	t.Helper()
+	t.Setenv("PATH", binDir+string(os.PathListSeparator)+os.Getenv("PATH"))
+	known := map[string]bool{}
+	command := map[string]Command{}
+	family := map[string]string{}
+	for _, n := range names {
+		known[n] = true
+		command[n] = Command{Binary: n}
+		family[n] = n
+	}
+	// A harness that resolves outside binDir would run a real CLI: refuse
+	// that before anything starts.
+	for _, n := range names {
+		p, err := exec.LookPath(n)
+		if err != nil || !strings.HasPrefix(p, binDir) {
+			t.Fatalf("harness %q resolves to %q, not the fake bin dir %s", n, p, binDir)
+		}
+	}
+	var out, errb bytes.Buffer
+	home := t.TempDir()
+	return Env{
+		Stdout:   &out,
+		Stderr:   &errb,
+		Cwd:      repo,
+		UserPath: filepath.Join(home, "conductor.toml"),
+		Git:      RealGit{},
+		Harnesses: func(context.Context) Harnesses {
+			return Harnesses{Known: known, Command: command, Family: family}
+		},
+	}, &out, &errb
+}
+
+func TestRunCommandWithFakeAgentsOnPath(t *testing.T) {
+	repo := newRepo(t)
+	specDir := filepath.Join(repo, "specs", "widget")
+	if err := os.MkdirAll(specDir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(specDir, "spec.md"), []byte("# Widget\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if out, err := runGit(repo, "add", "."); err != nil {
+		t.Fatalf("git add: %v %s", err, out)
+	}
+	if out, err := runGit(repo, "commit", "-q", "-m", "spec"); err != nil {
+		t.Fatalf("git commit: %v %s", err, out)
+	}
+	binDir := filepath.Join(t.TempDir(), "bin")
+	fakeAgents(t, binDir, "claude", "vibe", "codex")
+	env, out, errb := pathEnv(t, repo, binDir, "claude", "vibe", "codex")
+	if err := os.WriteFile(env.UserPath, []byte(conductorCfgTOML), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	logFile := filepath.Join(t.TempDir(), "calls.log")
+	t.Setenv("FAKE_LOG", logFile)
+
+	code := Run(context.Background(), []string{"run", "widget"}, env)
+	if code != 0 {
+		t.Fatalf("run exit = %d, stderr: %s", code, errb.String())
+	}
+	data, err := os.ReadFile(logFile)
+	if err != nil {
+		t.Fatalf("no fake agent ran: %v", err)
+	}
+	lines := strings.Split(strings.TrimSpace(string(data)), "\n")
+	if len(lines) != 4 { // primary, reviewer, 2 panel
+		t.Fatalf("fake agents called %d times, want 4:\n%s", len(lines), data)
+	}
+	// The primary ran as claude with the model flag.
+	if !strings.HasPrefix(lines[0], "claude --model opus") {
+		t.Errorf("primary call = %q", lines[0])
+	}
+	// Findings and opinions were written by the fakes.
+	runs, err := ListRuns(RunsDir(repo))
+	if err != nil || len(runs) != 1 {
+		t.Fatalf("ListRuns = %+v, %v", runs, err)
+	}
+	runDir := filepath.Join(RunsDir(repo), runs[0].Name)
+	for _, want := range []string{"review.md", "opinions/1-codex.md", "opinions/2-vibe.md", "summary.md", "state.json", "primary.log"} {
+		if _, err := os.Stat(filepath.Join(runDir, filepath.FromSlash(want))); err != nil {
+			t.Errorf("%s missing: %v", want, err)
+		}
+	}
+	// The run worktree and branch exist.
+	if _, err := os.Stat(WorktreeDir(repo, "widget")); err != nil {
+		t.Errorf("worktree missing: %v", err)
+	}
+	if o, err := runGit(repo, "rev-parse", "--verify", "refs/heads/conductor/widget"); err != nil {
+		t.Errorf("branch missing: %v %s", err, o)
+	}
+	// status lists it.
+	out.Reset()
+	code = Run(context.Background(), []string{"status"}, env)
+	if code != 0 {
+		t.Fatalf("status exit = %d", code)
+	}
+	if !strings.Contains(out.String(), "done") || !strings.Contains(out.String(), "conductor/widget") {
+		t.Errorf("status output = %q", out.String())
+	}
+}
+
+func TestRunCommandFallbackWithFakeAgentsOnPath(t *testing.T) {
+	repo := newRepo(t)
+	specDir := filepath.Join(repo, "specs", "widget")
+	if err := os.MkdirAll(specDir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(specDir, "spec.md"), []byte("# Widget\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if o, err := runGit(repo, "add", "."); err != nil {
+		t.Fatalf("git add: %v %s", err, o)
+	}
+	if o, err := runGit(repo, "commit", "-q", "-m", "spec"); err != nil {
+		t.Fatalf("git commit: %v %s", err, o)
+	}
+	// claude always fails, vibe succeeds: the primary must fall back.
+	binDir := filepath.Join(t.TempDir(), "bin")
+	fakeAgents(t, binDir, "vibe")
+	if err := os.WriteFile(filepath.Join(binDir, "claude"), []byte("#!/bin/sh\nexit 1\n"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	env, _, errb := pathEnv(t, repo, binDir, "claude", "vibe")
+	cfgTOML := `
+[roles.primary]
+entries = [ { harness = "claude" }, { harness = "vibe" } ]
+
+[roles.reviewer]
+entries = [ { harness = "vibe" } ]
+`
+	if err := os.WriteFile(env.UserPath, []byte(cfgTOML), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	code := Run(context.Background(), []string{"run", "widget"}, env)
+	if code != 0 {
+		t.Fatalf("run exit = %d, stderr: %s", code, errb.String())
+	}
+	runs, _ := ListRuns(RunsDir(repo))
+	if len(runs) != 1 {
+		t.Fatalf("runs = %+v", runs)
+	}
+	if runs[0].Primary != "vibe" {
+		t.Errorf("primary harness = %q, want the vibe fallback", runs[0].Primary)
+	}
+	runDir := filepath.Join(RunsDir(repo), runs[0].Name)
+	if _, err := os.Stat(filepath.Join(runDir, "primary-1-claude.log")); err != nil {
+		t.Errorf("failed attempt log missing: %v", err)
+	}
+}
+
+func TestRunCommandDryRun(t *testing.T) {
+	repo := newRepo(t)
+	binDir := filepath.Join(t.TempDir(), "bin")
+	fakeAgents(t, binDir, "claude")
+	env, out, errb := pathEnv(t, repo, binDir, "claude")
+	if err := os.MkdirAll(filepath.Join(repo, "specs", "widget"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(repo, "specs", "widget", "spec.md"), []byte("# Widget\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(env.UserPath, []byte("[roles.primary]\nentries = [{ harness = \"claude\" }]\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	code := Run(context.Background(), []string{"run", "widget", "--dry-run"}, env)
+	if code != 0 {
+		t.Fatalf("run --dry-run exit = %d, stderr: %s", code, errb.String())
+	}
+	if !strings.Contains(out.String(), "conductor plan: widget") {
+		t.Errorf("dry-run output = %q", out.String())
+	}
+	if _, err := os.Stat(filepath.Join(repo, ".bearcub")); !os.IsNotExist(err) {
+		t.Error("run --dry-run must create nothing")
+	}
+}
+
+func TestRunCommandDirtyRepoRefused(t *testing.T) {
+	repo := newRepo(t)
+	if err := os.WriteFile(filepath.Join(repo, "README.md"), []byte("changed\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	binDir := filepath.Join(t.TempDir(), "bin")
+	fakeAgents(t, binDir, "claude")
+	env, _, errb := pathEnv(t, repo, binDir, "claude")
+	if err := os.MkdirAll(filepath.Join(repo, "specs", "widget"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(repo, "specs", "widget", "spec.md"), []byte("# Widget\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(env.UserPath, []byte("[roles.primary]\nentries = [{ harness = \"claude\" }]\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	code := Run(context.Background(), []string{"run", "widget"}, env)
+	if code != exitError {
+		t.Errorf("run exit = %d, want 1", code)
+	}
+	if !strings.Contains(errb.String(), "dirty") {
+		t.Errorf("stderr = %q", errb.String())
 	}
 }

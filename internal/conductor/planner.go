@@ -15,6 +15,33 @@ const (
 	StepPanel StepKind = "panel"
 )
 
+// Command is how one harness starts: its binary and the fixed arguments that
+// come before the adapter's flags (a custom [[agent]] may have args).
+type Command struct {
+	Binary string
+	Args   []string
+}
+
+// Harnesses is what the planner and runner need to know about every harness:
+// the names that exist (detected built-ins and [[agent]] custom names), the
+// ones whose binary is not installed, how each starts, and which built-in's
+// limit rules read it (the resume family).
+type Harnesses struct {
+	Known   map[string]bool
+	Missing map[string]bool
+	Command map[string]Command
+	Family  map[string]string
+}
+
+// Cmd returns the start command of one harness.
+func (h Harnesses) Cmd(name string) (Command, bool) {
+	c, ok := h.Command[name]
+	if !ok {
+		return Command{Binary: name}, h.Known[name]
+	}
+	return c, true
+}
+
 // Step is one agent invocation a run would make.
 type Step struct {
 	Role  string // primary, reviewer, subagent
@@ -96,13 +123,27 @@ func ResolveSpec(cfg Config, projectRoot, arg string) (Spec, error) {
 // Known is the set of harness names that may run (detected and custom agent
 // names); an entry naming anything else is an error, because the run would
 // have nothing to start. The prompts are the ones a run would send.
-func NewPlan(cfg Config, projectRoot string, spec Spec, prompts Prompts, known map[string]bool) (Plan, error) {
+func NewPlan(cfg Config, projectRoot string, spec Spec, prompts Prompts, h Harnesses) (Plan, error) {
 	cfg = cfg.Effective()
-	if err := cfg.Validate(known); err != nil {
+	if err := cfg.Validate(h.Known); err != nil {
 		return Plan{}, err
 	}
 	if len(cfg.Roles[RolePrimary].Entries) == 0 {
 		return Plan{}, fmt.Errorf("conductor: the primary role has no entries; run `bearcub conductor setup`")
+	}
+	build := func(role string, kind StepKind, i int, e Entry, prompt, log, out string) (Step, error) {
+		l, err := Build(cfg.Adapters, e.Harness, e, prompt)
+		if err != nil {
+			return Step{}, err
+		}
+		cmd, _ := h.Cmd(e.Harness)
+		argv := append([]string{cmd.Binary}, cmd.Args...)
+		argv = append(argv, l.Argv...)
+		return Step{
+			Role: role, Kind: kind, Index: i, Entry: e,
+			Argv: argv, Env: l.Env, Notes: l.Notes, PromptArg: promptIndex(argv, prompt),
+			Log: log, Out: out,
+		}, nil
 	}
 	p := Plan{
 		Spec:          spec,
@@ -113,40 +154,28 @@ func NewPlan(cfg Config, projectRoot string, spec Spec, prompts Prompts, known m
 	}
 	primary := cfg.Roles[RolePrimary]
 	for i, e := range primary.Entries {
-		l, err := Build(cfg.Adapters, e.Harness, e, prompts.Primary)
+		s, err := build(RolePrimary, StepEntry, i+1, e, prompts.Primary, "primary.log", "")
 		if err != nil {
 			return Plan{}, err
 		}
-		p.Steps = append(p.Steps, Step{
-			Role: RolePrimary, Kind: StepEntry, Index: i + 1, Entry: e,
-			Argv: l.Argv, Env: l.Env, Notes: l.Notes, PromptArg: promptIndex(l.Argv, prompts.Primary),
-			Log: "primary.log",
-		})
+		p.Steps = append(p.Steps, s)
 	}
 	reviewer := cfg.Roles[RoleReviewer]
 	for i, e := range reviewer.Entries {
-		l, err := Build(cfg.Adapters, e.Harness, e, prompts.Review)
+		s, err := build(RoleReviewer, StepEntry, i+1, e, prompts.Review, "review.log", "review.md")
 		if err != nil {
 			return Plan{}, err
 		}
-		p.Steps = append(p.Steps, Step{
-			Role: RoleReviewer, Kind: StepEntry, Index: i + 1, Entry: e,
-			Argv: l.Argv, Env: l.Env, Notes: l.Notes, PromptArg: promptIndex(l.Argv, prompts.Review),
-			Log: "review.log", Out: "review.md",
-		})
+		p.Steps = append(p.Steps, s)
 	}
 	for i, e := range reviewer.Panel {
 		out := fmt.Sprintf("opinions/%d-%s.md", i+1, e.Harness)
 		prompt := prompts.Panel(i+1, e.Harness, out)
-		l, err := Build(cfg.Adapters, e.Harness, e, prompt)
+		s, err := build(RoleReviewer, StepPanel, i+1, e, prompt, fmt.Sprintf("opinions/%d-%s.log", i+1, e.Harness), out)
 		if err != nil {
 			return Plan{}, err
 		}
-		p.Steps = append(p.Steps, Step{
-			Role: RoleReviewer, Kind: StepPanel, Index: i + 1, Entry: e,
-			Argv: l.Argv, Env: l.Env, Notes: l.Notes, PromptArg: promptIndex(l.Argv, prompt),
-			Log: fmt.Sprintf("opinions/%d-%s.log", i+1, e.Harness), Out: out,
-		})
+		p.Steps = append(p.Steps, s)
 	}
 	p.Subagent = cfg.Roles[RoleSubagent].Entries
 	for _, e := range p.Subagent {

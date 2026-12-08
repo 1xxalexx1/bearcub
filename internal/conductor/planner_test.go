@@ -52,8 +52,18 @@ func TestResolveSpec(t *testing.T) {
 	}
 }
 
-// planCfg is the example configuration with every harness known.
-var planKnown = map[string]bool{"claude": true, "codex": true, "vibe": true, "hermes": true}
+// planHarnesses is the example configuration's world: every harness known,
+// each started by its plain name.
+var planHarnesses = Harnesses{
+	Known: map[string]bool{"claude": true, "codex": true, "vibe": true, "hermes": true},
+	Command: map[string]Command{
+		"claude": {Binary: "claude"},
+		"codex":  {Binary: "codex"},
+		"vibe":   {Binary: "vibe"},
+		"hermes": {Binary: "hermes"},
+	},
+	Family: map[string]string{"claude": "claude", "codex": "codex", "vibe": "vibe", "hermes": "hermes"},
+}
 
 func testPlan(t *testing.T) Plan {
 	t.Helper()
@@ -65,7 +75,7 @@ func testPlan(t *testing.T) Plan {
 	spec := Spec{Name: "widget", Path: "/p/specs/widget/spec.md"}
 	prompts := BuildPrompts(cfg, spec, BranchName(spec.Name), WorktreeDir(root, spec.Name),
 		filepath.Join(RunsDir(root), spec.Name+"-<timestamp>"), "main", "Build a widget.")
-	p, err := NewPlan(cfg, root, spec, prompts, planKnown)
+	p, err := NewPlan(cfg, root, spec, prompts, planHarnesses)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -90,7 +100,7 @@ func TestNewPlanShape(t *testing.T) {
 	if primary.Role != RolePrimary || primary.Index != 1 || primary.Entry.Harness != "claude" {
 		t.Errorf("first step = %+v", primary)
 	}
-	wantArgv := []string{"--model", "opus", "--effort", "high", "-p", promptsMatch(t, p, 0)}
+	wantArgv := []string{"claude", "--model", "opus", "--effort", "high", "-p", promptsMatch(t, p, 0)}
 	if !equalStrings(primary.Argv, wantArgv) {
 		t.Errorf("primary argv = %q", primary.Argv)
 	}
@@ -101,7 +111,7 @@ func TestNewPlanShape(t *testing.T) {
 	if fallback.Entry.Harness != "codex" || fallback.Index != 2 {
 		t.Errorf("second step = %+v", fallback)
 	}
-	if fallback.Argv[0] != "--model" || fallback.Argv[2] != "-c" {
+	if fallback.Argv[0] != "codex" || fallback.Argv[1] != "--model" || fallback.Argv[3] != "-c" {
 		t.Errorf("codex argv = %q", fallback.Argv)
 	}
 	reviewer := p.Steps[2]
@@ -149,7 +159,7 @@ func TestNewPlanUnknownHarness(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	_, err = NewPlan(cfg, "/p", Spec{Name: "x", Path: "/p/specs/x/spec.md"}, Prompts{}, map[string]bool{"claude": true})
+	_, err = NewPlan(cfg, "/p", Spec{Name: "x", Path: "/p/specs/x/spec.md"}, Prompts{}, testHarnesses(map[string]bool{"claude": true}, nil))
 	if err == nil || !strings.Contains(err.Error(), "unknown harness") {
 		t.Errorf("NewPlan error = %v, want unknown harness", err)
 	}
@@ -160,7 +170,7 @@ func TestNewPlanNoPrimary(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	_, err = NewPlan(cfg, "/p", Spec{Name: "x", Path: "/p/specs/x/spec.md"}, Prompts{}, map[string]bool{"claude": true})
+	_, err = NewPlan(cfg, "/p", Spec{Name: "x", Path: "/p/specs/x/spec.md"}, Prompts{}, testHarnesses(map[string]bool{"claude": true}, nil))
 	if err == nil || !strings.Contains(err.Error(), "primary role has no entries") {
 		t.Errorf("NewPlan error = %v, want a missing-primary error", err)
 	}
@@ -171,7 +181,7 @@ func TestNewPlanNoOneShotAdapter(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	_, err = NewPlan(cfg, "/p", Spec{Name: "x", Path: "/p/specs/x/spec.md"}, Prompts{}, map[string]bool{"mycustom": true})
+	_, err = NewPlan(cfg, "/p", Spec{Name: "x", Path: "/p/specs/x/spec.md"}, Prompts{}, testHarnesses(map[string]bool{"mycustom": true}, nil))
 	if err == nil || !strings.Contains(err.Error(), "no one-shot mode known") {
 		t.Errorf("NewPlan error = %v, want no one-shot mode known", err)
 	}
@@ -190,25 +200,25 @@ run dir:   /p/.bearcub/runs/widget-<timestamp>/
 review diff: git diff <base>..HEAD (recorded when the run starts)
 
 primary:
-  1. "--model" "opus" "--effort" "high" "-p" "<prompt: ` + itoa(len(promptsMatch(t, p, 0))) + ` bytes, starts "You are the primary agent of a bearcub conductor run.">"
+  1. "claude" "--model" "opus" "--effort" "high" "-p" "<prompt: ` + itoa(len(promptsMatch(t, p, 0))) + ` bytes, starts "You are the primary agent of a bearcub conductor run.">"
      log:    primary.log
      note:   thinking is passed as --effort (claude --help)
-  2. "--model" "gpt-5" "-c" "model_reasoning_effort=medium" "exec" "<prompt: ` + itoa(len(promptsMatch(t, p, 1))) + ` bytes, starts "You are the primary agent of a bearcub conductor run.">"
+  2. "codex" "--model" "gpt-5" "-c" "model_reasoning_effort=medium" "exec" "<prompt: ` + itoa(len(promptsMatch(t, p, 1))) + ` bytes, starts "You are the primary agent of a bearcub conductor run.">"
      log:    primary.log
      (fallback: used when entry 1 fails, cannot start or hits a limit)
      note:   UNVERIFIED: codex is not installed here; flags taken from the codex CLI's documented interface
 
 reviewer:
-  1. "--model" "opus" "--effort" "high" "-p" "<prompt: ` + itoa(len(promptsMatch(t, p, 2))) + ` bytes, starts "You are the reviewer of a bearcub conductor run.">"
+  1. "claude" "--model" "opus" "--effort" "high" "-p" "<prompt: ` + itoa(len(promptsMatch(t, p, 2))) + ` bytes, starts "You are the reviewer of a bearcub conductor run.">"
      writes: review.md
      log:    review.log
      note:   thinking is passed as --effort (claude --help)
   panel:
-    1. "--model" "gpt-5" "exec" "<prompt: ` + itoa(len(promptsMatch(t, p, 3))) + ` bytes, starts "You are reviewer 1 of 2 in a bearcub panel: several agent...">"
+    1. "codex" "--model" "gpt-5" "exec" "<prompt: ` + itoa(len(promptsMatch(t, p, 3))) + ` bytes, starts "You are reviewer 1 of 2 in a bearcub panel: several agent...">"
        writes: opinions/1-codex.md
        log:    opinions/1-codex.log
        note:   UNVERIFIED: codex is not installed here; flags taken from the codex CLI's documented interface
-    2. "--model" "mistral-large" "-p" "<prompt: ` + itoa(len(promptsMatch(t, p, 4))) + ` bytes, starts "You are reviewer 2 of 2 in a bearcub panel: several agent...">"
+    2. "vibe" "--model" "mistral-large" "-p" "<prompt: ` + itoa(len(promptsMatch(t, p, 4))) + ` bytes, starts "You are reviewer 2 of 2 in a bearcub panel: several agent...">"
        writes: opinions/2-vibe.md
        log:    opinions/2-vibe.log
 

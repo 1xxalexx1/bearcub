@@ -74,6 +74,8 @@ Agent orchestration (one spec through primary, reviewer and panel):
   bearcub conductor setup [--project]
   bearcub conductor show
   bearcub conductor plan <spec-name|path>
+  bearcub conductor run <spec-name|path> [--dry-run]
+  bearcub conductor status
 
 Run "bearcub config help" or "bearcub key help" for details.
 `
