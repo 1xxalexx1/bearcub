@@ -143,6 +143,14 @@ layouts; `open layout…` opens one as new tabs from any directory. From the she
 `bearcub --layout NAME` and `bearcub layout list|show|delete`. Files are in
 `$XDG_CONFIG_HOME/bearcub/layouts`. See `docs/features/layouts.md`.
 
+### Conductor
+
+`bearcub conductor` runs a spec through the agents you pick per role
+(primary, reviewer, subagent), each with a model, a thinking level and
+ordered fallbacks, plus a reviewer panel of extra opinions. One git worktree
+per spec; the primary implements, the reviewer reads the diff. Never pushes,
+never merges. See `docs/features/conductor.md`.
+
 ### Mouse
 
 On by default: click a pane or tab label, use the wheel in chats and pickers.
@@ -163,6 +171,7 @@ bearcub key list|set|delete|test                      # API-key presets (OS keyr
 bearcub doctor [--json]                               # read-only setup check; exit 1 on a failed check (docs/features/doctor.md)
 bearcub layout list|show NAME|delete NAME             # named layouts (docs/features/layouts.md)
 bearcub limit-check --agent NAME [--mode pty|message|error] [FILE]   # what auto-resume would do with captured text (docs/features/limit-check.md)
+bearcub conductor setup|show|plan|run|status         # role-based agent orchestration (docs/features/conductor.md)
 ```
 
 `apply` always shows the diff, asks first, and backs up what it changes;

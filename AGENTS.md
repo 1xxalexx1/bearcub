@@ -92,6 +92,7 @@ internal/mdlite/  Markdown-lite renderer for agent messages: text + width + styl
 internal/sanitize/ shared text rules: Short/Chrome (one-line, escape sequences removed whole, control and bidi stripped, capped) for agent strings in chrome, ShortPath (paths: ~ for home, middle cut keeping the leaf), Redact (token shapes) for stderr and exports
 internal/textdiff/ LCS line diff, unified hunks, secret-line masking (pure; Hunks is used by configwrite and chat tool-call diffs, Redact by configwrite and transcript export)
 internal/doctor/  `bearcub doctor`: read-only checklist (agents, terminal, keyring probe, config files, notify-send, saved-layout dir); pure logic behind an injected Env, no writes, no secret reads
+internal/conductor/ `bearcub conductor`: role-based agent orchestration (config/adapters/planner/wizard pure; git, runner, cli unix-only; see docs/features/conductor.md)
 internal/presets/  API-key preset parsing, validation, env resolution (launched from the picker by internal/ui/presetlaunch.go)
 internal/workspace/ saved tab/split layout per working directory under $XDG_CONFIG_HOME/bearcub/workspaces (toml-edit; no output, prompts or secrets)
 internal/resume/     usage-limit detection and resume timing for auto-resume (pure; reads [resume] from config.toml, see docs/features/auto-resume.md)

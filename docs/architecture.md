@@ -29,12 +29,21 @@ internal/configwrite/    writers: Plan → []Change, Diff, Apply (backup + atomi
 internal/textdiff/       pure line diff: Split, Hunks (LCS, context), Render (unified text), Redact (masks env and secret-looking lines; redact.go)
 internal/mdlite/         pure Markdown-lite renderer: Render(text, width, Styles) → wrapped styled lines; inline.go holds the inline parser and word wrap; stream.go is Stream, the incremental renderer for growing agent text (Lines equals Render of the text so far)
                          owns only the bearcub:begin/end block, .bearcub-managed skill dirs, and owned codex MCP tables
-internal/doctor/         `bearcub doctor`: read-only checks behind Env (PATH, runner, keyring, fs, terminal injected); Run, Report, Render, WriteJSON, DefaultEnv (imports agents, canon, presets, resume, workspace and the ui config readers)
+internal/doctor/         `bearcub doctor`: read-only checks behind Env (PATH, runner, keyring, fs, terminal injected); Run, Report, Render, WriteJSON, DefaultEnv (imports agents, canon, conductor, presets, resume, workspace and the ui config readers); conductor.go holds the conductor group (config parse, unknown harness, missing binary, adapter caveats)
 internal/notify/         attention notification config and rules (pure; reads [notify] from config.toml via toml-edit): Config, Parse, Limiter (per-pane quiet period), Message, desktop Select (osascript on macOS, else notify-send) and Args
 internal/resume/         usage-limit detection and resume timing (pure; reads [resume] from config.toml via toml-edit)
   config.go              Config, Defaults, Load, Parse (missing file = defaults; unknown keys are errors)
   detect.go              built-in detectors, Detect, ParseReset (relative, clock, ISO, epoch), Schedule with backoff
   version.go             CheckedAgainst: the agent version each built-in detector's wording was checked against (doctor compares it)
+internal/conductor/    `bearcub conductor`: role-based agent orchestration (config + adapters + planner + wizard pure; git.go and runner.go + cli.go unix-only)
+  config.go            conductor.toml types, parse (strict, secret-shape refusal), per-key merge, paths (user under XDG, project under .bearcub), validation against known harnesses
+  adapters.go          per-harness adapter templates ({model}, {thinking}, {prompt} as args or env), shipped defaults (claude/vibe/hermes verified via --help; codex/opencode unverified), Build/Caveats
+  planner.go           spec resolution, prompts (primary/review/panel), Plan with exact argv per step, golden-rendered dry run
+  toml.go              Config.TOML() serialization (show output, wizard write)
+  wizard.go            the setup wizard over injected IO: roles, fallbacks, panel, max_parallel, specs_dir, diff + y/N
+  git.go (unix)        the git subset: Root, Clean (untracked ignored), HeadSHA, BranchExists, worktree add/detach/remove
+  runner.go (unix)    the run: dirty/binary/branch/max_parallel refusals, worktree, fallback chains (exit, start failure, resume limit detection), panel in throwaway worktrees, summary.md, state.json, ListRuns
+  cli.go (unix)        the `bearcub conductor` command line (setup, show, plan, run, status), DetectHarnesses, resume wiring for limit detection, atomic config write
 internal/limitscreen/   pure rules that read a limit from a screen: scan window, status area, ChoiceShown, Hits, Tail, ResumeFamily; the PTY pane (internal/ui/autoresume.go) and internal/limitcli call these, so they share one implementation
 internal/limitcli/      `bearcub limit-check`: arguments, pty/message/error analysis, verdicts and --verbose output (Run; reads only the Env reader and writers)
 internal/acp/            Agent Client Protocol client (stdlib only, used by the chat pane)
