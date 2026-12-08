@@ -127,6 +127,27 @@ func Resolve(overrides map[string]Adapter, harness string) Adapter {
 	return a
 }
 
+// HasOneShot reports whether the harness has a known one-shot form: without
+// one the conductor cannot run it non-interactively.
+func HasOneShot(overrides map[string]Adapter, harness string) bool {
+	return len(Resolve(overrides, harness).OneShotArgs) > 0
+}
+
+// HasModelFlag reports whether the harness has a known way to be told a
+// model, as a flag or through an env template.
+func HasModelFlag(overrides map[string]Adapter, harness string) bool {
+	a := Resolve(overrides, harness)
+	if len(a.ModelArgs) > 0 {
+		return true
+	}
+	for _, kv := range a.Env {
+		if strings.Contains(kv, PlaceholderModel) {
+			return true
+		}
+	}
+	return false
+}
+
 // Launch is the command one entry runs: the filled argument vector, the extra
 // env entries, and the notes to show (never an invented flag).
 type Launch struct {

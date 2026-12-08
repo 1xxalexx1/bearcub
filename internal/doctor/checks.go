@@ -27,6 +27,7 @@ const (
 	groupTerminal  = "terminal"
 	groupKeyring   = "keyring"
 	groupConfig    = "config"
+	groupConductor = "conductor"
 	groupNotify    = "notify"
 	groupWorkspace = "workspace"
 )

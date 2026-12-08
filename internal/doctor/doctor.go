@@ -29,6 +29,7 @@ import (
 
 	"github.com/1xxalexx1/bearcub/internal/agents"
 	"github.com/1xxalexx1/bearcub/internal/canon"
+	"github.com/1xxalexx1/bearcub/internal/conductor"
 	"github.com/1xxalexx1/bearcub/internal/presets"
 	"github.com/1xxalexx1/bearcub/internal/resume"
 	"github.com/1xxalexx1/bearcub/internal/safefile"
@@ -102,6 +103,10 @@ type Paths struct {
 	Presets    string // presets.toml
 	CanonRoot  string // canonical store; mcp.toml lives inside it
 	Workspaces string // directory of the saved layouts
+	// ConductorUser and ConductorProject are the conductor.toml files
+	// (user under XDG_CONFIG_HOME, project under the project's .bearcub).
+	ConductorUser    string
+	ConductorProject string
 }
 
 // Env is everything Run reads from the outside world.
@@ -131,6 +136,7 @@ func Run(ctx context.Context, env Env) Report {
 	r.Checks = append(r.Checks, keyringCheck(env))
 	cfg, nc := configChecks(env)
 	r.Checks = append(r.Checks, cfg...)
+	r.Checks = append(r.Checks, conductorChecks(ctx, env)...)
 	r.Checks = append(r.Checks, notifyCheck(env, nc))
 	r.Checks = append(r.Checks, workspaceCheck(env))
 	return r
@@ -198,6 +204,16 @@ func DefaultEnv(stdout io.Writer, cwd string) Env {
 	if p, err := workspace.DefaultPath(cwd); err == nil {
 		paths.Workspaces = filepath.Dir(p)
 	}
+	if p, err := conductor.DefaultUserPath(); err == nil {
+		paths.ConductorUser = p
+	}
+	// The project file lives under the git root of the working directory,
+	// falling back to the directory itself outside a repository.
+	root, err := conductor.RealGit{}.Root(cwd)
+	if err != nil {
+		root = cwd
+	}
+	paths.ConductorProject = conductor.ProjectPath(root)
 	env := Env{
 		Detector:   agents.NewDetector(),
 		Getenv:     os.Getenv,
