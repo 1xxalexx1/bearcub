@@ -27,6 +27,10 @@ older one with toolchain downloads enabled).
 go install github.com/1xxalexx1/bearcub/cmd/bearcub@latest   # puts bearcub in $(go env GOPATH)/bin
 ```
 
+Releases: pushing a tag `v*` makes `.github/workflows/release.yml` build
+`bearcub-linux-amd64` and `bearcub-linux-arm64` (CGO off), and attach them
+plus a `SHA256SUMS` file to a GitHub release.
+
 Or from a checkout:
 
 ```
