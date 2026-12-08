@@ -158,7 +158,7 @@ func Build(overrides map[string]Adapter, harness string, e Entry, prompt string)
 			}
 			return nil
 		}
-		if value == "" && contains(args, placeholder) {
+		if value == "" && hasPlaceholder(args, placeholder) {
 			// The entry sets no value, so the harness's own default applies:
 			// a template that cannot be filled is dropped whole, and no half
 			// flag is passed.
@@ -229,6 +229,18 @@ func expandOne(s string, vals map[string]string) string {
 func contains(list []string, s string) bool {
 	for _, v := range list {
 		if v == s {
+			return true
+		}
+	}
+	return false
+}
+
+// hasPlaceholder reports whether any template in the list carries the
+// placeholder anywhere inside it (claude's "{thinking}" stands alone; codex's
+// "model_reasoning_effort={thinking}" embeds it).
+func hasPlaceholder(list []string, placeholder string) bool {
+	for _, v := range list {
+		if strings.Contains(v, placeholder) {
 			return true
 		}
 	}

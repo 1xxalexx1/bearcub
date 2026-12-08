@@ -18,6 +18,7 @@ import (
 
 	"github.com/1xxalexx1/bearcub/internal/agents"
 	"github.com/1xxalexx1/bearcub/internal/canon"
+	"github.com/1xxalexx1/bearcub/internal/conductor"
 	"github.com/1xxalexx1/bearcub/internal/configcli"
 	"github.com/1xxalexx1/bearcub/internal/doctor"
 	"github.com/1xxalexx1/bearcub/internal/keycli"
@@ -69,6 +70,10 @@ Limit test (reads captured text, launches nothing, types nothing):
   bearcub limit-check --agent NAME [--mode pty|message|error] [--now RFC3339]
                     [--verbose] [--exit-code] [FILE]   (stdin when FILE is omitted)
 
+Agent orchestration (one spec through primary, reviewer and panel):
+  bearcub conductor show
+  bearcub conductor plan <spec-name|path>
+
 Run "bearcub config help" or "bearcub key help" for details.
 `
 
@@ -96,6 +101,8 @@ func dispatch(args []string, in io.Reader, out, errw io.Writer) (code int, handl
 		return layoutMain(args[1:], out, errw), true
 	case "limit-check":
 		return limitCheckMain(args[1:], in, out, errw), true
+	case "conductor":
+		return conductorMain(args[1:], in, out, errw), true
 	case "version", "-version", "--version":
 		if err := printVersion(out); err != nil {
 			fmt.Fprintln(errw, "bearcub:", err)
@@ -213,6 +220,28 @@ func limitCheckMain(args []string, in io.Reader, out, errw io.Writer) int {
 		ConfigErr: cfgErr,
 		Custom:    custom,
 		CustomErr: customErr,
+		Now:       time.Now,
+	})
+}
+
+// conductorMain runs `bearcub conductor ...`. It reads the user and project
+// conductor.toml, resolves the project root through git, and never starts the
+// TUI. show and plan start no agent; run starts the configured CLIs.
+func conductorMain(args []string, in io.Reader, out, errw io.Writer) int {
+	cwd, err := os.Getwd()
+	if err != nil {
+		fmt.Fprintln(errw, "bearcub:", err)
+		return 1
+	}
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt)
+	defer stop()
+	return conductor.Run(ctx, args, conductor.Env{
+		Stdin:     in,
+		Stdout:    out,
+		Stderr:    errw,
+		Cwd:       cwd,
+		Git:       conductor.RealGit{},
+		Harnesses: conductor.DetectHarnesses,
 		Now:       time.Now,
 	})
 }
