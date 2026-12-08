@@ -71,6 +71,7 @@ Limit test (reads captured text, launches nothing, types nothing):
                     [--verbose] [--exit-code] [FILE]   (stdin when FILE is omitted)
 
 Agent orchestration (one spec through primary, reviewer and panel):
+  bearcub conductor setup [--project]
   bearcub conductor show
   bearcub conductor plan <spec-name|path>
 

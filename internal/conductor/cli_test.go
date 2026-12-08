@@ -220,6 +220,82 @@ func TestRunPlanNotARepo(t *testing.T) {
 	}
 }
 
+func TestRunSetupWritesAndBacksUp(t *testing.T) {
+	repo := newRepo(t)
+	env, out, errb := cliEnv(t, repo, map[string]bool{"claude": true, "vibe": true}, map[string]bool{"vibe": true})
+	env.Stdin = strings.NewReader("claude\nopus\nhigh\nn\n\n\n\n\ny\n")
+	code := Run(context.Background(), []string{"setup"}, env)
+	if code != 0 {
+		t.Fatalf("setup exit = %d, stderr: %s", code, errb.String())
+	}
+	data, err := os.ReadFile(env.UserPath)
+	if err != nil {
+		t.Fatalf("setup did not write the user config: %v", err)
+	}
+	cfg, err := Parse(string(data))
+	if err != nil {
+		t.Fatalf("written config does not parse: %v\n%s", err, data)
+	}
+	if cfg.Roles[RolePrimary].Entries[0].Harness != "claude" {
+		t.Errorf("primary = %+v", cfg.Roles[RolePrimary].Entries)
+	}
+	// Only the installed harness was offered.
+	if !strings.Contains(out.String(), "Detected agents: claude") {
+		t.Errorf("output should list only the installed agent:\n%s", out.String())
+	}
+	if fi, err := os.Stat(env.UserPath); err != nil || fi.Mode().Perm() != 0o600 {
+		t.Errorf("config file mode = %v, want 0600", fi.Mode())
+	}
+
+	// A second, changing run shows a diff, asks, and backs the old file up.
+	env.Stdin = strings.NewReader("claude\nsonnet\nhigh\nn\n\n\n\n\ny\n")
+	var errb2 bytes.Buffer
+	env.Stderr = &errb2
+	code = Run(context.Background(), []string{"setup"}, env)
+	if code != 0 {
+		t.Fatalf("second setup exit = %d, stderr: %s", code, errb2.String())
+	}
+	bak, err := os.ReadFile(env.UserPath + ".bak")
+	if err != nil {
+		t.Fatalf("the changing write did not back up: %v", err)
+	}
+	if !strings.Contains(string(bak), `model = "opus"`) {
+		t.Errorf("backup should hold the previous config:\n%s", bak)
+	}
+	data, _ = os.ReadFile(env.UserPath)
+	if !strings.Contains(string(data), `model = "sonnet"`) {
+		t.Errorf("new config should hold the new model:\n%s", data)
+	}
+
+	// A refused write leaves the file alone.
+	env.Stdin = strings.NewReader("claude\nopus\nhigh\nn\n\n\n\n\nn\n")
+	code = Run(context.Background(), []string{"setup"}, env)
+	if code != 0 {
+		t.Fatalf("refused setup exit = %d", code)
+	}
+	data, _ = os.ReadFile(env.UserPath)
+	if !strings.Contains(string(data), `model = "sonnet"`) {
+		t.Error("a refused write must not change the file")
+	}
+}
+
+func TestRunSetupProjectFlag(t *testing.T) {
+	repo := newRepo(t)
+	env, _, errb := cliEnv(t, repo, map[string]bool{"claude": true}, nil)
+	env.Stdin = strings.NewReader("claude\n\n\nn\n\n\n\n\ny\n")
+	code := Run(context.Background(), []string{"setup", "--project"}, env)
+	if code != 0 {
+		t.Fatalf("setup --project exit = %d, stderr: %s", code, errb.String())
+	}
+	data, err := os.ReadFile(filepath.Join(repo, ".bearcub", "conductor.toml"))
+	if err != nil {
+		t.Fatalf("setup --project did not write: %v", err)
+	}
+	if !strings.Contains(string(data), "[roles.primary]") {
+		t.Errorf("project config = %s", data)
+	}
+}
+
 func TestDetectHarnesses(t *testing.T) {
 	known, _ := DetectHarnesses(context.Background())
 	for _, s := range agents.Registry {

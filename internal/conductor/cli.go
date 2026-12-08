@@ -8,6 +8,7 @@
 package conductor
 
 import (
+	"bufio"
 	"context"
 	"errors"
 	"flag"
@@ -31,6 +32,13 @@ const (
 
 const usageText = `usage: bearcub conductor <command> [args]
 
+  setup [--project]
+        The interactive wizard: for each role pick a harness from the
+        detected agents, a model and a thinking level, then fallbacks and,
+        for the reviewer, a panel. Anything can be skipped (role disabled).
+        Writes the user config, or the project config with --project; never
+        overwrites without showing a diff and asking (a changing file is
+        backed up beside it as <file>.bak).
   show
         Print the effective merged configuration (user file, then the
         project file per key).
@@ -81,6 +89,8 @@ func Run(ctx context.Context, args []string, env Env) int {
 		return runShow(ctx, args[1:], env)
 	case "plan":
 		return runPlan(ctx, args[1:], env)
+	case "setup":
+		return runSetupCmd(ctx, args[1:], env)
 	default:
 		fmt.Fprintf(env.Stderr, "bearcub conductor: unknown command %q\n", args[0])
 		fmt.Fprint(env.Stderr, usageText)
@@ -88,14 +98,20 @@ func Run(ctx context.Context, args []string, env Env) int {
 	}
 }
 
-// load reads the user and project config and returns the merged, effective
-// configuration. The project file lives under the project root, which is the
-// git root of the working directory, falling back to the directory itself.
-func (env Env) load(ctx context.Context) (Config, string, error) {
-	root, repoErr := env.Git.Root(env.Cwd)
-	if repoErr != nil {
-		root = env.Cwd
+// root is the project root: the git root of the working directory, falling
+// back to the working directory itself outside a repository.
+func (env Env) root() string {
+	root, err := env.Git.Root(env.Cwd)
+	if err != nil {
+		return env.Cwd
 	}
+	return root
+}
+
+// load reads the user and project config and returns the merged, effective
+// configuration, with the project root it was read against.
+func (env Env) load(ctx context.Context) (Config, string, error) {
+	root := env.root()
 	userPath := env.UserPath
 	if userPath == "" {
 		p, err := DefaultUserPath()
@@ -203,6 +219,106 @@ func (p *Plan) addHarnessWarnings(missing map[string]bool) {
 			p.Warnings = append(p.Warnings, fmt.Sprintf("harness %q is not installed", e.Harness))
 		}
 	}
+}
+
+// runSetupCmd runs `bearcub conductor setup [--project]`: the interactive
+// wizard (plain prompts, no TUI). It writes the user config, or the project
+// config with --project, and never overwrites without showing a diff and
+// asking.
+func runSetupCmd(ctx context.Context, args []string, env Env) int {
+	fs := flag.NewFlagSet("bearcub conductor setup", flag.ContinueOnError)
+	fs.SetOutput(env.Stderr)
+	fs.Usage = func() { fmt.Fprintln(env.Stderr, "usage: bearcub conductor setup [--project]") }
+	project := fs.Bool("project", false, "write the project config (<project>/.bearcub/conductor.toml) instead of the user config")
+	if err := fs.Parse(args); err != nil {
+		if errors.Is(err, flag.ErrHelp) {
+			return exitOK
+		}
+		return exitUsage
+	}
+	if fs.NArg() != 0 {
+		fmt.Fprintln(env.Stderr, "usage: bearcub conductor setup [--project]")
+		return exitUsage
+	}
+	root := env.root()
+	target := env.UserPath
+	if *project {
+		target = ProjectPath(root)
+	}
+	if target == "" {
+		p, err := DefaultUserPath()
+		if err != nil {
+			fmt.Fprintln(env.Stderr, "bearcub conductor:", err)
+			return exitError
+		}
+		target = p
+	}
+	existing := ""
+	if data, err := safefile.ReadFile(target); err == nil {
+		existing = string(data)
+	} else if !errors.Is(err, os.ErrNotExist) {
+		fmt.Fprintf(env.Stderr, "bearcub conductor: cannot read %s: %v\n", target, err)
+		return exitError
+	}
+	existingCfg := Defaults()
+	if existing != "" {
+		if cfg, err := Parse(existing); err == nil {
+			existingCfg = cfg
+		} else {
+			fmt.Fprintf(env.Stderr, "bearcub conductor: the existing config does not parse (%v); its values are not offered as defaults\n", err)
+		}
+	}
+	if env.Harnesses == nil {
+		fmt.Fprintln(env.Stderr, "bearcub conductor: agent detection is not available")
+		return exitError
+	}
+	known, missing := env.Harnesses(ctx)
+	w := Wizard{
+		In:       bufio.NewReader(env.Stdin),
+		Out:      env.Stdout,
+		Detected: wizardDetected(known, missing),
+		Existing: existingCfg,
+	}
+	err := w.Run(target, existing, func(content []byte) error {
+		return writeConfigFile(target, existing, content)
+	})
+	if err != nil {
+		fmt.Fprintln(env.Stderr, "bearcub conductor:", err)
+		return exitError
+	}
+	return exitOK
+}
+
+// writeConfigFile backs up a changing existing file beside it (<path>.bak,
+// the previous backup is replaced), creates parent directories and writes
+// the new content atomically with mode 0600.
+func writeConfigFile(path, existing string, content []byte) error {
+	if existing != "" && existing != string(content) {
+		if err := os.WriteFile(path+".bak", []byte(existing), 0o600); err != nil {
+			return fmt.Errorf("conductor: could not back up %s: %w", path, err)
+		}
+	}
+	if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
+		return err
+	}
+	tmp, err := os.CreateTemp(filepath.Dir(path), "."+filepath.Base(path)+".bearcub-tmp-*")
+	if err != nil {
+		return err
+	}
+	name := tmp.Name()
+	defer os.Remove(name)
+	if _, err := tmp.Write(content); err != nil {
+		tmp.Close()
+		return err
+	}
+	if err := tmp.Chmod(0o600); err != nil {
+		tmp.Close()
+		return err
+	}
+	if err := tmp.Close(); err != nil {
+		return err
+	}
+	return os.Rename(name, path)
 }
 
 // DetectHarnesses returns the agent names usable as a harness: every detected
