@@ -264,6 +264,9 @@ func TestRunFallbackOnNonZeroExit(t *testing.T) {
 	if st.Primary == nil || st.Primary.Harness != "vibe" || st.Primary.Entry != 2 {
 		t.Errorf("primary state = %+v, want the vibe fallback", st.Primary)
 	}
+	if !strings.Contains(st.Primary.Fallback, "entry 1 (claude) failed: primary (entry 1, claude) exited 1") {
+		t.Errorf("fallback reason = %q, want the exit code named", st.Primary.Fallback)
+	}
 	// The failed attempt's log is kept.
 	if _, err := os.Stat(filepath.Join(f.runDir(), "primary-1-claude.log")); err != nil {
 		t.Errorf("failed attempt log missing: %v", err)

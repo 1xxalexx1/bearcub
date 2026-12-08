@@ -237,7 +237,6 @@ func (r Runner) runChain(ctx context.Context, runDir, worktree string, steps []S
 			}
 			return last, "", nil
 		}
-		skipped = append(skipped, fmt.Sprintf("entry %d (%s) failed: %s", s.Index, s.Entry.Harness, reason))
 		if reason == "" {
 			if res.StartError != "" {
 				reason = fmt.Sprintf("%s (entry %d, %s) could not start: %s", s.Role, s.Index, s.Entry.Harness, res.StartError)
@@ -245,6 +244,7 @@ func (r Runner) runChain(ctx context.Context, runDir, worktree string, steps []S
 				reason = fmt.Sprintf("%s (entry %d, %s) exited %d", s.Role, s.Index, s.Entry.Harness, res.Exit)
 			}
 		}
+		skipped = append(skipped, fmt.Sprintf("entry %d (%s) failed: %s", s.Index, s.Entry.Harness, reason))
 		r.progress("%s: entry %d (%s) failed: %s", s.Role, s.Index, s.Entry.Harness, reason)
 		if i < len(steps)-1 {
 			// Keep the failed attempt beside the next one's log.
