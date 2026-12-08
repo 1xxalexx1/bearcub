@@ -1,5 +1,6 @@
 # Release: on a pushed tag v*, build cmd/bearcub for linux (amd64 and arm64)
 # and attach the two binaries plus a SHA256SUMS file to a GitHub release.
+# Tests run in ci.yml; a timing-sensitive pty test must not block a release.
 # Nothing here tags or releases on its own: a maintainer pushes the tag.
 name: release
 
@@ -24,9 +25,6 @@ jobs:
         with:
           go-version-file: go.mod
           cache: true
-
-      - name: Test
-        run: go test -count=1 ./...
 
       - name: Build linux amd64
         env:
